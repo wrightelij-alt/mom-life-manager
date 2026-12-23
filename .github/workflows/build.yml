@@ -17,6 +17,8 @@ jobs:
           node-version: '24'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      - name: Production dependency security audit
+        run: npm audit --omit=dev --audit-level=high
   registry:
     name: Module registry unit tests
     runs-on: ubuntu-latest
