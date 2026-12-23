@@ -1,14 +1,17 @@
 # Build progress
-- [x] Firebase Spark and live dummy CRUD previously verified; no real data or released modules
+- [x] Firebase Spark, Firestore `nam5`, published owner-only rules
+- [x] Developer live test-account sign-in, dummy create/read/update/sign-out/delete passed
+- [x] Live second-account read, create/overwrite, update and delete all denied
+- [x] Dummy record cleanup passed
 - [x] Developer production audit reported 0 vulnerabilities and local production build passed
-- [x] Browser CI run #35 passed 4 phone/desktop smoke tests
-- [x] Cross-owner read/write/update/delete live test script extended (execution pending)
-- [x] CI production dependency audit added (new run pending)
-- [ ] Confirm latest Firestore emulator CI job result and full CI regression
-- [ ] Live second-account denial test, UI acceptance and dependency lockfile
+- [x] Browser CI run #35 passed four phone/desktop smoke tests
+- [ ] Rotate exposed temporary test-account passwords
+- [ ] Actual application UI sign-in/out and reload verified
+- [ ] Confirm latest full CI security job, dependency lockfile, and dev-tool advisory triage
 - [ ] Mom's survey and deployment
 
-## 2026-12-22 — Verification strengthening
-GitHub Actions run #35 browser job passed four checks: fail-closed startup and offline notice/reconnection at 320px and 1280px. Live script now optionally verifies second-account read, create/overwrite, update and delete are all denied and still cleans up the owner's dummy record. These live second-account checks have NOT been executed.
-CI compile job now includes `npm audit --omit=dev --audit-level=high`, which fails on high/critical production advisories. The seven reported moderate development-tool findings remain open for triage. CI security job uses Java 25, but its passing result has not been independently inspected here.
-Next: Review current CI results, run optional live second-account verification with separate dummy account, test actual app sign-in/out and reload, then commit reproducible lockfile after compatibility checks.
+## 2026-12-22 — Live cross-owner authorization verified
+Developer ran `node scripts/verify-live.mjs` with two distinct Firebase test accounts. Terminal reported PASS for owner sign-in, dummy record create/read/update, sign-out, second-account read denial, second-account create/overwrite denial, second-account update denial, second-account delete denial and owner cleanup. Firestore `PERMISSION_DENIED` log entries are expected for intentionally rejected writes, not failed tests. No test-account passwords stored in this file.
+Security follow-up: Temporary test-account passwords appeared in a conversation transcript; rotate both credentials or delete/recreate the test accounts before further testing. Never reuse these passwords elsewhere. Clearing shell environment variables does not retract already shared text.
+Other status: Seven moderate npm development dependency findings remain; previous production audit returned zero vulnerabilities. App UI authentication, session reload and live mobile acceptance remain untested. No optional modules approved or released.
+Next: Rotate temporary credentials, verify actual local app sign-in/out and reload, confirm CI security job, then lock dependencies after final compatibility checks.
