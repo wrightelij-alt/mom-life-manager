@@ -1,14 +1,35 @@
 # Build progress
+
+## Verified or completed
 - [x] Firebase Spark, Firestore `nam5`, published owner-only rules
 - [x] Developer live test-account sign-in, dummy create/read/update/sign-out/delete passed
 - [x] Live second-account read, create/overwrite, update and delete all denied
 - [x] Dummy record cleanup passed
-- [x] Developer production audit reported 0 vulnerabilities and local production build passed
-- [x] Browser CI run #35 passed four phone/desktop smoke tests
-- [x] Developer reports local application runs perfectly after UI sign-in/reload/sign-out testing instructions (user-reported, not independently observed)
-- [ ] Rotate exposed temporary test-account passwords (not yet confirmed)
-- [ ] Confirm latest full CI security job, dependency lockfile, and dev-tool advisory triage
-- [ ] Mom's survey and deployment
+- [x] Developer production audit reported 0 vulnerabilities and local production build passed (at time of test)
+- [x] Browser CI run #35 passed four phone/desktop smoke tests (earlier commit)
+- [x] Developer reports local application runs perfectly after UI sign-in/reload/sign-out instructions (user-reported)
+- [x] `life-manager-starter/package-lock.json` committed; CI install commands changed from `npm install` to `npm ci` for reproducibility
+- [x] Production dependency audit gate added to CI
+- [x] Travel and connection failure test cases documented in `TRAVEL_TEST_CASES.md`
+- [x] Pre-survey readiness gates documented in `PRE_SURVEY_READINESS.md`
+- [x] Credential, backup, restore, and rollback planning documented in `SECURITY_AND_RECOVERY.md`
+- [x] Keyboard skip link, active navigation indication, and visible link focus styling implemented (not yet independently tested)
+- [x] Offline connectivity warning and save-failure form retention implemented (not equivalent to offline sync)
+- [x] Unapproved modules remain hidden; no hosting release performed
+
+## Open gates
+- [ ] Confirm latest full GitHub Actions run is green after lockfile/`npm ci` and accessibility changes
+- [ ] Re-run production audit and triage seven previously reported moderate development-only `glob`/`minimatch` findings; avoid forced breaking changes
+- [ ] Rotate/delete both temporary test accounts whose passwords were previously exposed (not confirmed)
+- [ ] Perform manual accessibility and actual-device checks (keyboard, 320px, zoom, screen reader, contrast, touch)
+- [ ] Run interrupted-network travel tests with dummy data; check retries, duplicate prevention, and ambiguous saves
+- [ ] Choose, implement, and verify backup/export plus restore procedure before real personal data
+- [ ] Review hosting, Firebase authorized domains, permissions, rollback and costs before any release
+- [ ] Receive Mom's survey, explicitly approve modules, implement and test only approved features
+- [ ] Obtain release approval before deployment or use with real personal data
+
+## 2026-12-22 — Pre-survey preparation updated
+Dependency lockfile is present in the repository; CI now uses `npm ci` in build, unit, Firestore emulator, and browser jobs. Documentation added for travel tests, readiness, and security/recovery. Keyboard navigation improvements committed. These changes have not yet been confirmed by a new full CI run or manual device testing. No backup, automatic offline synchronization, deployment, or Mom-approved feature is claimed.
 
 ## 2026-12-22 — Local app acceptance reported
 Developer reports the application runs perfectly following instructions to test the local UI, sign-in, refresh, and sign-out. Treat as user-reported acceptance, not independent confirmation of every individual interaction or production readiness. No optional modules approved or released.
@@ -16,5 +37,4 @@ Developer reports the application runs perfectly following instructions to test 
 ## 2026-12-22 — Live cross-owner authorization verified
 Developer ran `node scripts/verify-live.mjs` with two distinct Firebase test accounts. Terminal reported PASS for owner sign-in, dummy record create/read/update, sign-out, second-account read denial, second-account create/overwrite denial, second-account update denial, second-account delete denial and owner cleanup. Firestore `PERMISSION_DENIED` log entries are expected for intentionally rejected writes, not failed tests. No test-account passwords stored in this file.
 Security follow-up: Temporary test-account passwords appeared in a conversation transcript; rotate both credentials or delete/recreate the test accounts before further testing. Never reuse these passwords elsewhere. Clearing shell environment variables does not retract already shared text.
-Other status: Seven moderate npm development dependency findings remain; previous production audit returned zero vulnerabilities. Live mobile acceptance and production deployment remain unverified. No optional modules approved or released.
-Next: Rotate temporary credentials, confirm latest CI security job, lock dependencies after compatibility checks, and await Mom's survey before enabling features.
+Other status: Seven moderate npm development dependency findings were previously reported; the previous production audit returned zero vulnerabilities. Live mobile acceptance and production deployment remain unverified. No optional modules approved or released.
