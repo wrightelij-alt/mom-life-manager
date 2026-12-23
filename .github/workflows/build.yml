@@ -17,8 +17,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
-  unit:
-    name: Registry and survey tests
+  registry:
+    name: Module registry unit tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -30,7 +30,18 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm test
-      - run: npm run test:survey
+  survey:
+    name: Survey importer tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: life-manager-starter
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: node --test tests/import-survey.test.mjs
   security:
     name: Firestore authorization emulator
     runs-on: ubuntu-latest

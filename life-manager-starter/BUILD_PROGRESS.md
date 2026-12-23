@@ -1,12 +1,13 @@
 # Build progress
 - [x] Auth, module gate, Firestore CRUD and survey importer implemented (unverified)
-- [x] CI stages separated into compile, unit and security jobs
+- [x] TypeScript/Vite build job isolated
+- [x] Registry, survey and Firestore security jobs isolated
 - [ ] All checks passing
 - [ ] Browser/mobile QA
 - [ ] Survey approval and deployment
 
-## 2026-12-22 — CI diagnosis and type simplification
-Observed: User reports CI runs #11, #12 and #13 failed with exit code 1; #11/#12 also emitted deprecated Node 20 action warnings. Those warnings are not themselves proof of the failure cause. The exact failing command/error for #13 has not been provided.
-Changes: Removed redundant `Item` type predicate/cast in RecordsPage and use the repository's `StoredRecord` type directly. CI now runs three independently named jobs (compile, unit, security), so failures identify the stage without hiding later checks behind earlier failures. GitHub Actions checkout/setup-node/setup-java use v5.
-Tests: CI #13 reported failed by user. New run not yet observed. No passing tests claimed. Local clone still blocked by sandbox HTTP 403.
-Next: Inspect the new workflow's failed job and first error line; fix exact error. Do not deploy or enter real data until all jobs and mobile/browser acceptance pass.
+## 2026-12-22 — CI unit test isolation
+Observed: GitHub Actions run #14 (73e9221) has one failed combined Registry and survey tests job; other job names appear without failure annotations. Exact failing test and stack trace are not available in the summary. Exit code 1 alone does not identify the test.
+Changes: Separated `npm test` registry tests and dependency-free `node --test tests/import-survey.test.mjs` survey tests into independent named jobs. This allows the next run to reveal the failing suite. Did not disable tests or mask errors.
+Tests: #14 combined job failed; new run pending. No passing tests claimed.
+Next: Inspect the new failing job's first error line, fix the exact test or implementation, and rerun all checks. No deployment.
