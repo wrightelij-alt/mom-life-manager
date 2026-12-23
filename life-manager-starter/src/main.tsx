@@ -4,6 +4,7 @@ import {type User} from 'firebase/auth';
 import {visibleModules,canAccessModule} from './registry';
 import {AuthGate} from './AuthGate';
 import {RecordsPage} from './RecordsPage';
+import {ConnectionNotice} from './ConnectionNotice';
 import './style.css';
 function App({user}:{user:User}) {
  const [page,setPage]=useState('home');
@@ -11,4 +12,4 @@ function App({user}:{user:User}) {
  const selected=canAccessModule(page)?available.find(m=>m.id===page):undefined;
  return <div className="shell"><aside><h1>Life Manager</h1><p className="sub">Private workspace</p><nav aria-label="Modules"><button type="button" className={page==='home'?'active':''} onClick={()=>setPage('home')}>Home</button>{available.map(m=><button type="button" key={m.id} onClick={()=>setPage(m.id)} className={page===m.id?'active':''}>{m.name}</button>)}</nav></aside><main>{selected?<RecordsPage key={user.uid+':'+selected.id} user={user} module={selected}/>:<><h2>Welcome home</h2><p>No modules are available yet. Mom's survey choices are awaiting review, and untested prototype pages remain hidden.</p></>}<footer>Pre-release foundation. Do not enter real or sensitive information.</footer></main></div>;
 }
-createRoot(document.getElementById('root')!).render(<React.StrictMode><AuthGate>{user=><App key={user.uid} user={user}/>}</AuthGate></React.StrictMode>);
+createRoot(document.getElementById('root')!).render(<React.StrictMode><ConnectionNotice/><AuthGate>{user=><App key={user.uid} user={user}/>}</AuthGate></React.StrictMode>);

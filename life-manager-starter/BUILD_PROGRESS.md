@@ -1,19 +1,16 @@
 # Build progress
-- [x] Auth, module gate, Firestore CRUD and survey importer implemented (live integration not verified)
+- [x] Firebase Spark project, web app and Email/Password developer provider configured
+- [x] Cloud Firestore `(default)` database created in `nam5` (confirmed in Firebase Console)
+- [x] Auth, module gate, Firestore CRUD and survey importer implemented (live integration unverified)
 - [x] CI compile, registry, survey, security and browser jobs configured
-- [x] Browser smoke tests reported passing by project owner
-- [x] Firebase Spark project `mom-life-manager` and web app registered
-- [x] Email/Password sign-in provider enabled in Firebase Console (developer testing only)
-- [x] Local `.env.local` configuration prepared for developer download (NOT committed)
-- [x] Live Firebase acceptance checklist documented
-- [ ] `.env.local` installed locally and app connected to Firebase
-- [ ] Dummy test user and Firestore Standard database/region configured
-- [ ] Live authentication, owner-only CRUD and cross-device persistence verified
+- [x] Offline connection notice and browser regression test authored (CI result pending)
+- [ ] Live Firestore rules deployment and cross-user authorization verification
+- [ ] Local `.env.local`, dummy account, live auth and persistence verification
 - [ ] Survey approvals and deployment
 
-## 2026-12-22 — Firebase Authentication enabled
-Evidence: Owner's Firebase Console Authentication > Sign-in method displays Email/Password Enabled on Spark plan. This is a provisional technical test method, not Mom's preference.
-Files: LIVE_FIREBASE_CHECKS.md, BUILD_PROGRESS.md.
-Delivered: Step-by-step live acceptance checklist covering dummy account, local web configuration, region choice, locked Firestore rules, cross-user denial, reload/re-login persistence and privacy boundaries.
-Tests: No live sign-in or Firestore operations executed by assistant; no passing live integration tests claimed.
-Next: Create dummy account, install local env config, deliberately choose Firestore location, provision Standard database with locked rules, verify rules and live CRUD with non-sensitive test data. Keep modules hidden pending survey.
+## 2026-12-22 — Firestore creation and travel connectivity
+Evidence: Firebase Console Data tab displays `(default)` database, `nam5`, and `Your database is ready to go`; Spark plan remains active. No collection data is shown. Security Rules tab has not been inspected or deployed by assistant.
+Files: src/ConnectionNotice.tsx, src/main.tsx, src/style.css, tests/e2e/setup.spec.ts, BUILD_PROGRESS.md.
+Behavior: Displays an accessible offline warning on browser offline events and clears it on reconnect. Warning explicitly does not claim writes are saved or synchronized. Existing forms retain input on save failures; no offline persistence/cache enabled. Added Playwright offline/online regression test.
+Tests: New code committed; CI outcome pending. No live Auth or Firestore CRUD tests claimed.
+Next: Inspect Firestore Rules tab, verify/deploy reviewed owner-only rules, create dummy test account and place local web config, run live sign-in and non-sensitive CRUD tests. Do not enable any modules pending Mom's survey.
