@@ -1,20 +1,20 @@
 # Build progress
-- [x] Local modular prototype (historical; not production functionality)
-- [x] Firebase configuration scaffold (code only)
-- [x] Authentication UI and session guard (implemented; not runtime tested)
-- [x] Explicit approval AND release gate in module registry (implemented; not runtime tested)
-- [ ] Authentication end-to-end tested
-- [ ] Secure Firestore CRUD and rules tests
-- [ ] Production security and build tests
-- [ ] Actual selected feature implementations
+- [x] Local modular prototype (historical only)
+- [x] Firebase configuration scaffold
+- [x] Authentication UI and session guard (implemented, untested)
+- [x] Survey approval + release navigation gate (implemented, untested)
+- [x] Owner-scoped Firestore repository foundation (implemented, untested)
+- [x] GitHub Actions build workflow added (execution pending)
+- [ ] Verified production build
+- [ ] Firestore security emulator tests and end-to-end CRUD
+- [ ] Approved feature implementations
 - [ ] Deployment
 
-## 2026-12-22 — Foundation authentication and navigation gate
-Status: Implemented; testing blocked
-Requirement source: MASTER_BUILD_PLAN.md Day 0 technical dependency; no survey feature IDs approved.
-Files changed: src/AuthGate.tsx, src/registry.ts, src/main.tsx, BUILD_PROGRESS.md. Earlier: src/firebase.ts, .env.example.
-Behavior delivered: No app UI before Firebase configuration and verified sign-in; existing-account email/password sign-in, auth loading/error states, sign-out; no sign-up flow; no catalog modules accessible unless explicitly approved and released. The old localStorage prototype CRUD is removed from the mounted UI, but source storage.ts remains for later migration review.
-Tests run + actual result: Source review only. `git clone` failed HTTP 403 in sandbox. npm install, TypeScript/Vite build, browser QA and Firebase emulator tests NOT RUN; no passing tests claimed.
-Security/privacy checks: No default approvals, no AI, no paid integrations, no clinical data. Authentication UI alone does not enforce Firestore authorization. Firebase project and owner account are not configured; no production deployment.
-Known issues: Auth choice awaits Mom's preference (email/password is provisional technical scaffold, not a chosen method). Firebase Spark project, secure repository and emulator tests missing. APP_SPEC.md and DECISIONS.md not present.
-Next action: Set up GitHub Actions CI to verify build; implement owner-scoped Firestore repository and rules tests. Confirm owner account and Firebase region before live configuration.
+## 2026-12-22 — Foundation implementation
+Requirement source: MASTER_BUILD_PLAN.md Day 0 technical dependencies, not Mom's survey choices.
+Files changed: .env.example, src/firebase.ts, src/AuthGate.tsx, src/registry.ts, src/main.tsx, src/recordsRepository.ts, .github/workflows/build.yml, BUILD_PROGRESS.md.
+Behavior delivered: Fail-closed Firebase setup and authenticated UI; sign-in, sign-out, loading/error states; no modules exposed until approved AND released; typed owner-path Firestore create/list/update/delete adapter; CI typecheck/build workflow.
+Tests run + actual result: Local private repo clone blocked by sandbox HTTP 403. npm install, npm run build, browser QA, Firestore emulator and CI results NOT verified. The GitHub Actions workflow should run on push, but its outcome must be checked before marking build tested.
+Security/privacy: No defaults, no patient data, no AI, no paid integrations. Repository path is `/users/{ownerUid}/records`; existing rules require matching request.auth.uid, but have not been emulator-tested. Auth choice is provisional and not Mom's confirmed preference. Prototype localStorage data is not migrated.
+Known issues: Firebase project/account not configured, region undecided, secure CRUD not wired into UI, rules tests missing, survey unanswered. No release or production data entry authorized.
+Next action: Check CI outcome, fix any build failures, write Firestore emulator tests for wrong-owner denial and CRUD, connect repository only after security verification.
