@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:survey": "node --test tests/import-survey.test.mjs",
     "test:rules": "firebase emulators:exec --only firestore 'node --test tests/firestore.rules.test.cjs'"
   },
   "dependencies": {

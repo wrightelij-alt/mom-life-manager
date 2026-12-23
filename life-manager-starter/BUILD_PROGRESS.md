@@ -1,20 +1,17 @@
 # Build progress
-- [x] Firebase configuration scaffold
-- [x] Authentication UI and session guard (implemented, not verified)
-- [x] Survey approval + release navigation gate (implemented, not verified)
-- [x] Owner-scoped Firestore repository and gated UI CRUD (implemented, not verified)
-- [x] Firestore owner/schema rules and emulator tests authored (not verified)
-- [x] Registry unit tests authored (not verified)
-- [x] CI build, unit and emulator workflow configured (result not verified)
-- [ ] Verified production build, emulator tests and mobile/browser QA
-- [ ] Approved feature implementations
+- [x] Firebase configuration scaffold and auth gate (implemented, unverified)
+- [x] Survey/release module visibility gate (implemented, unverified)
+- [x] Owner-scoped Firestore CRUD and rules (implemented, unverified)
+- [x] Automated build, registry and Firestore tests authored (unverified)
+- [x] Survey CSV audit importer and regression tests authored (execution pending)
+- [ ] Verified production build, Firebase emulator and browser QA
+- [ ] Survey answers received and approved modules mapped
 - [ ] Deployment
 
-## 2026-12-22 — Foundation verification expansion
-Requirement source: MASTER_BUILD_PLAN.md Day 0 technical dependencies, not survey-selected features.
-Files: src/registry.test.ts, package.json, .github/workflows/build.yml, BUILD_PROGRESS.md, plus prior foundation code.
-Behavior: Added automated checks ensuring no default approvals, no released modules, and no unknown module access. CI now runs TypeScript/Vite build, unit tests and Firestore emulator tests.
-Tests run + actual result: Local GitHub clone failed HTTP 403. No npm installation, build, unit test, emulator or browser execution was possible in sandbox. GitHub Actions outcome not available through connected tools. Tests are authored, not claimed passing.
-Security/privacy: All modules still hidden; no survey choices assumed; no real data or deployment; owner-only rules still need emulator verification.
-Known issues: Original full master plan is available as an uploaded file but repository currently contains only its communication addendum; Firebase region and owner account remain unconfigured; browser QA not performed.
-Next: Review GitHub Actions run status and logs, fix any failures, run narrow/mobile browser tests, and import original master plan verbatim into repository.
+## 2026-12-22 — Pre-survey ingestion foundation
+Source: MASTER_BUILD_PLAN.md survey ingestion gate, independent technical dependency; no feature selections assumed.
+Files: scripts/import-survey.mjs, tests/import-survey.test.mjs, package.json, .gitignore, .github/workflows/build.yml, BUILD_PROGRESS.md.
+Behavior: Lossless CSV question/answer audit with stable positional IDs, duplicate label preservation, exact raw responses including Want/Maybe/No/Not sure, blank-as-unanswered and multiline free text. Import output explicitly unreviewed and never enables modules. Private export patterns ignored by Git. Existing output cannot be overwritten accidentally.
+Tests: New survey tests authored; local execution not yet verified. npm/build/emulator/browser tests still unverified because private repo clone returned HTTP 403. GitHub Actions outcome not accessible from connected tools.
+Privacy: No survey data imported, no default selections, no deployment, no paid integrations or sensitive test data.
+Next: Run importer tests with Node, inspect CI results, fix failures, review responsive UI, and import complete original master plan into repository. On receipt of actual responses, preserve untouched original privately and manually review mapping/conflicts before enabling any module.
