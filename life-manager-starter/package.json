@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:survey": "node --test tests/import-survey.test.mjs",
-    "test:rules": "firebase emulators:exec --project demo-life-manager-rules --only firestore 'node --test tests/firestore.rules.test.cjs'"
+    "test:rules": "firebase emulators:exec --project demo-life-manager-rules --only firestore 'node --test tests/firestore.rules.test.cjs'",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.7.0",
@@ -25,6 +26,7 @@
     "@types/react-dom": "^18.3.0",
     "@firebase/rules-unit-testing": "^4.0.0",
     "firebase-tools": "^13.0.0",
-    "vitest": "^2.1.0"
+    "vitest": "^2.1.0",
+    "@playwright/test": "^1.56.0"
   }
 }
