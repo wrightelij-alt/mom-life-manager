@@ -1,14 +1,16 @@
 # Build progress
 - [x] Firebase Spark project, web app and developer Email/Password provider configured
 - [x] Cloud Firestore `(default)` database created in `nam5`
-- [x] Live Firestore owner-only rules visible in Firebase Console (published version shown)
-- [x] Repository owner-scoped rules and emulator tests authored
+- [x] Live owner-only rules visible in Firebase Console
 - [x] CI compile, registry, survey, security and browser jobs configured
-- [ ] Live rules tested with two accounts for cross-user denial
-- [ ] Local `.env.local`, dummy test account and live auth/CRUD tested
+- [x] Opt-in live test-account CRUD and optional cross-user denial script authored
+- [ ] Live test script executed with dummy credentials and results recorded
+- [ ] Local `.env.local` placement and app sign-in verified
 - [ ] Survey approvals and deployment
 
-## 2026-12-22 — Live Firestore rules publication
-Evidence: Firebase Console Rules page shows a current rules version (Today 9:55 PM) matching the repository owner-path policy: authenticated UID equals path UID; record schema validated on create/update; immutable owner/module/workspace/creation fields on update; catch-all deny. This supersedes the prior deny-all live rules (Today 9:51 PM).
-Status: **Published/visible, not live-tested.** No assistant-side Firebase mutation performed. Rules emulator suite exists in CI; actual live access still needs verification.
-Next: Create dummy test accounts in Authentication > Users; install `.env.local` locally; test sign-in/out and non-sensitive record persistence, then verify second account cannot access the first account's path. Do not enable unapproved modules, use real data or deploy Hosting.
+## 2026-12-22 — Live integration verification harness
+Source: MASTER_BUILD_PLAN.md Day 0 technical dependency; no optional features approved.
+Files: scripts/verify-live.mjs, LIVE_TEST_INSTRUCTIONS.md, BUILD_PROGRESS.md.
+Behavior: Local-only opt-in script checks exact Firebase project, requires environment credentials, signs in with a dummy user, writes/reads/updates/deletes a disposable Firestore record, signs out, optionally tests a second user's read denial, and attempts cleanup in finally. No test credentials or personal data committed.
+Tests: Script added but NOT EXECUTED by assistant; local Firebase credentials and private checkout unavailable. No passing live integration claim.
+Next: Run script with dummy account(s) in local checkout, review failures and cleanup, verify UI sign-in/out and reload, then complete mobile/device acceptance. No modules enabled before Mom's survey.
