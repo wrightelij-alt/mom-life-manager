@@ -1,15 +1,14 @@
 # Build progress
 - [x] Auth, module gate, Firestore CRUD and survey importer implemented (live integration not verified)
 - [x] CI compile, registry, survey, security and browser jobs configured
-- [x] Browser smoke tests reported passing by project owner after Playwright URL fix
-- [x] Firebase Spark setup and privacy checklist documented
-- [ ] Live Firebase Spark project, region, test account and web config established
+- [x] Browser smoke tests reported passing by project owner
+- [x] Firebase Spark project `mom-life-manager` and web app registered in Firebase Console
+- [x] Local `.env.local` configuration prepared for developer download (NOT committed to GitHub)
+- [ ] `.env.local` placed in developer's `life-manager-starter` working directory and live connection tested
+- [ ] Authentication provider, dummy test user and Firestore region/database configured
 - [ ] Live auth, owner-only CRUD and cross-device persistence verified
 - [ ] Survey approvals and deployment
 
-## 2026-12-22 — Firebase preparation
-Requirement: MASTER_BUILD_PLAN.md Day 0 technical dependency, not Mom's survey selection.
-Files: FIREBASE_SETUP.md, DECISIONS.md, BUILD_PROGRESS.md.
-Delivered: Step-by-step no-cost Firebase Spark setup and safe testing checklist, including web config handling, temporary developer email/password testing, Firestore region gate, owner-only rules, quotas, and deployment restrictions. No Firebase console project was created or region chosen by the assistant.
-Evidence: Project owner reports browser tests now work. Live Firebase authentication and CRUD have not been tested. Firebase official pricing and Firestore location docs reviewed; location is irreversible after creation.
-Next: Create Spark project and web app under developer's account; choose Firestore region deliberately; run controlled test-account authentication and data permission checks. Keep all feature approvals empty pending survey.
+## 2026-12-22 — Firebase web registration
+Evidence: Owner's Firebase Console shows registered web app and its web SDK configuration under Spark plan. Configuration was transformed into a downloadable local environment file, deliberately not added to repository. No Analytics integration added. Firebase web config is public project identification, not authorization; Firestore rules must still enforce ownership.
+Next: Place local file as `.env.local`, enable a developer-only Auth provider/test user, deliberately choose Firestore location before provisioning, deploy verified owner-only rules, and run live test account checks with non-sensitive records. No modules approved or released.
