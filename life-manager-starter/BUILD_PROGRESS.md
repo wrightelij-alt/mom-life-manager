@@ -1,17 +1,13 @@
 # Build progress
-- [x] Firebase configuration scaffold and auth gate (implemented, unverified)
-- [x] Survey/release module visibility gate (implemented, unverified)
-- [x] Owner-scoped Firestore CRUD and rules (implemented, unverified)
-- [x] Automated build, registry and Firestore tests authored (unverified)
-- [x] Survey CSV audit importer and regression tests authored (execution pending)
-- [ ] Verified production build, Firebase emulator and browser QA
-- [ ] Survey answers received and approved modules mapped
-- [ ] Deployment
+- [x] Firebase auth, module gate and Firestore CRUD foundation (implemented, not verified)
+- [x] Survey importer and unit tests authored (not verified)
+- [x] CI build, registry, survey and Firestore tests configured
+- [ ] Build and security checks passing
+- [ ] Browser/mobile QA
+- [ ] Survey approvals and deployment
 
-## 2026-12-22 — Pre-survey ingestion foundation
-Source: MASTER_BUILD_PLAN.md survey ingestion gate, independent technical dependency; no feature selections assumed.
-Files: scripts/import-survey.mjs, tests/import-survey.test.mjs, package.json, .gitignore, .github/workflows/build.yml, BUILD_PROGRESS.md.
-Behavior: Lossless CSV question/answer audit with stable positional IDs, duplicate label preservation, exact raw responses including Want/Maybe/No/Not sure, blank-as-unanswered and multiline free text. Import output explicitly unreviewed and never enables modules. Private export patterns ignored by Git. Existing output cannot be overwritten accidentally.
-Tests: New survey tests authored; local execution not yet verified. npm/build/emulator/browser tests still unverified because private repo clone returned HTTP 403. GitHub Actions outcome not accessible from connected tools.
-Privacy: No survey data imported, no default selections, no deployment, no paid integrations or sensitive test data.
-Next: Run importer tests with Node, inspect CI results, fix failures, review responsive UI, and import complete original master plan into repository. On receipt of actual responses, preserve untouched original privately and manually review mapping/conflicts before enabling any module.
+## 2026-12-22 — CI failure triage
+Observed: User reports nine consecutive GitHub Actions workflow runs failed (#1 through #9). GitHub Actions listing confirms runs but does not expose failed step logs in available browser content. Do not mark any check passing.
+Changes: Added `src/vite-env.d.ts` for Vite `import.meta.env` TypeScript declarations; added explicit `--project demo-life-manager-rules` to emulator command to avoid requiring a configured live Firebase project. These are plausible fixes, not verified diagnoses.
+Tests run: No local npm installation/build possible because private repository clone is blocked HTTP 403. New CI result pending. Security rules, unit tests and mobile browser QA remain unverified.
+Next: Inspect the new workflow run's first failing step and error output. Fix that exact failure before adding further features. No deployment or real data entry.
