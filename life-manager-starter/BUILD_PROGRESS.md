@@ -6,8 +6,9 @@
 - [ ] Browser/mobile QA
 - [ ] Survey approvals and deployment
 
-## 2026-12-22 — CI failure triage
-Observed: User reports nine consecutive GitHub Actions workflow runs failed (#1 through #9). GitHub Actions listing confirms runs but does not expose failed step logs in available browser content. Do not mark any check passing.
-Changes: Added `src/vite-env.d.ts` for Vite `import.meta.env` TypeScript declarations; added explicit `--project demo-life-manager-rules` to emulator command to avoid requiring a configured live Firebase project. These are plausible fixes, not verified diagnoses.
-Tests run: No local npm installation/build possible because private repository clone is blocked HTTP 403. New CI result pending. Security rules, unit tests and mobile browser QA remain unverified.
-Next: Inspect the new workflow run's first failing step and error output. Fix that exact failure before adding further features. No deployment or real data entry.
+## 2026-12-22 — CI TypeScript failure correction
+Observed from GitHub Actions run #10 (commit 4f81dbd): build fails because inferred Firestore list results contain only `{id:string}`, so `moduleId`, `workspaceId` and `values` are not typed. This is a confirmed compile error, not a hypothetical diagnosis.
+Changes: `src/recordsRepository.ts` now declares `StoredRecord` and explicit `Promise<StoredRecord[]>` list return, projecting expected fields. `.github/workflows/build.yml` updates deprecated setup-java v4 to v5; checkout/setup-node v4 warnings remain to be addressed separately.
+Tests run: The failed run #10 is observed. Fix committed; new build result not yet observed. No passing tests claimed.
+Security: No survey defaults changed; no deployment, real data, or paid services. Firestore authorization tests remain required.
+Next: Review the new CI run. If build passes, address first failing unit/emulator step, then perform mobile/browser QA.

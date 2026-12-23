@@ -3,15 +3,24 @@ import { collection, addDoc, deleteDoc, doc, getDocs, updateDoc, query, orderBy,
 export type WorkspaceId = 'personal' | 'family' | 'dpc' | 'hospital';
 export type RecordValues = Record<string, string>;
 export type RecordInput = { moduleId: string; workspaceId: WorkspaceId; values: RecordValues };
+export type StoredRecord = RecordInput & { id: string };
 
 /** Caller must pass the verified Firebase Auth user UID, never a user-entered ID. */
 export function createRecordsRepository(db: Firestore, ownerUid: string) {
   if (!ownerUid.trim()) throw new Error('Authenticated owner UID required');
   const records = collection(db, 'users', ownerUid, 'records');
   return {
-    async list() {
+    async list(): Promise<StoredRecord[]> {
       const result = await getDocs(query(records, orderBy('createdAt', 'desc')));
-      return result.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() }));
+      return result.docs.map(snapshot => {
+        const data = snapshot.data();
+        return {
+          id: snapshot.id,
+          moduleId: data.moduleId,
+          workspaceId: data.workspaceId,
+          values: data.values,
+        } as StoredRecord;
+      });
     },
     async create(input: RecordInput) {
       if (!input.moduleId.trim() || !input.values.title?.trim()) throw new Error('Module and title required');
