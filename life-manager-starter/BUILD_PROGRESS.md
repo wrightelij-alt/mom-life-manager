@@ -1,15 +1,15 @@
 # Build progress
-- [x] Auth, module gate, Firestore CRUD and survey importer implemented (runtime integration not verified)
-- [x] CI compile, registry, survey and Firestore security jobs configured
-- [x] Browser smoke tests authored for 320px phone and 1280px desktop
-- [x] Invalid Playwright URL corrected in configuration (new CI outcome pending)
-- [ ] Browser smoke tests verified passing
-- [ ] Real Firebase account and cloud persistence integration tested
+- [x] Auth, module gate, Firestore CRUD and survey importer implemented (live integration not verified)
+- [x] CI compile, registry, survey, security and browser jobs configured
+- [x] Browser smoke tests reported passing by project owner after Playwright URL fix
+- [x] Firebase Spark setup and privacy checklist documented
+- [ ] Live Firebase Spark project, region, test account and web config established
+- [ ] Live auth, owner-only CRUD and cross-device persistence verified
 - [ ] Survey approvals and deployment
 
-## 2026-12-22 — Playwright URL failure correction
-Evidence: GitHub Actions run #18 failed immediately at `npm run test:e2e` with `TypeError: Invalid URL`. Inspecting committed `playwright.config.ts` showed `baseURL` and `webServer.url` both set to the literal invalid `http://<scrubbed-url-domain>` rather than a loopback address.
-Fix: Construct a valid loopback URL from protocol, host and port; use it consistently for browser baseURL and webServer health check. Explicitly match `**/*.spec.ts` to keep Node test suites out of Playwright discovery.
-Tests: #18 failed before browser tests executed. Corrective commit made; new CI result pending, no pass claimed. Firebase live authentication and mobile real-device testing remain unverified.
-Security: No approved modules enabled, no sensitive data or deployment.
-Next: Review the new browser CI result and correct any remaining test failures; continue emulator-backed authentication QA and original master plan import.
+## 2026-12-22 — Firebase preparation
+Requirement: MASTER_BUILD_PLAN.md Day 0 technical dependency, not Mom's survey selection.
+Files: FIREBASE_SETUP.md, DECISIONS.md, BUILD_PROGRESS.md.
+Delivered: Step-by-step no-cost Firebase Spark setup and safe testing checklist, including web config handling, temporary developer email/password testing, Firestore region gate, owner-only rules, quotas, and deployment restrictions. No Firebase console project was created or region chosen by the assistant.
+Evidence: Project owner reports browser tests now work. Live Firebase authentication and CRUD have not been tested. Firebase official pricing and Firestore location docs reviewed; location is irreversible after creation.
+Next: Create Spark project and web app under developer's account; choose Firestore region deliberately; run controlled test-account authentication and data permission checks. Keep all feature approvals empty pending survey.
