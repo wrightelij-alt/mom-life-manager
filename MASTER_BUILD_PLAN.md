@@ -19,6 +19,9 @@ Provide three clearly labeled sections:
 
 **What I need to do next**: Identify the next tasks, blockers, and priorities.
 
+### 4. Automatically execute next steps
+Whenever a next-action list is produced, attempt **every feasible task in that list** without asking the owner to repeat the instruction or grant routine permission. Complete safe, independent work immediately, including code, documentation, checks, commits and progress updates. If a task is blocked by unavailable credentials, inaccessible services, missing survey answers, unverified security gates or a decision explicitly reserved for Mom, record the exact blocker and continue with the remaining independent tasks. Do not fabricate a choice, bypass access controls, turn on paid services, or deploy untested functionality. Clearly distinguish completed actions from blocked or unverified ones. This is permission to proceed autonomously, not permission to override the original plan's safety and approval gates.
+
 ## Standing requirements
 - Never assume Mom's page, feature, design, authentication, or sharing preferences. Survey blanks remain unanswered.
 - Prioritize secure, functioning behavior over cosmetic or placeholder pages.
