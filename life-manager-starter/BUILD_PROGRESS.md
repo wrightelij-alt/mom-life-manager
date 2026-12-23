@@ -1,14 +1,12 @@
 # Build progress
-- [x] Firebase auth, module gate and Firestore CRUD foundation (implemented, not verified)
-- [x] Survey importer and unit tests authored (not verified)
-- [x] CI build, registry, survey and Firestore tests configured
-- [ ] Build and security checks passing
+- [x] Auth, module gate, Firestore CRUD and survey importer implemented (unverified)
+- [x] CI stages separated into compile, unit and security jobs
+- [ ] All checks passing
 - [ ] Browser/mobile QA
-- [ ] Survey approvals and deployment
+- [ ] Survey approval and deployment
 
-## 2026-12-22 — CI TypeScript failure correction
-Observed from GitHub Actions run #10 (commit 4f81dbd): build fails because inferred Firestore list results contain only `{id:string}`, so `moduleId`, `workspaceId` and `values` are not typed. This is a confirmed compile error, not a hypothetical diagnosis.
-Changes: `src/recordsRepository.ts` now declares `StoredRecord` and explicit `Promise<StoredRecord[]>` list return, projecting expected fields. `.github/workflows/build.yml` updates deprecated setup-java v4 to v5; checkout/setup-node v4 warnings remain to be addressed separately.
-Tests run: The failed run #10 is observed. Fix committed; new build result not yet observed. No passing tests claimed.
-Security: No survey defaults changed; no deployment, real data, or paid services. Firestore authorization tests remain required.
-Next: Review the new CI run. If build passes, address first failing unit/emulator step, then perform mobile/browser QA.
+## 2026-12-22 — CI diagnosis and type simplification
+Observed: User reports CI runs #11, #12 and #13 failed with exit code 1; #11/#12 also emitted deprecated Node 20 action warnings. Those warnings are not themselves proof of the failure cause. The exact failing command/error for #13 has not been provided.
+Changes: Removed redundant `Item` type predicate/cast in RecordsPage and use the repository's `StoredRecord` type directly. CI now runs three independently named jobs (compile, unit, security), so failures identify the stage without hiding later checks behind earlier failures. GitHub Actions checkout/setup-node/setup-java use v5.
+Tests: CI #13 reported failed by user. New run not yet observed. No passing tests claimed. Local clone still blocked by sandbox HTTP 403.
+Next: Inspect the new workflow's failed job and first error line; fix exact error. Do not deploy or enter real data until all jobs and mobile/browser acceptance pass.

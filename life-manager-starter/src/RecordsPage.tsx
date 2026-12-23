@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { type User } from 'firebase/auth';
 import { db } from './firebase';
-import { createRecordsRepository, type RecordValues, type WorkspaceId } from './recordsRepository';
+import { createRecordsRepository, type RecordValues, type WorkspaceId, type StoredRecord } from './recordsRepository';
 import { type Module } from './catalog';
 
-type Item = { id: string; values: RecordValues; moduleId: string; workspaceId: WorkspaceId };
 const workspaces: WorkspaceId[] = ['personal','family','dpc','hospital'];
 export function RecordsPage({ user, module }: { user: User; module: Module }) {
   const [workspace, setWorkspace] = useState<WorkspaceId>('personal');
-  const [items, setItems] = useState<Item[]>([]);
+  const [items, setItems] = useState<StoredRecord[]>([]);
   const [draft, setDraft] = useState<RecordValues>({});
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -20,7 +19,7 @@ export function RecordsPage({ user, module }: { user: User; module: Module }) {
     setLoading(true); setError('');
     try {
       const result = await createRecordsRepository(db, user.uid).list();
-      setItems(result.filter((item): item is Item => typeof item.id === 'string' && typeof item.moduleId === 'string' && typeof item.workspaceId === 'string' && !!item.values && typeof item.values === 'object') as Item[]);
+      setItems(result.filter(item => typeof item.id === 'string' && typeof item.moduleId === 'string' && workspaces.includes(item.workspaceId) && !!item.values && typeof item.values === 'object'));
     } catch { setError('Unable to load records. Check your connection and permissions.'); setItems([]); }
     finally { setLoading(false); }
   }, [user.uid]);
