@@ -11,6 +11,7 @@ export function FloatingNavigation({items,active,onNavigate}:{items:NavItem[];ac
  const [dragging,setDragging]=useState(false);
  const [touchMode,setTouchMode]=useState(false);
  const gesture=useRef<{id:number;x:number;y:number;left:number;top:number;moved:boolean}|null>(null);
+ const suppressClick=useRef(false);
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const latest=useRef(position);
  useEffect(()=>{latest.current=position;},[position]);
@@ -21,11 +22,11 @@ export function FloatingNavigation({items,active,onNavigate}:{items:NavItem[];ac
  function closeOnLeave(){cancelTimer();if(!dragging&&!touchMode)timer.current=setTimeout(()=>setExpanded(false),150);}
  function pointerDown(e:PointerEvent<HTMLButtonElement>){if(expanded)return;if(e.button!==0)return;cancelTimer();gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:latest.current.left,top:latest.current.top,moved:false};e.currentTarget.setPointerCapture(e.pointerId);if(e.pointerType!=='mouse')setTouchMode(true);}
  function pointerMove(e:PointerEvent<HTMLButtonElement>){const g=gesture.current;if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.moved&&Math.hypot(dx,dy)<6)return;g.moved=true;setDragging(true);setExpanded(false);const next=bounds({left:g.left+dx,top:g.top+dy});latest.current=next;setPosition(next);}
- function pointerUp(e:PointerEvent<HTMLButtonElement>){const g=gesture.current;if(!g||g.id!==e.pointerId)return;gesture.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);if(g.moved){const final=bounds(latest.current);setPosition(final);try{localStorage.setItem('mom-life-nav-position',JSON.stringify(final));}catch{/* Storage unavailable. */}setDragging(false);}else if(e.pointerType!=='mouse'||touchMode){setExpanded(v=>!v);}else{setExpanded(v=>!v);}}
+ function pointerUp(e:PointerEvent<HTMLButtonElement>){const g=gesture.current;if(!g||g.id!==e.pointerId)return;gesture.current=null;suppressClick.current=true;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);if(g.moved){const final=bounds(latest.current);setPosition(final);try{localStorage.setItem('mom-life-nav-position',JSON.stringify(final));}catch{/* Storage unavailable. */}setDragging(false);}else{setExpanded(v=>!v);}}
  function pointerCancel(){gesture.current=null;setDragging(false);}
  function navigate(id:string){onNavigate(id);setExpanded(false);cancelTimer();}
  return <nav className={`floating-nav${expanded?' is-expanded':''}${dragging?' is-dragging':''}`} aria-label="Main navigation" style={!expanded?{left:position.left,top:position.top}:undefined} onPointerEnter={openOnHover} onPointerLeave={closeOnLeave}>
-  <button type="button" className="nav-orb" aria-label={expanded?'Close navigation':'Open or drag navigation'} aria-expanded={expanded} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerCancel} onClick={e=>e.preventDefault()}><span aria-hidden="true">{expanded?'×':'☰'}</span></button>
+  <button type="button" className="nav-orb" aria-label={expanded?'Close navigation':'Open or drag navigation'} aria-expanded={expanded} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerCancel} onClick={()=>{if(suppressClick.current){suppressClick.current=false;return;}setExpanded(v=>!v);cancelTimer();}}><span aria-hidden="true">{expanded?'×':'☰'}</span></button>
   {expanded&&<div className="floating-links">{items.map(item=><button type="button" key={item.id} aria-current={active===item.id?'page':undefined} className={active===item.id?'active':''} onClick={()=>navigate(item.id)}>{item.label}</button>)}</div>}
  </nav>;
 }
