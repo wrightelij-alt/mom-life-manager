@@ -1,0 +1,16 @@
+# Release gate checklist: do not deploy until all mandatory checks pass
+
+- [ ] Fresh `npm ci`, `npm run build`, `npm test` on current commit.
+- [ ] Firestore rules emulator tests including new modules and wrong-owner denial.
+- [ ] Browser tests at 320px and desktop, keyboard navigation and visible focus.
+- [ ] Authentication sign-in/out, reload, owner-only data access and account recovery.
+- [ ] Task, meal, grocery, exercise and prayer workflows: CRUD, empty/error states and persistence across devices.
+- [ ] Task recurrence transaction: concurrent completion, duplicate retries, date boundaries and history semantics.
+- [ ] Interrupted connection: preserved drafts, duplicate prevention, honest offline behavior.
+- [ ] Export verified and restore procedure tested using dummy data.
+- [ ] Privacy review: no patient-identifiable data, confidential hospital records, credentials or sharing.
+- [ ] Free Spark quotas, external integration permissions, cost review and no paid service.
+- [ ] Mom approves first-release subset and layout; manual acceptance on her phone.
+- [ ] Rollback procedure and current commit recorded.
+
+Approved does not mean implemented; implemented does not mean tested; tested does not mean released.
