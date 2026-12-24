@@ -1,0 +1,6 @@
+export type MealSlot='breakfast'|'lunch'|'dinner';
+export const mealSlots:readonly MealSlot[]=['breakfast','lunch','dinner'];
+export function isValidDay(day:string):boolean {if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;const [y,m,d]=day.split('-').map(Number);const date=new Date(Date.UTC(y,m-1,d));return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d;}
+export function validateMeal(day:string,slot:string,title:string):string|null {if(!isValidDay(day))return 'Choose a valid date';if(!mealSlots.includes(slot as MealSlot))return 'Choose breakfast, lunch or dinner';if(!title.trim())return 'Meal name is required';if(title.trim().length>160)return 'Meal name is too long';return null;}
+export function isFriday(day:string):boolean {if(!isValidDay(day))throw new Error('Invalid date');const [y,m,d]=day.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).getUTCDay()===5;}
+export function weekDates(start:string):string[] {if(!isValidDay(start))throw new Error('Invalid week start');const [y,m,d]=start.split('-').map(Number);const first=new Date(Date.UTC(y,m-1,d));return Array.from({length:7},(_,i)=>{const date=new Date(first);date.setUTCDate(first.getUTCDate()+i);return date.toISOString().slice(0,10);});}
