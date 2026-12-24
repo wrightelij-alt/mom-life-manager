@@ -5,7 +5,7 @@ const { before, after, test } = require('node:test');
 const assert = require('node:assert/strict');
 let env;
 const path = uid => `users/${uid}/records/example`;
-const record = (ownerUid) => ({ ownerUid, moduleId: 'test', workspaceId: 'personal', values: { title: 'Test' }, schemaVersion: 1, createdAt: Timestamp.now(), updatedAt: Timestamp.now() });
+const record = (ownerUid, moduleId='test') => ({ ownerUid, moduleId, workspaceId: 'personal', values: { title: 'Test' }, schemaVersion: 1, createdAt: Timestamp.now(), updatedAt: Timestamp.now() });
 before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-life-manager-rules', firestore: { rules: fs.readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } }); });
 after(async () => { if (env) await env.cleanup(); });
 test('owner can create, read, update and delete', async () => {
@@ -44,4 +44,19 @@ test('unknown collections and malformed records are denied', async () => {
   await assertFails(setDoc(doc(db, 'public/example'), { title: 'No' }));
   await assertFails(getDoc(doc(db, 'public/example')));
   await assertFails(setDoc(doc(db, path('owner-a')), { ownerUid: 'owner-a' }));
+});
+test('personal modules obey owner-only rules and immutable module identity', async () => {
+  const modules=['tasks','meals','groceries','exercise','prayers'];
+  const owner=env.authenticatedContext('module-owner').firestore();
+  const stranger=env.authenticatedContext('module-stranger').firestore();
+  for (const moduleId of modules) {
+    const ref=doc(owner,`users/module-owner/records/${moduleId}`);
+    const strangerRef=doc(stranger,`users/module-owner/records/${moduleId}`);
+    await assertSucceeds(setDoc(ref,record('module-owner',moduleId)));
+    await assertFails(getDoc(strangerRef));
+    await assertFails(updateDoc(strangerRef,{'values.title':'Intrusion',updatedAt:Timestamp.now()}));
+    await assertFails(updateDoc(ref,{moduleId:'hospital',updatedAt:Timestamp.now()}));
+    await assertSucceeds(updateDoc(ref,{values:{title:'Updated',dueDate:'2026-12-25',completed:'false'},updatedAt:Timestamp.now()}));
+    await assertSucceeds(deleteDoc(ref));
+  }
 });
