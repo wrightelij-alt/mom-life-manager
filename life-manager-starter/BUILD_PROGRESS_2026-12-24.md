@@ -10,10 +10,11 @@
 - [x] Weekly Meal Planner CRUD prototype; seven date/meal tests written.
 - [x] Exercise Planner CRUD prototype; six validation tests written.
 - [x] Private Prayer Intentions CRUD prototype.
+- [x] Multiple named Grocery Lists CRUD/checkoff prototype; five validation tests written.
 
 ## Still blocked or unfinished
 - [ ] Verify fresh GitHub Actions build, all unit tests, emulator security tests and browser tests for latest commits.
-- [ ] Integrate task, meal, exercise and prayer components into navigation **only after tests**; they are currently hidden.
+- [ ] Integrate task, meal, grocery, exercise and prayer components into navigation **only after tests**; they are currently hidden.
 - [ ] Implement task recurrence completion/idempotency, subtasks, bulk editing and reminders.
 - [ ] Meal rotation, grocery-list generation, drag-and-drop and prep workflow.
 - [ ] Exercise goals and progress tracking.
