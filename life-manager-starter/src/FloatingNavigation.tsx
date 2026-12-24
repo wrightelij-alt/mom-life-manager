@@ -34,6 +34,6 @@ export function FloatingNavigation({items,active,onNavigate}:{items:NavItem[];ac
  const left=expanded&&expandLeft?position.left-extra:position.left;
  return <nav className={`floating-nav${expanded?' is-expanded':''}${dragging?' is-dragging':''}${expandLeft?' expands-left':' expands-right'}`} aria-label="Main navigation" style={{left,top:position.top,width,height:ORB}} onPointerEnter={openOnHover} onPointerLeave={closeOnLeave}>
   <button type="button" className="nav-orb" aria-label={expanded?'Close navigation':'Open or drag navigation'} aria-expanded={expanded} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerCancel} onClick={()=>{if(suppressClick.current){suppressClick.current=false;return;}setExpanded(v=>!v);cancelTimer();}}><span aria-hidden="true">{expanded?'×':'☰'}</span></button>
-  <div className="floating-links" aria-hidden={!expanded} inert={!expanded}>{items.map(item=><button type="button" key={item.id} tabIndex={expanded?0:-1} aria-current={active===item.id?'page':undefined} className={active===item.id?'active':''} onClick={()=>navigate(item.id)}>{item.label}</button>)}</div>
+  <div className="floating-links" aria-hidden={!expanded}>{items.map(item=><button type="button" key={item.id} tabIndex={expanded?0:-1} aria-current={active===item.id?'page':undefined} className={active===item.id?'active':''} onClick={()=>navigate(item.id)}>{item.label}</button>)}</div>
  </nav>;
 }
