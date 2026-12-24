@@ -11,6 +11,7 @@ import {applyTheme,initialTheme,type ThemeId} from './theme';
 import './style.css';
 import './themes.css';
 import './dashboard.css';
+import './bento.css';
 import './floating-navigation.css';
 function App({user}:{user:User}) {
  const [page,setPage]=useState('home');
