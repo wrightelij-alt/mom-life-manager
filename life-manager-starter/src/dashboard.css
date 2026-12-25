@@ -38,10 +38,17 @@
 
 .dashboard-card__header h2 {
   margin: 0;
+  font-size: var(--text-lg);
+  letter-spacing: -0.015em;
+  line-height: var(--leading-tight);
 }
 
 .dashboard-card__header .eyebrow {
   margin: 0;
+}
+
+.dashboard-card--featured .dashboard-card__header h2 {
+  font-size: var(--text-xl);
 }
 
 .dashboard-card p {
@@ -50,13 +57,28 @@
 
 .dashboard-card ul {
   display: grid;
-  gap: var(--space-2);
+  gap: 0;
   margin: 0;
-  padding-left: var(--space-5);
+  padding: 0;
+  list-style: none;
 }
 
 .dashboard-card li {
-  padding-left: var(--space-1);
+  position: relative;
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+  border-top: 1px solid var(--border);
+  line-height: var(--leading-normal);
+}
+
+.dashboard-card li::before {
+  position: absolute;
+  top: calc(var(--space-2) + 0.55rem);
+  left: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+  content: "";
 }
 
 .dashboard-card__metric {

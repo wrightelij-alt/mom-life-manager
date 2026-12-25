@@ -39,6 +39,27 @@ test('bento layout reflows without horizontal overflow', async ({ page }) => {
   await expect(page.getByLabel('Task title')).toBeVisible();
 });
 
+test('bento cards keep a clear featured-task hierarchy', async ({ page }) => {
+  const hierarchy = await page.evaluate(() => {
+    const featured = document.querySelector('.dashboard-card--featured');
+    const featuredHeading = featured?.querySelector('h2');
+    const regularHeading = document.querySelector('.dashboard-card:not(.dashboard-card--featured) h2');
+    const metric = featured?.querySelector('.dashboard-card__metric');
+    if (!featuredHeading || !regularHeading || !metric) throw new Error('Dashboard hierarchy is incomplete.');
+    return {
+      featuredHeading: getComputedStyle(featuredHeading).fontSize,
+      regularHeading: getComputedStyle(regularHeading).fontSize,
+      metric: getComputedStyle(metric).fontSize,
+      listMarker: getComputedStyle(featured.querySelector('li')!, '::before').content,
+    };
+  });
+
+  expect(hierarchy.featuredHeading).toBe('20px');
+  expect(hierarchy.regularHeading).toBe('18px');
+  expect(hierarchy.metric).toBe('30px');
+  expect(hierarchy.listMarker).toBe('""');
+});
+
 test('theme control preserves both approved palettes', async ({ page }) => {
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-theme', 'lavender-mist');
