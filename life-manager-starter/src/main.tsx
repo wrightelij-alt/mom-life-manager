@@ -10,6 +10,7 @@ import {FloatingNavigation} from './FloatingNavigation';
 import {applyTheme,initialTheme,type ThemeId} from './theme';
 import './style.css';
 import './themes.css';
+import './design-system.css';
 import './dashboard.css';
 import './bento.css';
 import './floating-navigation.css';

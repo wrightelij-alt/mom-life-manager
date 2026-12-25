@@ -19,11 +19,22 @@
 - [x] Seven geometry unit tests written and manual interaction checklist added.
 
 ## Unverified release gates
-- [ ] Fresh build and all tests on latest commit.
-- [ ] Desktop hover/drag/collapse/reload/resize tests, including saved position.
-- [ ] Touch tap/drag tests on actual phone and 320px viewport.
+- [x] Fresh local build, unit suite, Storybook build and responsive browser matrix passed on latest code.
+- [x] Desktop hover/leave, click threshold, cancellation, keyboard navigation, drag persistence/reload/resize, reduced motion, themes and overflow checked in Playwright.
+- [ ] Touch drag and physical-phone checks; tap and drag are only browser-emulated, and touch emulation used 390px.
 - [ ] Keyboard focus, reduced motion, screen reader and contrast checks.
 - [ ] Test authenticated navigation when released modules become available.
 - [ ] Obtain Mom's acceptance of layout with non-sensitive dummy data.
 
-No deployment or paid services. Work is committed but not declared tested.
+No deployment or paid services. Automated checks pass; physical-device, screen-reader and owner-acceptance gates remain open.
+
+## 2026-12-24 — Browser verification follow-up
+- [x] Fixed focus visibility during navigation collapse and removed the visibility delay that could skip newly opened links during keyboard navigation.
+- [x] Storybook browser suite passed: 40 tests, 2 intentionally skipped, across 320px–1920px and touch emulation.
+- [x] Desktop hover, click threshold, pointer cancellation, drag persistence/clamping, reduced motion, theme colors and responsive overflow checks passed in browser automation.
+- [ ] Physical phone/desktop acceptance, screen-reader/manual contrast checks and fresh CI remain unverified.
+
+## 2026-12-25 — Final local browser verification
+- [x] `npm run build`, `npm test` (63 tests), `npm run build-storybook`, and the 42-case design matrix completed; 40 passed and 2 touch-only exclusions were expected.
+- [x] Matrix covered 320px, 390px, 768px, 1440px and 1920px, plus 390px touch emulation.
+- [ ] Touch drag on a physical device, manual accessibility/contrast review, fresh CI and Mom's acceptance remain unverified.

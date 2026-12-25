@@ -45,3 +45,23 @@ Developer reports the application runs perfectly following instructions to test 
 Developer ran `node scripts/verify-live.mjs` with two distinct Firebase test accounts. Terminal reported PASS for owner sign-in, dummy record create/read/update, sign-out, second-account read denial, second-account create/overwrite denial, second-account update denial, second-account delete denial and owner cleanup. Firestore `PERMISSION_DENIED` log entries are expected for intentionally rejected writes, not failed tests. No test-account passwords stored in this file.
 Security follow-up: Temporary test-account passwords appeared in a conversation transcript; rotate both credentials or delete/recreate the test accounts before further testing. Never reuse these passwords elsewhere. Clearing shell environment variables does not retract already shared text.
 Other status: Seven moderate npm development dependency findings were previously reported; the previous production audit returned zero vulnerabilities. Live mobile acceptance and production deployment remain unverified. No optional modules approved or released.
+
+## 2026-12-25 — UI design system verification
+- [x] `npm run build`: passed; Vite emitted the existing large-chunk advisory.
+- [x] `npm test`: 13 files and 63 tests passed.
+- [x] `npm run build-storybook`: completed successfully; Vite emitted the large-chunk advisory.
+- [x] `npm run test:design -- --workers=1 --trace=off`: 40 passed, 2 intentionally skipped on the touch-only project; the config owns the Storybook server lifecycle and covers 320px, 390px, 768px, 1440px, 1920px and 390px touch emulation.
+- [x] Automated checks covered theme colors, page overflow, hover/leave, keyboard focus and selection, touch tap, pointer click threshold/cancel, drag persistence/clamping after resize/reload, and reduced motion.
+- [ ] Physical-device testing, manual screen-reader/contrast checks, fresh remote CI, test-account cleanup, restore verification and release approval remain outstanding. No deployment or newly exposed modules.
+
+## 2026-12-24 — Storybook and local gate follow-up
+- [x] Added Storybook browser coverage for the design showcase, approved themes, responsive layout, navigation interactions and reduced motion.
+- [x] Fixed keyboard focus being hidden when navigation collapses; focused links now keep the menu available until focus moves, and navigation returns focus to its toggle.
+- [x] `npm test`: 13 files, 63 tests passed.
+- [x] `npm run build`: passed; Vite emitted only the existing large-chunk advisory.
+- [x] `npm run build-storybook`: passed; Vite emitted only the large-chunk advisory.
+- [x] `npm run test:design`: 40 passed, 2 touch-project cases intentionally skipped across 320px–1920px desktop and touch emulation.
+- [x] `npm run test:e2e`: 4 passed. The test server now explicitly clears Firebase configuration and refuses to reuse an existing server, keeping the no-config test deterministic even when `.env.local` exists.
+- [x] `npm run test:survey`: 3 passed.
+- [ ] `npm run test:rules` remains blocked because Java is not installed or available on PATH; the Firestore emulator did not start, so no fresh rules result is claimed.
+- [ ] Fresh GitHub Actions status, manual device/accessibility checks, exposed test-account cleanup, recovery verification and first-release approval remain open. No modules were released and no deployment was performed.

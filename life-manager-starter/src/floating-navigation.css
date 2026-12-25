@@ -1,1 +1,120 @@
-.floating-nav{position:fixed;z-index:1000;height:56px;border-radius:28px;background:var(--surface);border:1px solid var(--border);box-shadow:0 8px 28px #0003;display:flex;align-items:center;overflow:hidden;transition:left .28s ease,top .28s ease,width .28s ease,border-radius .28s ease;touch-action:pan-y}.floating-nav.is-expanded{border-radius:18px;box-shadow:0 10px 30px #0003}.floating-nav.expands-left{flex-direction:row-reverse}.floating-nav.is-dragging{transition:none!important;cursor:grabbing}.nav-orb{flex:0 0 54px;width:54px;height:54px;min-height:54px;border:0;border-radius:50%;margin:0;padding:0;background:var(--accent-soft);color:var(--text);display:grid;place-items:center;font-size:24px;touch-action:none;user-select:none;cursor:grab}.is-dragging .nav-orb{cursor:grabbing}.floating-links{display:flex;align-items:center;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:0 12px;scrollbar-width:thin;opacity:0;visibility:hidden;transition:opacity .12s ease,visibility .12s ease}.is-expanded .floating-links{opacity:1;visibility:visible;transition-delay:.1s}.floating-links button{white-space:nowrap;margin:0;min-height:44px;border:0;background:transparent;color:var(--text)}.floating-links button.active,.floating-links button:hover{background:var(--accent-soft)}.floating-nav button:focus-visible{outline:3px solid var(--accent2);outline-offset:-3px}@media(max-width:650px){.floating-links{gap:2px;padding:0 4px}.floating-links button{padding:8px 10px;font-size:14px}}@media(prefers-reduced-motion:reduce){.floating-nav,.floating-links{transition:none}}
+.floating-nav {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-floating);
+  transition:
+    left 280ms ease,
+    top 280ms ease,
+    width 280ms ease,
+    border-radius 280ms ease;
+  touch-action: pan-y;
+}
+
+.floating-nav.is-expanded {
+  border-radius: var(--radius-lg);
+}
+
+.floating-nav.expands-left {
+  flex-direction: row-reverse;
+}
+
+.floating-nav.is-dragging {
+  cursor: grabbing;
+  transition: none !important;
+}
+
+.nav-orb {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  min-height: 54px;
+  flex: 0 0 54px;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 1.5rem;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.nav-orb:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-soft);
+}
+
+.is-dragging .nav-orb {
+  cursor: grabbing;
+}
+
+.floating-links {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 120ms ease, visibility 0s linear 120ms;
+}
+
+.is-expanded .floating-links {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 120ms ease, visibility 0s;
+}
+
+.floating-links button {
+  min-height: 44px;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-color: transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.floating-links button.active,
+.floating-links button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.floating-nav button:focus-visible {
+  outline: 3px solid var(--accent2);
+  outline-offset: -3px;
+}
+
+@media (max-width: 650px) {
+  .floating-links {
+    gap: 2px;
+    padding-inline: var(--space-1);
+  }
+
+  .floating-links button {
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-nav,
+  .floating-links {
+    transition: none;
+  }
+}
