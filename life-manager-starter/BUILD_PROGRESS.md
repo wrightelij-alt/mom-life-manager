@@ -17,6 +17,13 @@
 - [x] Offline connectivity warning and save-failure form retention implemented (not equivalent to offline sync)
 - [x] Unapproved modules remain hidden; no hosting release performed
 
+## 2026-12-24 — Storybook browser tests repaired
+- [x] Confirmed React and React DOM are both `18.3.1` with a single deduplicated installation; Vite `6.4.6`, Vitest and `@vitest/browser-playwright` `5.1.2`, and Storybook `11.1.0` are mutually compatible.
+- [x] Deduplicated React/React DOM and explicitly optimized both React JSX runtimes in Vite and Storybook's Vite configuration. This prevents late optimization reloads from splitting React's hook dispatcher.
+- [x] `npm run build` passed; Vite emitted only the existing large-chunk advisory.
+- [x] `npm test` passed: 12 files and 62 tests, including all 54 existing application tests and 8 Storybook browser tests. No failed tests, unhandled errors, invalid-hook errors, or React `act(...)` warnings.
+- [x] `npm run build-storybook` completed successfully; Vite emitted only the large-chunk advisory.
+
 ## Open gates
 - [ ] Confirm latest full GitHub Actions run is green after lockfile/`npm ci` and accessibility changes
 - [ ] Re-run production audit and triage seven previously reported moderate development-only `glob`/`minimatch` findings; avoid forced breaking changes
