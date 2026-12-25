@@ -85,3 +85,11 @@ Other status: Seven moderate npm development dependency findings were previously
 - [x] TaskManager uses the owner-scoped atomic completion transaction to advance recurring due dates once and refresh stale task state.
 - [x] Four focused transaction tests passed; full `npm test` passed (14 files, 67 tests), `npm run build` passed with the existing large-chunk advisory, and `npm run test:e2e` passed (4 tests).
 - [ ] Tasks remains unreleased pending browser/UI and Firestore-emulator integration coverage, the remaining approved task features, and Mom's release approval. No navigation exposure or deployment.
+
+## 2026-12-25 — Agent work integration review
+- [x] Reviewed the UI/design work in commits `89e17e7` and `7b9b084`, and recurring-task work in `34b3037`; all are already committed on local `main`.
+- [x] Confirmed there are no separate agent worktrees or branches to merge. The only other local branch is `storybook-setup`, whose work is already merged. GitHub currently lists only `main` and no pull requests. No cherry-picks or merges were repeated.
+- [x] The UI and task changes overlap in `src/main.tsx` and the two build-progress files; the existing sequential commits retain the style setup and Tasks route, with no unresolved conflicts.
+- [x] Reviewed owner-scoped task writes, the atomic expected-date transition, the owner-only Firestore rules, the empty released-module list, and the approved theme tokens. No unauthorized navigation exposure, family sharing, paid service, AI, patient data, or confidential hospital data was introduced.
+- [x] Fresh verification: `npm run build` passed (existing 913 kB chunk-size advisory); `npm test` passed (14 files, 67 tests); `npm run test:e2e` passed (4); `npm run test:design -- --workers=1 --trace=off` passed (46, 2 expected touch-only skips); `npm run test:rules` passed (6 emulator tests); `npm run test:survey` passed (3); `git diff --check` passed.
+- [ ] Task completion still lacks direct Firestore-emulator transaction coverage and authenticated task-screen browser coverage. Keep Tasks unreleased until these, remaining task features and Mom's release approval are complete. Physical-device and manual assistive-technology checks, fresh remote CI, credential cleanup and restore verification also remain open. No deployment or push.
