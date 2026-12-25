@@ -4,17 +4,31 @@ import AxeBuilder from '@axe-core/playwright';
 const story = '/iframe.html?id=design-system-overview--dashboard&viewMode=story';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto(story);
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await page.goto(story, { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible({ timeout: 30_000 });
 });
 
 test('showcase passes axe checks in both approved themes', async ({ page }) => {
-  let results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  test.setTimeout(60_000);
+  const orb = page.locator('.nav-orb');
+  const runAxe = async () => {
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  };
 
+  if (test.info().project.name === 'touch-390') await orb.tap();
+  else await orb.hover();
+  await expect(orb).toHaveAttribute('aria-expanded', 'true');
+  await runAxe();
+
+  if (test.info().project.name === 'touch-390') await orb.tap();
+  else await orb.click();
+  await expect(orb).toHaveAttribute('aria-expanded', 'false');
   await page.getByRole('button', { name: 'Switch to dark mode' }).click();
-  results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
+  if (test.info().project.name === 'touch-390') await orb.tap();
+  else await orb.hover();
+  await expect(orb).toHaveAttribute('aria-expanded', 'true');
+  await runAxe();
 });
 
 test('bento layout reflows without horizontal overflow', async ({ page }) => {
@@ -88,7 +102,9 @@ test('floating navigation opens on hover and closes after its leave delay', asyn
 
   await page.mouse.move(2, 2);
   await expect(orb).toHaveAttribute('aria-expanded', 'true');
+  const leaveTime = Date.now();
   await expect(orb).toHaveAttribute('aria-expanded', 'false', { timeout: 1000 });
+  expect(Date.now() - leaveTime).toBeGreaterThanOrEqual(135);
 });
 
 test('keyboard and touch navigation remain operable', async ({ page }, testInfo) => {
@@ -99,6 +115,10 @@ test('keyboard and touch navigation remain operable', async ({ page }, testInfo)
   const taskLink = nav.locator('.floating-links button').filter({ hasText: 'Tasks' });
 
   if (testInfo.project.name === 'touch-390') {
+    await orb.tap();
+    await expect(orb).toHaveAttribute('aria-expanded', 'true');
+    await orb.tap();
+    await expect(orb).toHaveAttribute('aria-expanded', 'false');
     await orb.tap();
     await expect(orb).toHaveAttribute('aria-expanded', 'true');
     await taskLink.tap();
@@ -167,6 +187,8 @@ test('pointer click threshold and cancellation do not leave navigation stuck', a
   const nav = page.locator('.floating-nav');
   const initial = await orb.boundingBox();
   if (!initial) throw new Error('Floating navigation handle is not visible.');
+  const initialPosition = await nav.boundingBox();
+  if (!initialPosition) throw new Error('Floating navigation is not visible.');
 
   await orb.hover();
   await expect(orb).toHaveAttribute('aria-expanded', 'true');
@@ -175,7 +197,10 @@ test('pointer click threshold and cancellation do not leave navigation stuck', a
   await page.mouse.move(initial.x + 26, initial.y + 26);
   await page.mouse.up();
   await expect(orb).toHaveAttribute('aria-expanded', 'false');
-  expect(await page.evaluate(() => localStorage.getItem('mom-life-nav-position'))).toBeNull();
+  const positionAfterClick = await nav.boundingBox();
+  if (!positionAfterClick) throw new Error('Floating navigation is not visible after a short click.');
+  expect(positionAfterClick.x).toBe(initialPosition.x);
+  expect(positionAfterClick.y).toBe(initialPosition.y);
 
   await page.mouse.move(2, 2);
   await orb.hover();
@@ -218,6 +243,14 @@ test('drag position persists and remains clamped after resize', async ({ page })
     .toBe(false);
   const saved = await page.evaluate(() => localStorage.getItem('mom-life-nav-position'));
   expect(saved).not.toBeNull();
+  if (saved === null) throw new Error('Navigation did not save its dropped position.');
+  const savedPosition = JSON.parse(saved) as { left: number; top: number };
+
+  await page.reload();
+  const restored = await page.locator('.floating-nav').boundingBox();
+  if (!restored) throw new Error('Floating navigation is not visible after reload.');
+  expect(restored.x).toBe(savedPosition.left);
+  expect(restored.y).toBe(savedPosition.top);
 
   await page.setViewportSize({ width: 320, height: 640 });
   await page.reload();
@@ -227,6 +260,85 @@ test('drag position persists and remains clamped after resize', async ({ page })
   expect(bounds.y).toBeGreaterThanOrEqual(0);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
   expect(bounds.y + bounds.height).toBeLessThanOrEqual(640);
+});
+
+test('expanded navigation stays within every desktop viewport', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'touch-390', 'Desktop hover is tested separately.');
+
+  const orb = page.locator('.nav-orb');
+  const nav = page.locator('.floating-nav');
+  await orb.hover();
+  await expect(orb).toHaveAttribute('aria-expanded', 'true');
+  const bounds = await nav.boundingBox();
+  if (!bounds) throw new Error('Expanded navigation is not visible.');
+  const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewportWidth);
+});
+
+test('touch drag saves a moved navigation position', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'touch-390', 'Touch gestures require the touch project.');
+
+  const nav = page.locator('.floating-nav');
+  const orb = page.locator('.nav-orb');
+  const start = await orb.boundingBox();
+  if (!start) throw new Error('Floating navigation handle is not visible.');
+
+  const session = await page.context().newCDPSession(page);
+  try {
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: start.x + 27, y: start.y + 27 }],
+    });
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: start.x + 107, y: start.y + 77 }],
+    });
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+  } finally {
+    await session.detach();
+  }
+
+  await expect.poll(() => nav.evaluate(element => element.classList.contains('is-dragging'))).toBe(false);
+  const saved = await page.evaluate(() => localStorage.getItem('mom-life-nav-position'));
+  expect(saved).not.toBeNull();
+  if (saved === null) throw new Error('Touch drag did not save its dropped position.');
+  const position = JSON.parse(saved) as { left: number; top: number };
+  expect(position.left).toBeGreaterThan(start.x + 40);
+  expect(position.top).toBeGreaterThan(start.y + 20);
+  await page.reload();
+  const restored = await nav.boundingBox();
+  if (!restored) throw new Error('Floating navigation is not visible after touch-drag reload.');
+  expect(restored.x).toBe(position.left);
+  expect(restored.y).toBe(position.top);
+});
+
+test('navigation expands toward the side with more horizontal space', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'touch-390', 'Desktop hover is tested separately.');
+
+  const nav = page.locator('.floating-nav');
+  const orb = page.locator('.nav-orb');
+  const initial = await nav.boundingBox();
+  if (!initial) throw new Error('Floating navigation is not visible.');
+  const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  const targetX = viewportWidth - initial.width - 24;
+  await page.mouse.move(initial.x + 27, initial.y + 27);
+  await page.mouse.down();
+  await page.mouse.move(targetX + 27, initial.y + 27, { steps: 5 });
+  await page.mouse.up();
+  await expect(nav).not.toHaveClass(/is-dragging/);
+
+  await page.mouse.move(2, 2);
+  await orb.hover();
+  await expect(orb).toHaveAttribute('aria-expanded', 'true');
+  await expect(nav).toHaveClass(/expands-left/);
+  const expanded = await nav.boundingBox();
+  if (!expanded) throw new Error('Expanded navigation is not visible.');
+  expect(expanded.x).toBeGreaterThanOrEqual(0);
+  expect(expanded.x + expanded.width).toBeLessThanOrEqual(viewportWidth);
 });
 
 test('reduced motion removes navigation animation', async ({ page }) => {

@@ -55,3 +55,10 @@ No deployment or paid services. Automated checks pass; physical-device, screen-r
 - [x] Added an actual CDP touch-drag browser case; Playwright discovery lists 60 design cases, including the new touch case.
 - [x] `npm run build` passed with the existing large-chunk advisory.
 - [ ] The focused touch-drag run could not start because port 6007 was reported occupied; the integrated browser page showed the Storybook preview's WebSocket disconnected. No current touch, mouse, keyboard or screen-reader pass is claimed for these navigation changes.
+
+## 2026-12-25 — Expanded navigation QA cases (QA branch verification)
+- [x] Added checks for the measured 150ms leave delay, expanded-nav viewport bounds, expansion toward the side with more free space, exact coordinate restoration after reload, touch tap-open/tap-close, touch-drag persistence, and axe scans with navigation open in both approved themes.
+- [x] On the QA branch before integration, `playwright.cmd test --config=playwright.design.local.config.ts` reported 57 passed and 9 expected skips across 320px, 390px, 768px, 1440px, 1920px and 390px touch projects.
+- [x] The QA branch's official startup-path smoke passed: `npm run test:design -- --grep 'showcase passes axe checks' --project=width-320` (1 test). Cold Storybook startup required a 600-second server timeout.
+- [x] Corrected two test-harness issues found during QA: hover re-entry after dragging and a short-click assertion racing a transient iframe context reset.
+- [ ] The QA branch's browser results predate integration and do not verify the combined branch. Physical-device touch drag, manual accessibility/contrast checks, fresh CI and Mom's acceptance remain unverified. See [NAV_TEST_PLAN.md](./NAV_TEST_PLAN.md) for the QA log.

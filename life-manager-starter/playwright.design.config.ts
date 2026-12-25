@@ -17,7 +17,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 1,
   reporter: 'list',
-  timeout: 30_000,
+  timeout: 60_000,
   expect: { timeout: 10_000 },
   outputDir: path.join(os.tmpdir(), 'mom-life-manager-design-playwright-results'),
   use: {
@@ -39,9 +39,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx storybook dev --host 127.0.0.1 --port 6007 --no-open --quiet',
+    command: 'node node_modules/storybook/dist/bin/dispatcher.js dev --host 127.0.0.1 --port 6007',
     url: baseURL,
     reuseExistingServer: false,
-    timeout: 180_000,
+    timeout: 600_000,
   },
 });
