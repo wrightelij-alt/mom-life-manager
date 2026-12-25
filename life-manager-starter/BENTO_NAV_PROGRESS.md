@@ -39,3 +39,11 @@ No deployment or paid services. Automated checks pass; physical-device, screen-r
 - [x] Matrix covered 320px, 390px, 768px, 1440px and 1920px, plus 390px touch emulation.
 - [x] Axe passed in both approved themes. Keyboard Tab, Shift+Tab, Enter, Space and Escape paths passed, including focus retention on pointer leave and focus return after navigation.
 - [ ] Touch drag on a physical device, manual accessibility/contrast review, fresh CI and Mom's acceptance remain unverified.
+
+## 2026-12-25 — Expanded navigation QA cases
+- [x] Added checks for the measured 150ms leave delay, expanded-nav viewport bounds, expansion toward the side with more free space, exact coordinate restoration after reload, touch tap-open/tap-close, touch-drag persistence, and axe scans with navigation open in both approved themes.
+- [x] `playwright.cmd test --config=playwright.design.local.config.ts`: 57 passed, 9 expected skips across 320px, 390px, 768px, 1440px, 1920px and the 390px touch project.
+- [x] Official startup-path smoke: `npm run test:design -- --grep 'showcase passes axe checks' --project=width-320` passed (1 test); test-server timeout is set to 600 seconds for the cold Storybook startup measured on this machine.
+- [x] Corrected two test-harness issues found during the first run: hover re-entry after dragging and a short-click assertion racing a transient iframe context reset. The rerun passed.
+- [ ] Physical-device touch drag, manual accessibility/contrast checks, fresh CI and Mom's acceptance remain unverified. See [NAV_TEST_PLAN.md](./NAV_TEST_PLAN.md) for the QA log.
+- No production functionality changed; no app behavior defect was confirmed.
