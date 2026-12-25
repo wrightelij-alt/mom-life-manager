@@ -15,7 +15,8 @@
 ## Still blocked or unfinished
 - [ ] Verify fresh GitHub Actions build, all unit tests, emulator security tests and browser tests for latest commits.
 - [ ] Integrate task, meal, grocery, exercise and prayer components into navigation **only after tests**; they are currently hidden.
-- [ ] Implement task recurrence completion/idempotency, subtasks, bulk editing and reminders.
+- [x] Task completion now uses the atomic compare-and-advance helper; recurring tasks advance their due date once, with four focused transaction tests passing.
+- [ ] Add Firestore-emulator and browser integration coverage; implement subtasks, bulk editing and reminders. Keep Tasks hidden until the full UI/security acceptance gate passes.
 - [ ] Meal rotation, grocery-list generation, drag-and-drop and prep workflow.
 - [ ] Exercise goals and progress tracking.
 - [ ] Catholic Home Dashboard, verified Mass readings, liturgical calendar and prayer routines.
@@ -26,6 +27,12 @@
 - [ ] Obtain Mom's first-release scope approval; no deployment until release gate.
 
 No paid services, AI assistant, patient data, confidential hospital records, or family sharing were added.
+
+## 2026-12-25 — Recurring task completion integration
+- [x] TaskManager now calls the existing owner-scoped atomic completion transaction; stale completions refresh the task list and report the conflict.
+- [x] The approved Tasks selection routes to TaskManager, but `releasedModuleIds` remains empty, so no module has been exposed in navigation.
+- [x] Four focused transaction tests passed; full `npm test` passed (14 files, 67 tests), `npm run build` passed with the existing large-chunk advisory, and `npm run test:e2e` passed (4 tests).
+- [ ] Browser/UI and live Firestore-emulator integration testing, plus remaining Tasks features and Mom's release approval, are still required.
 
 ## 2026-12-24 — Local verification follow-up
 - [x] `npm test`: 13 files and 63 tests passed.

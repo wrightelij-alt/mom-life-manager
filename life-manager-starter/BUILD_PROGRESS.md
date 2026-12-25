@@ -80,3 +80,8 @@ Other status: Seven moderate npm development dependency findings were previously
 - [x] Final Storybook suite: 46 passed, 2 expected skips; includes axe in both themes and keyboard Tab/Shift+Tab/Enter/Space/Escape checks.
 - [x] Final `npm test`: 13 files, 63 tests; `npm run build`, `npm run build-storybook`, `npm run test:e2e` (4) and `npm run test:survey` (3) passed.
 - [ ] Remote CI, physical-device and assistive-technology testing, test-account credential cleanup, restore verification and owner release approval remain open. No modules were released or deployed.
+
+## 2026-12-25 — Recurring task completion integration
+- [x] TaskManager uses the owner-scoped atomic completion transaction to advance recurring due dates once and refresh stale task state.
+- [x] Four focused transaction tests passed; full `npm test` passed (14 files, 67 tests), `npm run build` passed with the existing large-chunk advisory, and `npm run test:e2e` passed (4 tests).
+- [ ] Tasks remains unreleased pending browser/UI and Firestore-emulator integration coverage, the remaining approved task features, and Mom's release approval. No navigation exposure or deployment.
