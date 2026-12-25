@@ -1,4 +1,5 @@
 import {nextOccurrence,type RepeatRule} from './recurrence';
+import {resetSubtasksForNextOccurrence} from './taskSubtasks';
 export type TaskValues=Record<string,string>;
 export function completionTransition(values:TaskValues,expectedDueDate:string):TaskValues|null {
  if(values.completed==='true')return null;
@@ -11,5 +12,8 @@ export function completionTransition(values:TaskValues,expectedDueDate:string):T
  if(!next)throw new Error('Missing next occurrence');
  const count=Number(values.completedOccurrences||'0');
  if(!Number.isSafeInteger(count)||count<0)throw new Error('Invalid completion count');
- return {...values,dueDate:next,completed:'false',lastCompletedDueDate:values.dueDate,completedOccurrences:String(count+1)};
+ const nextValues:TaskValues={...values,dueDate:next,completed:'false',lastCompletedDueDate:values.dueDate,completedOccurrences:String(count+1)};
+ const subtasks=resetSubtasksForNextOccurrence(values.subtasks);
+ if(subtasks!==undefined)nextValues.subtasks=subtasks;
+ return nextValues;
 }
