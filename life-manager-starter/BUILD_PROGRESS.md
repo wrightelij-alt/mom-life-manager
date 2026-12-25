@@ -60,8 +60,23 @@ Other status: Seven moderate npm development dependency findings were previously
 - [x] `npm test`: 13 files, 63 tests passed.
 - [x] `npm run build`: passed; Vite emitted only the existing large-chunk advisory.
 - [x] `npm run build-storybook`: passed; Vite emitted only the large-chunk advisory.
-- [x] `npm run test:design`: 40 passed, 2 touch-project cases intentionally skipped across 320px–1920px desktop and touch emulation.
+- [x] `npm run test:design`: 46 passed, 2 touch-project cases intentionally skipped across 320px–1920px desktop and touch emulation; axe checks passed in both themes.
+- [x] Keyboard Tab, Shift+Tab, Enter, Space and Escape behavior passed browser automation; focus stays visible and returns to the navigation toggle.
 - [x] `npm run test:e2e`: 4 passed. The test server now explicitly clears Firebase configuration and refuses to reuse an existing server, keeping the no-config test deterministic even when `.env.local` exists.
 - [x] `npm run test:survey`: 3 passed.
-- [ ] `npm run test:rules` remains blocked because Java is not installed or available on PATH; the Firestore emulator did not start, so no fresh rules result is claimed.
+- [x] `npm run test:rules`: all 6 Firestore emulator tests passed using a checksum-verified temporary Temurin 25 JRE; no machine-wide Java install was made. Future local runs require Java 25+.
 - [ ] Fresh GitHub Actions status, manual device/accessibility checks, exposed test-account cleanup, recovery verification and first-release approval remain open. No modules were released and no deployment was performed.
+
+## 2026-12-25 — Worktree handoff checkpoint
+- [x] Storybook/design browser matrix passed: 40 passed, 2 intentionally skipped for touch-only interactions; the suite covers responsive widths, themes, keyboard navigation, pointer interactions, drag persistence and reduced motion.
+- [x] `npm test`: 13 files, 63 tests passed. `npm run build` and `npm run build-storybook` passed with only the existing large-chunk advisory.
+- [x] `npm run test:e2e`: 4 passed after isolating the Vite server from `.env.local`; `npm run test:survey`: 3 passed.
+- [ ] Firestore emulator result is **unknown, not passed**. The initial run could not find Java; a verified temporary Temurin JRE was then used to start `npm run test:rules`, but its background shell was unavailable when checked. Re-run the command and capture its actual result.
+- [ ] No further feature milestone was started. Keep unreleased modules hidden; physical-device/accessibility checks, fresh remote CI, credential cleanup, recovery verification and owner release approval remain outstanding.
+- Handoff snapshot: branch `main`, HEAD `89e17e7` (`feat(ui): establish reusable design system`). Existing edits/untracked files were visible at pause; inspect `git status --short` and determine their ownership before staging. No commit was created for this handoff, and no deployment was attempted.
+
+## 2026-12-25 — Final local validation
+- [x] The final Firestore emulator run completed: 6 rules tests passed. This supersedes the handoff note that the result was unknown.
+- [x] Final Storybook suite: 46 passed, 2 expected skips; includes axe in both themes and keyboard Tab/Shift+Tab/Enter/Space/Escape checks.
+- [x] Final `npm test`: 13 files, 63 tests; `npm run build`, `npm run build-storybook`, `npm run test:e2e` (4) and `npm run test:survey` (3) passed.
+- [ ] Remote CI, physical-device and assistive-technology testing, test-account credential cleanup, restore verification and owner release approval remain open. No modules were released or deployed.

@@ -36,7 +36,7 @@
   margin-bottom: var(--space-4);
 }
 
-.dashboard-card__header h3 {
+.dashboard-card__header h2 {
   margin: 0;
 }
 
@@ -84,6 +84,7 @@
   gap: var(--space-4);
 }
 
+.page-heading h1,
 .page-heading h2 {
   margin-bottom: var(--space-2);
 }

@@ -40,7 +40,7 @@ export function BentoCard({ title, eyebrow, featured = false, wide = false, chil
       <header className="dashboard-card__header">
         <div>
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h3>{title}</h3>
+          <h2>{title}</h2>
         </div>
       </header>
       {children}

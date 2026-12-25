@@ -57,7 +57,7 @@ export function TodayDashboard({ user }: { user: User }) {
       <header className="page-heading">
         <div>
           <p className="eyebrow">Personal workspace</p>
-          <h2 id="today-title">Today</h2>
+          <h1 id="today-title">Today</h1>
           <p>
             <time dateTime={day}>
               {new Intl.DateTimeFormat(undefined, {

@@ -41,6 +41,11 @@ No paid services, AI assistant, patient data, confidential hospital records, or 
 - [x] `npm run build`: passed; Vite emitted the existing large-chunk advisory.
 - [x] `npm test`: 13 files and 63 tests passed.
 - [x] `npm run build-storybook`: completed successfully; Vite emitted the large-chunk advisory.
-- [x] `npm run test:design -- --workers=1 --trace=off`: 40 passed, 2 intentionally skipped on the touch-only project; the config owns the Storybook server lifecycle and covers 320px, 390px, 768px, 1440px, 1920px and 390px touch emulation.
+- [x] `npm run test:design`: 46 passed, 2 intentionally skipped on the touch-only project; covers 320px, 390px, 768px, 1440px, 1920px and 390px touch emulation.
 - [x] Automated checks covered both approved themes, overflow, desktop hover/leave and keyboard navigation, touch tap, pointer click threshold/cancel, drag persistence/clamping after resize/reload, and reduced motion.
+- [x] Axe passed in both themes; Tab, Shift+Tab, Enter, Space and Escape behaviors passed browser automation.
+- [x] `npm run test:e2e`: 4 passed; `npm run test:survey`: 3 passed; `npm run test:rules`: 6 emulator tests passed with temporary checksum-verified Temurin 25.
 - [ ] Physical-device testing, manual screen-reader/contrast checks, fresh remote CI, test-account cleanup, restore verification and release approval remain outstanding. No deployment or newly exposed modules.
+
+## 2026-12-25 — Validation status correction
+The earlier worktree handoff recorded the emulator result as unknown. The final `npm run test:rules` run completed successfully: all 6 Firestore rules tests passed. Java 25 was provided from a temporary checksum-verified JRE and removed afterward; no system-wide Java installation was made.

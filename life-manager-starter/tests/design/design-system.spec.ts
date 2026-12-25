@@ -1,10 +1,20 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const story = '/iframe.html?id=design-system-overview--dashboard&viewMode=story';
 
 test.beforeEach(async ({ page }) => {
   await page.goto(story);
-  await expect(page.getByRole('heading', { name: 'Today', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+});
+
+test('showcase passes axe checks in both approved themes', async ({ page }) => {
+  let results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
 });
 
 test('bento layout reflows without horizontal overflow', async ({ page }) => {
@@ -63,6 +73,7 @@ test('floating navigation opens on hover and closes after its leave delay', asyn
 test('keyboard and touch navigation remain operable', async ({ page }, testInfo) => {
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   const orb = page.locator('.nav-orb');
+  const todayLink = nav.locator('.floating-links button').filter({ hasText: 'Today' });
   const taskLink = nav.locator('.floating-links button').filter({ hasText: 'Tasks' });
 
   if (testInfo.project.name === 'touch-390') {
@@ -76,8 +87,24 @@ test('keyboard and touch navigation remain operable', async ({ page }, testInfo)
     await expect(orb).toHaveAttribute('aria-expanded', 'true');
     await expect(orb).toBeFocused();
     await expect.poll(() => orb.evaluate(element => getComputedStyle(element).outlineStyle)).toBe('solid');
-    await taskLink.focus();
+    await page.keyboard.press('Escape');
+    await expect(orb).toHaveAttribute('aria-expanded', 'false');
+    await expect(orb).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(orb).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Tab');
+    await expect(todayLink).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(taskLink).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(todayLink).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(orb).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(todayLink).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(taskLink).toBeFocused();
+    await taskLink.hover();
     await page.mouse.move(2, 2);
     await page.waitForTimeout(200);
     await expect(orb).toHaveAttribute('aria-expanded', 'true');

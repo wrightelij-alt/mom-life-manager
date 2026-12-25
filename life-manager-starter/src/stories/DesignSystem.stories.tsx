@@ -40,7 +40,7 @@ function DesignSystemShowcase() {
             <header className="page-heading">
               <div>
                 <p className="eyebrow">Design system preview</p>
-                <h2 id="showcase-title">Today</h2>
+                <h1 id="showcase-title">Today</h1>
                 <p>Example dashboard content for component review.</p>
               </div>
               <Button variant="quiet">View tasks</Button>

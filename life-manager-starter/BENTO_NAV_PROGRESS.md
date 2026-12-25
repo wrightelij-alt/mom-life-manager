@@ -35,6 +35,7 @@ No deployment or paid services. Automated checks pass; physical-device, screen-r
 - [ ] Physical phone/desktop acceptance, screen-reader/manual contrast checks and fresh CI remain unverified.
 
 ## 2026-12-25 — Final local browser verification
-- [x] `npm run build`, `npm test` (63 tests), `npm run build-storybook`, and the 42-case design matrix completed; 40 passed and 2 touch-only exclusions were expected.
+- [x] `npm run build`, `npm test` (63 tests), `npm run build-storybook`, and the 48-case design matrix completed; 46 passed and 2 touch-only exclusions were expected.
 - [x] Matrix covered 320px, 390px, 768px, 1440px and 1920px, plus 390px touch emulation.
+- [x] Axe passed in both approved themes. Keyboard Tab, Shift+Tab, Enter, Space and Escape paths passed, including focus retention on pointer leave and focus return after navigation.
 - [ ] Touch drag on a physical device, manual accessibility/contrast review, fresh CI and Mom's acceptance remain unverified.
