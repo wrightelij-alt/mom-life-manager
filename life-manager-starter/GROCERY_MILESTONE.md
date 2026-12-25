@@ -13,4 +13,5 @@ Hidden pre-release component, not released.
 ## 2026-12-25 — Meal-planning connection
 - [x] Grocery planning uses the existing owner-scoped records repository; generated items are unchecked, quantity 1 and category `other`.
 - [x] Focused meal-grocery unit tests passed as part of the 33-test task/grocery suite; production build passed.
-- [ ] Firestore emulator and authenticated browser integration remain blocked/unverified. No route exposure, retailer integration or automatic checkout.
+- [x] Integrated Firestore owner-only rules suite passed (6 tests), including personal grocery module records.
+- [ ] Authenticated grocery browser flows and physical-device checks remain unverified. No route exposure, retailer integration or automatic checkout.

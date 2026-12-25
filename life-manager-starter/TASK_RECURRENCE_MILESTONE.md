@@ -11,6 +11,7 @@
 ## 2026-12-25 — Verification
 - [x] `npm run build` passed with the existing large-chunk advisory.
 - [x] Focused recurrence, transition, transaction, task-validation, subtask and meal-grocery tests passed: 33 tests across six files.
-- [ ] Firestore emulator transaction coverage remains unverified because Java is unavailable. Full Storybook browser tests also report Chromium connection/timeouts; no release or navigation exposure.
+- [x] Integrated Firestore rules emulator suite passed all 6 tests using a temporary checksum-verified Temurin 25 JRE.
+- [ ] Recurrence transaction concurrency/retry coverage and authenticated task-screen browser flows remain unverified. No release or navigation exposure.
 
 Design choice requiring validation: recurring completion advances the existing task's due date and records last completed due date plus a count, rather than creating a separate future task. This code is not yet exposed. No deployment.

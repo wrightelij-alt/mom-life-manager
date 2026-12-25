@@ -62,3 +62,9 @@ No deployment or paid services. Automated checks pass; physical-device, screen-r
 - [x] The QA branch's official startup-path smoke passed: `npm run test:design -- --grep 'showcase passes axe checks' --project=width-320` (1 test). Cold Storybook startup required a 600-second server timeout.
 - [x] Corrected two test-harness issues found during QA: hover re-entry after dragging and a short-click assertion racing a transient iframe context reset.
 - [ ] The QA branch's browser results predate integration and do not verify the combined branch. Physical-device touch drag, manual accessibility/contrast checks, fresh CI and Mom's acceptance remain unverified. See [NAV_TEST_PLAN.md](./NAV_TEST_PLAN.md) for the QA log.
+
+## 2026-12-25 — Integrated browser verification
+- [x] `npm run test:design -- --trace=off`: 64 passed, 14 expected skips across five desktop widths and 390px touch emulation.
+- [x] Both approved themes passed Axe checks; responsive bounds, hierarchy, navigation hover delay, keyboard, drag persistence/clamping, touch tap/drag and reduced motion passed.
+- [x] Corrected the pointer-leave timing assertion to start measuring before the browser pointer move and allowed a one-pixel tolerance for touch-coordinate geometry; focused and full reruns passed without disabling cases.
+- [ ] Physical-phone, screen-reader/manual contrast checks and Mom's acceptance remain outstanding. No untested modules were exposed.

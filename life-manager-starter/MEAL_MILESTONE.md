@@ -17,4 +17,5 @@ This is a hidden pre-release component, not a tested or released feature.
 - [x] Existing items are skipped case-insensitively within the selected list; generated items default to quantity 1 and category `other` for later editing.
 - [x] Grocery helper tests cover splitting, trimming, duplicate input, existing-list matches and legacy list names.
 - [x] Production build passed and the focused recurrence/task/grocery suite passed (33 tests across six files).
-- [ ] Authenticated browser and emulator tests remain unverified; modules are still hidden and unreleased.
+- [x] Integrated Firestore owner-only rules suite passed (6 tests), including personal meal and grocery module records.
+- [ ] Authenticated meal/grocery browser flows and physical-device checks remain unverified; modules are still hidden and unreleased.

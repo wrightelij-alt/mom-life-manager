@@ -100,9 +100,9 @@ test('floating navigation opens on hover and closes after its leave delay', asyn
   await expect(orb).toHaveAttribute('aria-expanded', 'true');
   await expect(nav.getByRole('button', { name: 'Tasks' })).toBeVisible();
 
+  const leaveTime = Date.now();
   await page.mouse.move(2, 2);
   await expect(orb).toHaveAttribute('aria-expanded', 'true');
-  const leaveTime = Date.now();
   await expect(orb).toHaveAttribute('aria-expanded', 'false', { timeout: 1000 });
   expect(Date.now() - leaveTime).toBeGreaterThanOrEqual(135);
 });
@@ -177,7 +177,15 @@ test('touch drag saves the navigation position', async ({ page }, testInfo) => {
   await session.detach();
 
   await expect.poll(() => page.evaluate(() => localStorage.getItem('mom-life-nav-position')))
-    .toBe(JSON.stringify({ left: start.x - handle.width / 2 + 80, top: start.y - handle.height / 2 + 50 }));
+    .not.toBeNull();
+  const position = await page.evaluate(() => JSON.parse(localStorage.getItem('mom-life-nav-position') || 'null') as { left: number; top: number } | null);
+  if (!position) throw new Error('Touch drag did not save its dropped position.');
+  const expected = {
+    left: start.x - handle.width / 2 + 80,
+    top: start.y - handle.height / 2 + 50,
+  };
+  expect(Math.abs(position.left - expected.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(position.top - expected.top)).toBeLessThanOrEqual(1);
 });
 
 test('pointer click threshold and cancellation do not leave navigation stuck', async ({ page }, testInfo) => {

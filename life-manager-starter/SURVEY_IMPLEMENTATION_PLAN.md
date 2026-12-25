@@ -50,4 +50,11 @@ No and unanswered pages are not approved. Maybe and Not sure require clarificati
 - [ ] Confirm rotation/deletion of previously exposed temporary test accounts.
 - [ ] Obtain first-release approval; only then consider deployment.
 
-Historical live Firebase owner-only CRUD and prior browser tests were reported in BUILD_PROGRESS.md. They were not rerun for this survey analysis. No app feature, deployment or current CI pass is claimed here.
+Historical live Firebase owner-only CRUD and prior browser tests were reported in BUILD_PROGRESS.md. They were not rerun for the survey analysis.
+
+## 2026-12-25 — Integrated local verification
+- [x] Production build passed with the existing large-chunk advisory; unit tests passed (16 files, 76 tests).
+- [x] App Playwright passed (4 tests), survey import tests passed (3 tests), and the responsive design matrix passed (64 tests, 14 expected skips).
+- [x] Firestore emulator security tests passed (6 tests) using a temporary checksum-verified Temurin 25 JRE.
+- [ ] These local checks do not constitute fresh remote CI, authenticated task/meal flows, physical-device/accessibility checks, recovery verification, or release acceptance.
+- No modules were released and no deployment or push was performed.

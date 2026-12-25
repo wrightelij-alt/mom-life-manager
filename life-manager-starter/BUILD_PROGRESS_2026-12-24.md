@@ -13,11 +13,13 @@
 - [x] Multiple named Grocery Lists CRUD/checkoff prototype; five validation tests written.
 
 ## Still blocked or unfinished
-- [ ] Verify fresh GitHub Actions build, all unit tests, emulator security tests and browser tests for latest commits.
+- [x] Local production build, unit, Firestore rules, app Playwright, survey and responsive design checks passed on the integrated branch; see the 2026-12-25 integration record below.
+- [ ] Verify a fresh GitHub Actions run for the integrated commits.
 - [ ] Integrate task, meal, grocery, exercise and prayer components into navigation **only after tests**; they are currently hidden.
 - [x] Task completion now uses the atomic compare-and-advance helper; recurring tasks advance their due date once, with four focused transaction tests passing.
-- [ ] Add Firestore-emulator and browser integration coverage; implement subtasks, bulk editing and reminders. Keep Tasks hidden until the full UI/security acceptance gate passes.
-- [ ] Meal rotation, grocery-list generation, drag-and-drop and prep workflow.
+- [x] Implement editable task subtasks, bulk priority updates, and reviewed meal-ingredient grocery-list generation.
+- [ ] Add authenticated TaskManager/MealPlanner UI coverage and transaction-specific emulator concurrency/retry coverage. Reminders remain inactive; keep modules hidden until all acceptance gates pass.
+- [ ] Meal rotation, drag-and-drop and prep workflow.
 - [ ] Exercise goals and progress tracking.
 - [ ] Catholic Home Dashboard, verified Mass readings, liturgical calendar and prayer routines.
 - [ ] Google Calendar OAuth integration within dashboard/tasks, not separate page.
@@ -71,3 +73,14 @@ The earlier worktree handoff recorded the emulator result as unknown. The final 
 - [x] Grocery generation deduplicates ingredients case-insensitively and skips items already in the selected list. New items default to quantity 1 and category `other`; no retailer or paid service is involved.
 - [x] After the task milestone commit, `npm run build` passed with the existing large-chunk advisory (916.71 kB bundle), and the focused six-file suite passed (33 tests).
 - [ ] Authenticated meal/grocery browser and emulator tests remain unverified; both modules remain hidden pending acceptance gates.
+
+## 2026-12-25 — Overnight agent integration and local verification
+- [x] Merged `agent/frontend`, `agent/design`, then `agent/qa` into local `main` as separate commits: `3110ce5`, `b891867`, and `5ed3e91`. The QA merge retained both design and QA cases; the Storybook startup timeout is 600 seconds for the measured cold start.
+- [x] Reviewed survey and security boundaries. The task and meal/grocery components remain unreleased (`releasedModuleIds` is empty); owner-only rules, personal workspace writes and approved theme tokens were preserved. No family sharing, paid service, AI, clinical records or confidential hospital data were added.
+- [x] `npm run build` passed with the existing large-chunk advisory; `npm test` passed (16 files, 76 tests).
+- [x] `npm run test:e2e` passed (4 tests); `npm run test:survey` passed (3 tests).
+- [x] `npm run test:design -- --trace=off` passed (64 passed, 14 expected skips) across 320px, 390px, 768px, 1440px, 1920px and 390px touch emulation. Axe, themes, navigation timing, keyboard, pointer and touch-drag checks passed.
+- [x] `npm run test:rules` passed (6 Firestore emulator tests), including owner-only CRUD, signed-out denial, immutable identity and personal-module rules. A temporary SHA-256-verified Temurin 25 JRE was used; the pre-existing untracked emulator log was preserved.
+- [x] Fixed browser-test-only measurement races found by the first integrated matrix; reran the focused cases and full matrix without disabling tests.
+- [ ] Authenticated task/meal screens and recurrence transaction retry/concurrency still lack dedicated integration coverage. Physical-device, manual screen-reader/contrast, recovery, credential cleanup, fresh remote CI and Mom's release approval remain outstanding.
+- No feature was released and no deployment or push was performed.

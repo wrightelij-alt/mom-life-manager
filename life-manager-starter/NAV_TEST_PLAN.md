@@ -30,3 +30,9 @@
 - Manual screen reader, contrast and zoom review.
 - User acceptance with non-sensitive dummy data.
 - No deployment or module exposure is authorized by these tests.
+
+## Integrated branch verification — 2026-12-25
+
+- `npm run test:design -- --trace=off`: 64 passed, 14 expected skips across 320px, 390px, 768px, 1440px, 1920px and 390px touch emulation.
+- The first combined run found timing-measurement races in the leave-delay assertion and a one-pixel touch-position rounding difference. Assertions were corrected to measure from before the pointer move and tolerate only a one-pixel coordinate difference; the focused rerun and full matrix passed.
+- This automated browser suite is not physical-device, screen-reader, contrast, zoom or owner-acceptance verification.
