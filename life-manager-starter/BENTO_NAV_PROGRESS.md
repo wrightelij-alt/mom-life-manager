@@ -48,3 +48,10 @@ No deployment or paid services. Automated checks pass; physical-device, screen-r
 - [ ] `npm run test:design` did not complete: an initial run timed out starting Storybook; after extending the server wait, the first Axe case failed at 320px and the run stopped making progress before a diagnostic summary. A focused retry also timed out starting Storybook.
 - [ ] `npm test` ran 10 files / 58 tests successfully but the overall suite failed with an unhandled Storybook Chromium browser-session connection error.
 - [ ] No current browser, phone, mouse, keyboard or accessibility pass is claimed for this refinement; investigate the shared runner/browser startup before acceptance.
+
+## 2026-12-25 — Floating navigation refinement
+- [x] Replaced text glyphs with crisp decorative inline SVG icons and connected the toggle to its controlled links using a unique ID.
+- [x] Removed sticky touch-mode state; hover expansion now follows the current fine-pointer/hover capability, including on hybrid devices.
+- [x] Added an actual CDP touch-drag browser case; Playwright discovery lists 60 design cases, including the new touch case.
+- [x] `npm run build` passed with the existing large-chunk advisory.
+- [ ] The focused touch-drag run could not start because port 6007 was reported occupied; the integrated browser page showed the Storybook preview's WebSocket disconnected. No current touch, mouse, keyboard or screen-reader pass is claimed for these navigation changes.

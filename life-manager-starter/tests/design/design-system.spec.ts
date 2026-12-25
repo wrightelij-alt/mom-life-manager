@@ -94,6 +94,7 @@ test('floating navigation opens on hover and closes after its leave delay', asyn
 test('keyboard and touch navigation remain operable', async ({ page }, testInfo) => {
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   const orb = page.locator('.nav-orb');
+  await expect(nav.locator('.floating-links')).toHaveAttribute('id', await orb.getAttribute('aria-controls'));
   const todayLink = nav.locator('.floating-links button').filter({ hasText: 'Today' });
   const taskLink = nav.locator('.floating-links button').filter({ hasText: 'Tasks' });
 
@@ -135,6 +136,28 @@ test('keyboard and touch navigation remain operable', async ({ page }, testInfo)
   await expect(taskLink).toHaveAttribute('aria-current', 'page');
   await expect(orb).toHaveAttribute('aria-expanded', 'false');
   if (testInfo.project.name !== 'touch-390') await expect(orb).toBeFocused();
+});
+
+test('touch drag saves the navigation position', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'touch-390', 'Touch gestures are covered in the touch project.');
+
+  const handle = await page.locator('.nav-orb').boundingBox();
+  if (!handle) throw new Error('Floating navigation handle is not visible.');
+  const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ id: 1, ...start }],
+  });
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ id: 1, x: start.x + 80, y: start.y + 50 }],
+  });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await session.detach();
+
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('mom-life-nav-position')))
+    .toBe(JSON.stringify({ left: start.x - handle.width / 2 + 80, top: start.y - handle.height / 2 + 50 }));
 });
 
 test('pointer click threshold and cancellation do not leave navigation stuck', async ({ page }, testInfo) => {
