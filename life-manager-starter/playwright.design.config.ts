@@ -42,6 +42,6 @@ export default defineConfig({
     command: 'npx storybook dev --host 127.0.0.1 --port 6007 --no-open --quiet',
     url: baseURL,
     reuseExistingServer: false,
-    timeout: 60_000,
+    timeout: 180_000,
   },
 });

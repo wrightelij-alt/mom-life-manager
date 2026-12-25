@@ -39,6 +39,27 @@ test('bento layout reflows without horizontal overflow', async ({ page }) => {
   await expect(page.getByLabel('Task title')).toBeVisible();
 });
 
+test('bento cards keep a clear featured-task hierarchy', async ({ page }) => {
+  const hierarchy = await page.evaluate(() => {
+    const featured = document.querySelector('.dashboard-card--featured');
+    const featuredHeading = featured?.querySelector('h2');
+    const regularHeading = document.querySelector('.dashboard-card:not(.dashboard-card--featured) h2');
+    const metric = featured?.querySelector('.dashboard-card__metric');
+    if (!featuredHeading || !regularHeading || !metric) throw new Error('Dashboard hierarchy is incomplete.');
+    return {
+      featuredHeading: getComputedStyle(featuredHeading).fontSize,
+      regularHeading: getComputedStyle(regularHeading).fontSize,
+      metric: getComputedStyle(metric).fontSize,
+      listMarker: getComputedStyle(featured.querySelector('li')!, '::before').content,
+    };
+  });
+
+  expect(hierarchy.featuredHeading).toBe('20px');
+  expect(hierarchy.regularHeading).toBe('18px');
+  expect(hierarchy.metric).toBe('30px');
+  expect(hierarchy.listMarker).toBe('""');
+});
+
 test('theme control preserves both approved palettes', async ({ page }) => {
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-theme', 'lavender-mist');
@@ -73,6 +94,7 @@ test('floating navigation opens on hover and closes after its leave delay', asyn
 test('keyboard and touch navigation remain operable', async ({ page }, testInfo) => {
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   const orb = page.locator('.nav-orb');
+  await expect(nav.locator('.floating-links')).toHaveAttribute('id', await orb.getAttribute('aria-controls'));
   const todayLink = nav.locator('.floating-links button').filter({ hasText: 'Today' });
   const taskLink = nav.locator('.floating-links button').filter({ hasText: 'Tasks' });
 
@@ -114,6 +136,28 @@ test('keyboard and touch navigation remain operable', async ({ page }, testInfo)
   await expect(taskLink).toHaveAttribute('aria-current', 'page');
   await expect(orb).toHaveAttribute('aria-expanded', 'false');
   if (testInfo.project.name !== 'touch-390') await expect(orb).toBeFocused();
+});
+
+test('touch drag saves the navigation position', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'touch-390', 'Touch gestures are covered in the touch project.');
+
+  const handle = await page.locator('.nav-orb').boundingBox();
+  if (!handle) throw new Error('Floating navigation handle is not visible.');
+  const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ id: 1, ...start }],
+  });
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ id: 1, x: start.x + 80, y: start.y + 50 }],
+  });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await session.detach();
+
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('mom-life-nav-position')))
+    .toBe(JSON.stringify({ left: start.x - handle.width / 2 + 80, top: start.y - handle.height / 2 + 50 }));
 });
 
 test('pointer click threshold and cancellation do not leave navigation stuck', async ({ page }, testInfo) => {

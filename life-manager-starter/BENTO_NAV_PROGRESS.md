@@ -39,3 +39,19 @@ No deployment or paid services. Automated checks pass; physical-device, screen-r
 - [x] Matrix covered 320px, 390px, 768px, 1440px and 1920px, plus 390px touch emulation.
 - [x] Axe passed in both approved themes. Keyboard Tab, Shift+Tab, Enter, Space and Escape paths passed, including focus retention on pointer leave and focus return after navigation.
 - [ ] Touch drag on a physical device, manual accessibility/contrast review, fresh CI and Mom's acceptance remain unverified.
+
+## 2026-12-25 — Bento hierarchy refinement
+- [x] Dashboard card titles now use a consistent compact type size; the featured Today card keeps a larger title and metric.
+- [x] Dashboard lists use separated rows with decorative accent markers; responsive grid spans and theme tokens were left unchanged.
+- [x] `npm run build` passed; Vite emitted the existing large-chunk advisory.
+- [x] `npx playwright test --config=playwright.design.config.ts --list` discovered all 54 responsive design cases, including the new hierarchy assertion.
+- [ ] `npm run test:design` did not complete: an initial run timed out starting Storybook; after extending the server wait, the first Axe case failed at 320px and the run stopped making progress before a diagnostic summary. A focused retry also timed out starting Storybook.
+- [ ] `npm test` ran 10 files / 58 tests successfully but the overall suite failed with an unhandled Storybook Chromium browser-session connection error.
+- [ ] No current browser, phone, mouse, keyboard or accessibility pass is claimed for this refinement; investigate the shared runner/browser startup before acceptance.
+
+## 2026-12-25 — Floating navigation refinement
+- [x] Replaced text glyphs with crisp decorative inline SVG icons and connected the toggle to its controlled links using a unique ID.
+- [x] Removed sticky touch-mode state; hover expansion now follows the current fine-pointer/hover capability, including on hybrid devices.
+- [x] Added an actual CDP touch-drag browser case; Playwright discovery lists 60 design cases, including the new touch case.
+- [x] `npm run build` passed with the existing large-chunk advisory.
+- [ ] The focused touch-drag run could not start because port 6007 was reported occupied; the integrated browser page showed the Storybook preview's WebSocket disconnected. No current touch, mouse, keyboard or screen-reader pass is claimed for these navigation changes.
