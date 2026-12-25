@@ -65,3 +65,9 @@ The earlier worktree handoff recorded the emulator result as unknown. The final 
 - [ ] Full `npm test` did not complete cleanly: 71 tests passed and four Storybook story tests timed out; retrying with a local Storybook server still hit a Chromium session connection timeout. No app assertion failure was reported.
 - [ ] `npm run test:e2e` failed because Playwright's webServer did not start within 30 seconds; retries also timed out during page load. `npm run test:rules` could not start because Java is unavailable.
 - [ ] Emulator transaction coverage, authenticated task/meal UI tests, physical-device/accessibility checks and release approval remain open. Task and meal modules remain unreleased.
+
+## 2026-12-25 — Meal ingredients connected to grocery lists
+- [x] Meal plans now store comma/newline-separated ingredients; users review the destination list and generated items before adding anything.
+- [x] Grocery generation deduplicates ingredients case-insensitively and skips items already in the selected list. New items default to quantity 1 and category `other`; no retailer or paid service is involved.
+- [x] After the task milestone commit, `npm run build` passed with the existing large-chunk advisory (916.71 kB bundle), and the focused six-file suite passed (33 tests).
+- [ ] Authenticated meal/grocery browser and emulator tests remain unverified; both modules remain hidden pending acceptance gates.

@@ -3,8 +3,14 @@
 - [x] Personal, owner-scoped multiple named lists; item, quantity, store category and checked state.
 - [x] Create/list/edit/delete/check off through existing Firestore repository; loading/empty/error states.
 - [x] Five grocery validation tests written.
-- [ ] Run build and tests, verify rules and mobile accessibility before enabling route.
-- [ ] Integrate meal-plan ingredients and shopping list generation with deduplication and review.
+- [x] Meal plans can add ingredients to a user-chosen list only after an explicit review.
+- [x] Ingredient parsing trims and deduplicates entries and skips case-insensitive matches already on that list.
+- [ ] Verify owner-only rules and mobile accessibility before enabling route.
 - [ ] Do not claim retailer cart ordering or checkout; no paid API introduced.
 
 Hidden pre-release component, not released.
+
+## 2026-12-25 — Meal-planning connection
+- [x] Grocery planning uses the existing owner-scoped records repository; generated items are unchecked, quantity 1 and category `other`.
+- [x] Focused meal-grocery unit tests passed as part of the 33-test task/grocery suite; production build passed.
+- [ ] Firestore emulator and authenticated browser integration remain blocked/unverified. No route exposure, retailer integration or automatic checkout.
