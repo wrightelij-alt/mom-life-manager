@@ -1,3 +1,5 @@
 
 **/test-results/
 **/*.tsbuildinfo
+
+life-manager-starter/firestore-debug.log
