@@ -1,11 +1,11 @@
-import React, {useEffect,useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {type User} from 'firebase/auth';
-import {visibleModules,canAccessModule} from './registry';
 import {AuthGate} from './AuthGate';
-import {RecordsPage} from './RecordsPage';
 import {ConnectionNotice} from './ConnectionNotice';
 import {TodayDashboard} from './TodayDashboard';
+import {TomorrowDashboard} from './TomorrowDashboard';
+import {DailyBriefing} from './DailyBriefing';
 import {FloatingNavigation} from './FloatingNavigation';
 import {TaskManager} from './TaskManager';
 import {MealPlanner} from './MealPlanner';
@@ -13,34 +13,26 @@ import {ExercisePlanner} from './ExercisePlanner';
 import {PrayerIntentions} from './PrayerIntentions';
 import {SpiritualHome} from './SpiritualHome';
 import {HouseholdChores} from './HouseholdChores';
+import {sections,previewPages,type SectionId} from './sectionNavigation';
 import {applyTheme,initialTheme,type ThemeId} from './theme';
-import './style.css';
-import './themes.css';
-import './design-system.css';
-import './dashboard.css';
-import './bento.css';
-import './floating-navigation.css';
-
-function App({user}:{user:User}) {
-  const [page,setPage]=useState('home');
-  const [theme,setTheme]=useState<ThemeId>(initialTheme);
-  useEffect(()=>applyTheme(theme),[theme]);
-  const available=visibleModules();
-  const selected=canAccessModule(page)?available.find(module=>module.id===page):undefined;
-  const items=[
-    {id:'home',label:'Today'},
-    ...available.map(module=>({id:module.id,label:module.name})),
-    ...(import.meta.env.DEV ? [{id:'meal-planner',label:'Meal Planning'},{id:'exercise-planner',label:'Exercise & Movement'},{id:'spiritual-home',label:'Catholic Home'},{id:'prayer-intentions',label:'Prayer Intentions'},{id:'household-chores',label:'Household Chores'}] : []),
-  ];
-  let content: React.ReactNode;
-  if (import.meta.env.DEV && page==='meal-planner') content=<MealPlanner key={`${user.uid}:meal-planner`} user={user}/>;
-  else if (import.meta.env.DEV && page==='exercise-planner') content=<ExercisePlanner key={`${user.uid}:exercise-planner`} user={user}/>;
-  else if (import.meta.env.DEV && page==='spiritual-home') content=<SpiritualHome key={`${user.uid}:spiritual-home`} user={user}/>;
-  else if (import.meta.env.DEV && page==='prayer-intentions') content=<PrayerIntentions key={`${user.uid}:prayer-intentions`} user={user}/>;
-  else if (import.meta.env.DEV && page==='household-chores') content=<HouseholdChores key={`${user.uid}:household-chores`} user={user}/>;
-  else if (selected?.id==='tasks') content=<TaskManager key={`${user.uid}:tasks`} user={user}/>;
-  else if (selected) content=<RecordsPage key={`${user.uid}:${selected.id}`} user={user} module={selected}/>;
-  else content=<TodayDashboard user={user}/>;
-  return <><FloatingNavigation items={items} active={page} onNavigate={setPage}/><div className="app-frame"><header className="app-header"><div><strong>Mom Life Manager</strong><p>Private personal workspace</p></div><button type="button" className="theme-switch" onClick={()=>setTheme(current=>current==='lavender-mist'?'obsidian-lavender':'lavender-mist')}>{theme==='lavender-mist'?'Dark mode':'Light mode'}</button></header><main id="main-content" tabIndex={-1}>{content}<footer>Pre-release foundation. Do not enter real or sensitive information.</footer></main></div></>;
+import './style.css';import './themes.css';import './design-system.css';import './dashboard.css';import './bento.css';import './floating-navigation.css';
+function App({user}:{user:User}){
+ const [mode,setMode]=useState<'home'|'dpc'>('home');const [section,setSection]=useState<SectionId>('today');const [page,setPage]=useState('today-dashboard');const [theme,setTheme]=useState<ThemeId>(initialTheme);
+ useEffect(()=>applyTheme(theme),[theme]);
+ const activeSections=sections.filter(s=>s.mode===mode);const activePages=import.meta.env.DEV?previewPages.filter(p=>p.section===section):[];
+ const navigateSection=(id:string)=>{const selected=activeSections.find(s=>s.id===id);if(selected){setSection(selected.id);setPage(selected.id==='today'?'today-dashboard':'');}};
+ let content:React.ReactNode;
+ if(mode==='dpc')content=<section className="panel"><h1>DPC & Professional</h1><p>Administrative development is scheduled after personal features. No clinical or confidential information is accepted, and no DPC modules are released.</p></section>;
+ else if(page==='today-dashboard')content=<TodayDashboard user={user}/>;
+ else if(import.meta.env.DEV&&page==='tomorrow-dashboard')content=<TomorrowDashboard user={user}/>;
+ else if(import.meta.env.DEV&&page==='daily-briefing')content=<DailyBriefing user={user}/>;
+ else if(import.meta.env.DEV&&page==='tasks')content=<TaskManager user={user}/>;
+ else if(import.meta.env.DEV&&page==='meal-planner')content=<MealPlanner user={user}/>;
+ else if(import.meta.env.DEV&&page==='exercise-planner')content=<ExercisePlanner user={user}/>;
+ else if(import.meta.env.DEV&&page==='prayer-intentions')content=<PrayerIntentions user={user}/>;
+ else if(import.meta.env.DEV&&page==='spiritual-home')content=<SpiritualHome user={user}/>;
+ else if(import.meta.env.DEV&&page==='household-chores')content=<HouseholdChores user={user}/>;
+ else content=<section className="panel"><h1>{activeSections.find(s=>s.id===section)?.label}</h1><p>{import.meta.env.DEV?'Choose an implemented page below. Additional survey-approved pages are still in development.':'This section is not released yet.'}</p></section>;
+ return <><FloatingNavigation items={activeSections.map(s=>({id:s.id,label:s.label}))} active={section} onNavigate={navigateSection}/><div className="app-frame"><header className="app-header"><div><strong>Mom Life Manager</strong><p>{mode==='home'?'Private personal workspace':'DPC administrative workspace (not released)'}</p></div><div><button type="button" aria-pressed={mode==='home'} onClick={()=>{setMode('home');setSection('today');setPage('today-dashboard');}}>Home mode</button><button type="button" aria-pressed={mode==='dpc'} onClick={()=>{setMode('dpc');setSection('dpc');setPage('');}}>DPC mode</button><button type="button" className="theme-switch" onClick={()=>setTheme(t=>t==='lavender-mist'?'obsidian-lavender':'lavender-mist')}>{theme==='lavender-mist'?'Dark mode':'Light mode'}</button></div></header><main id="main-content" tabIndex={-1}>{import.meta.env.DEV&&mode==='home'&&activePages.length>0&&<nav className="panel" aria-label="Pages in section"><strong>{activeSections.find(s=>s.id===section)?.label} pages</strong><div style={{display:'flex',flexWrap:'wrap',gap:'0.5rem',marginTop:'0.5rem'}}>{activePages.map(p=><button type="button" key={p.id} aria-current={page===p.id?'page':undefined} onClick={()=>setPage(p.id)}>{p.label}</button>)}</div></nav>}{content}<footer>Pre-release foundation. Do not enter real or sensitive information.</footer></main></div></>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><a className="skip-link" href="#main-content">Skip to main content</a><ConnectionNotice/><AuthGate>{user=><App key={user.uid} user={user}/>}</AuthGate></React.StrictMode>);

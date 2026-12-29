@@ -1,0 +1,13 @@
+export type SectionId='today'|'planning'|'family'|'faith'|'kitchen'|'home'|'wellness'|'personal'|'settings'|'dpc';
+export type PageLink={id:string;label:string;section:SectionId};
+export const sections:{id:SectionId;label:string;mode:'home'|'dpc'}[]=[
+ {id:'today',label:'Today',mode:'home'},{id:'planning',label:'Planning',mode:'home'},{id:'family',label:'Family',mode:'home'},
+ {id:'faith',label:'Faith',mode:'home'},{id:'kitchen',label:'Kitchen',mode:'home'},{id:'home',label:'Home',mode:'home'},
+ {id:'wellness',label:'Wellness',mode:'home'},{id:'personal',label:'Personal, Travel & Holidays',mode:'home'},
+ {id:'settings',label:'Settings & Automation',mode:'home'},{id:'dpc',label:'DPC & Professional',mode:'dpc'}];
+// Only implemented and routed pages appear. This is NOT a release approval list.
+export const previewPages:PageLink[]=[
+ {id:'today-dashboard',label:'Today Dashboard',section:'today'},{id:'tomorrow-dashboard',label:'Tomorrow Dashboard',section:'today'},{id:'daily-briefing',label:'Daily Briefing',section:'today'},
+ {id:'tasks',label:'Task Manager',section:'planning'},{id:'spiritual-home',label:'Catholic Home',section:'faith'},
+ {id:'prayer-intentions',label:'Prayer Intentions',section:'faith'},{id:'meal-planner',label:'Weekly Meal Planner',section:'kitchen'},
+ {id:'household-chores',label:'Household Chores',section:'home'},{id:'exercise-planner',label:'Exercise Planner',section:'wellness'}];
