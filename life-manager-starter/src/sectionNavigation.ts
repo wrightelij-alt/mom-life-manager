@@ -11,6 +11,11 @@ export const previewPages:PageLink[]=[
  {id:'master-calendar',label:'Master Calendar',section:'planning'},{id:'tasks',label:'Task Manager',section:'planning'},
  {id:'projects',label:'Projects',section:'planning'},{id:'goals',label:'Goals',section:'planning'},
  {id:'habits',label:'Habit Tracker',section:'planning'},{id:'routines',label:'Routines',section:'planning'},
+ {id:'family-hub',label:'Family Hub',section:'family'},{id:'child-profiles',label:'Child Profiles',section:'family'},
+ {id:'husband-hub',label:'Husband Hub',section:'family'},{id:'family-chores',label:'Chores',section:'family'},
+ {id:'allowance-rewards',label:'Allowance and Rewards',section:'family'},{id:'family-meetings',label:'Family Meetings',section:'family'},
+ {id:'family-traditions',label:'Family Traditions',section:'family'},{id:'gift-planner',label:'Gift Planner',section:'family'},
+ {id:'family-activities',label:'Family Activities',section:'family'},
  {id:'spiritual-home',label:'Catholic Home',section:'faith'},{id:'prayer-intentions',label:'Prayer Intentions',section:'faith'},
  {id:'meal-planner',label:'Weekly Meal Planner',section:'kitchen'},
  {id:'household-chores',label:'Household Chores',section:'home'},{id:'exercise-planner',label:'Exercise Planner',section:'wellness'}];
