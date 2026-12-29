@@ -13,6 +13,8 @@ import {ExercisePlanner} from './ExercisePlanner';
 import {PrayerIntentions} from './PrayerIntentions';
 import {SpiritualHome} from './SpiritualHome';
 import {HouseholdChores} from './HouseholdChores';
+import {GroceryList} from './GroceryList';
+import {RecipeBook} from './RecipeBook';
 import {applyTheme,initialTheme,type ThemeId} from './theme';
 import './style.css';
 import './themes.css';
@@ -30,7 +32,7 @@ function App({user}:{user:User}) {
   const items=[
     {id:'home',label:'Today'},
     ...available.map(module=>({id:module.id,label:module.name})),
-    ...(import.meta.env.DEV ? [{id:'meal-planner',label:'Meal Planning'},{id:'exercise-planner',label:'Exercise & Movement'},{id:'spiritual-home',label:'Catholic Home'},{id:'prayer-intentions',label:'Prayer Intentions'},{id:'household-chores',label:'Household Chores'}] : []),
+    ...(import.meta.env.DEV ? [{id:'meal-planner',label:'Meal Planning'},{id:'exercise-planner',label:'Exercise & Movement'},{id:'spiritual-home',label:'Catholic Home'},{id:'prayer-intentions',label:'Prayer Intentions'},{id:'household-chores',label:'Household Chores'},{id:'grocery-lists',label:'Grocery Lists'},{id:'recipe-book',label:'Recipe Book'}] : []),
   ];
   let content: React.ReactNode;
   if (import.meta.env.DEV && page==='meal-planner') content=<MealPlanner key={`${user.uid}:meal-planner`} user={user}/>;
@@ -38,6 +40,8 @@ function App({user}:{user:User}) {
   else if (import.meta.env.DEV && page==='spiritual-home') content=<SpiritualHome key={`${user.uid}:spiritual-home`} user={user}/>;
   else if (import.meta.env.DEV && page==='prayer-intentions') content=<PrayerIntentions key={`${user.uid}:prayer-intentions`} user={user}/>;
   else if (import.meta.env.DEV && page==='household-chores') content=<HouseholdChores key={`${user.uid}:household-chores`} user={user}/>;
+  else if (import.meta.env.DEV && page==='grocery-lists') content=<GroceryList key={`${user.uid}:grocery-lists`} user={user}/>;
+  else if (import.meta.env.DEV && page==='recipe-book') content=<RecipeBook key={`${user.uid}:recipe-book`} user={user}/>;
   else if (selected?.id==='tasks') content=<TaskManager key={`${user.uid}:tasks`} user={user}/>;
   else if (selected) content=<RecordsPage key={`${user.uid}:${selected.id}`} user={user} module={selected}/>;
   else content=<TodayDashboard user={user}/>;
