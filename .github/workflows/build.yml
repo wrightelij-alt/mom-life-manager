@@ -31,6 +31,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
+      - name: Install Chromium for Vitest browser tests
+        run: npx playwright install --with-deps chromium
       - run: npm test
   survey:
     name: Survey importer tests
