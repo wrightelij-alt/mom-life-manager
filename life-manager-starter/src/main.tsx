@@ -11,6 +11,7 @@ import {TaskManager} from './TaskManager';
 import {MealPlanner} from './MealPlanner';
 import {ExercisePlanner} from './ExercisePlanner';
 import {PrayerIntentions} from './PrayerIntentions';
+import {SpiritualHome} from './SpiritualHome';
 import {applyTheme,initialTheme,type ThemeId} from './theme';
 import './style.css';
 import './themes.css';
@@ -28,11 +29,12 @@ function App({user}:{user:User}) {
   const items=[
     {id:'home',label:'Today'},
     ...available.map(module=>({id:module.id,label:module.name})),
-    ...(import.meta.env.DEV ? [{id:'meal-planner',label:'Meal Planning'},{id:'exercise-planner',label:'Exercise & Movement'},{id:'prayer-intentions',label:'Prayer Intentions'}] : []),
+    ...(import.meta.env.DEV ? [{id:'meal-planner',label:'Meal Planning'},{id:'exercise-planner',label:'Exercise & Movement'},{id:'spiritual-home',label:'Catholic Home'},{id:'prayer-intentions',label:'Prayer Intentions'}] : []),
   ];
   let content: React.ReactNode;
   if (import.meta.env.DEV && page==='meal-planner') content=<MealPlanner key={`${user.uid}:meal-planner`} user={user}/>;
   else if (import.meta.env.DEV && page==='exercise-planner') content=<ExercisePlanner key={`${user.uid}:exercise-planner`} user={user}/>;
+  else if (import.meta.env.DEV && page==='spiritual-home') content=<SpiritualHome key={`${user.uid}:spiritual-home`} user={user}/>;
   else if (import.meta.env.DEV && page==='prayer-intentions') content=<PrayerIntentions key={`${user.uid}:prayer-intentions`} user={user}/>;
   else if (selected?.id==='tasks') content=<TaskManager key={`${user.uid}:tasks`} user={user}/>;
   else if (selected) content=<RecordsPage key={`${user.uid}:${selected.id}`} user={user} module={selected}/>;
