@@ -17,7 +17,8 @@ describe('section navigation registry',()=>{
  it('includes all three approved Today pages',()=>{
   expect(previewPages.filter(p=>p.section==='today').map(p=>p.label)).toEqual(['Today Dashboard','Tomorrow Dashboard','Daily Briefing']);
  });
- it('does not invent standalone calendar or unapproved pages',()=>{
-  expect(previewPages.some(p=>p.id==='master-calendar'||p.id==='notes')).toBe(false);
+ it('includes approved Master Calendar only in Planning and excludes unapproved Notes',()=>{
+  expect(previewPages.filter(p=>p.id==='master-calendar').map(p=>p.section)).toEqual(['planning']);
+  expect(previewPages.some(p=>p.id==='notes')).toBe(false);
  });
 });

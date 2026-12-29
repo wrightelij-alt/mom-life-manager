@@ -8,6 +8,9 @@ export const sections:{id:SectionId;label:string;mode:'home'|'dpc'}[]=[
 // Only implemented and routed pages appear. This is NOT a release approval list.
 export const previewPages:PageLink[]=[
  {id:'today-dashboard',label:'Today Dashboard',section:'today'},{id:'tomorrow-dashboard',label:'Tomorrow Dashboard',section:'today'},{id:'daily-briefing',label:'Daily Briefing',section:'today'},
- {id:'tasks',label:'Task Manager',section:'planning'},{id:'spiritual-home',label:'Catholic Home',section:'faith'},
- {id:'prayer-intentions',label:'Prayer Intentions',section:'faith'},{id:'meal-planner',label:'Weekly Meal Planner',section:'kitchen'},
+ {id:'master-calendar',label:'Master Calendar',section:'planning'},{id:'tasks',label:'Task Manager',section:'planning'},
+ {id:'projects',label:'Projects',section:'planning'},{id:'goals',label:'Goals',section:'planning'},
+ {id:'habits',label:'Habit Tracker',section:'planning'},{id:'routines',label:'Routines',section:'planning'},
+ {id:'spiritual-home',label:'Catholic Home',section:'faith'},{id:'prayer-intentions',label:'Prayer Intentions',section:'faith'},
+ {id:'meal-planner',label:'Weekly Meal Planner',section:'kitchen'},
  {id:'household-chores',label:'Household Chores',section:'home'},{id:'exercise-planner',label:'Exercise Planner',section:'wellness'}];
