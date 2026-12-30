@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadLiturgicalYear, type LiturgicalYear } from './romcalCalendar';
 
 const iso = (d: Date) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
-const label = (value: string) => value.replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+const label = (value: string) => value.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c: string) => c.toUpperCase());
 const colors: Record<string, string> = { WHITE: '#fff9ec', RED: '#d24c59', GREEN: '#367b54', VIOLET: '#8961a5', PURPLE: '#8961a5', ROSE: '#dd89ac', GOLD: '#c9a348', BLACK: '#42404a' };
 
 export function LiturgicalMonthView({ onSelect }: { onSelect?: (date: string) => void }) {
