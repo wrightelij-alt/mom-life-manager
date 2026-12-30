@@ -1,6 +1,9 @@
 name: Prepare romcal dependencies
 
 on:
+  push:
+    branches: [copilot/faith-section-2026-12-30]
+    paths: ['.github/workflows/prepare-romcal-dependencies.yml']
   workflow_dispatch:
 
 permissions:
