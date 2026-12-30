@@ -16,7 +16,8 @@ export const previewPages:PageLink[]=[
  {id:'allowance-rewards',label:'Allowance and Rewards',section:'family'},{id:'family-meetings',label:'Family Meetings',section:'family'},
  {id:'family-traditions',label:'Family Traditions',section:'family'},{id:'gift-planner',label:'Gift Planner',section:'family'},
  {id:'family-activities',label:'Family Activities',section:'family'},
- {id:'spiritual-home',label:'Catholic Home',section:'faith'},{id:'prayer-intentions',label:'Prayer Intentions',section:'faith'},
+ {id:'spiritual-home',label:'Catholic Home',section:'faith'},{id:'prayer-dashboard',label:'Prayer Dashboard',section:'faith'},
+ {id:'rosary-companion',label:'Rosary Companion',section:'faith'},{id:'prayer-intentions',label:'Prayer Intentions',section:'faith'},
  {id:'spiritual-journal',label:'Spiritual Journal',section:'faith'},
  {id:'meal-planner',label:'Weekly Meal Planner',section:'kitchen'},
  {id:'household-chores',label:'Household Chores',section:'home'},{id:'exercise-planner',label:'Exercise Planner',section:'wellness'}];
