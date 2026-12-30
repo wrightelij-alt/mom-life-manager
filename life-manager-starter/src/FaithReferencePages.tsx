@@ -46,14 +46,15 @@ export function FaithReferencePage({ kind }: { kind: FaithReferenceId }) {
   </section>;
   if (kind === 'liturgy-of-the-hours') return <section aria-labelledby="hours-title">
     <h1 id="hours-title">Liturgy of the Hours</h1>
-    <p>Choose an hour of prayer, then consult a trusted source for the complete texts.</p>
+    <p>Choose a prayer hour and date, then consult the complete proper texts from a trusted resource.</p>
+    <div style={{display:'flex',gap:'.75rem',flexWrap:'wrap'}}><label>Prayer date <input type="date" value={date} onChange={event=>setDate(event.target.value)}/></label><button type="button" onClick={()=>setDate(today())}>Today</button></div>
     <label>Prayer hour <select value={hour} onChange={event => setHour(event.target.value)}>{['Office of Readings', 'Morning Prayer', 'Daytime Prayer', 'Evening Prayer', 'Night Prayer'].map(value => <option key={value}>{value}</option>)}</select></label>
-    <div className="panel"><h2>{hour}</h2><p>The app does not yet calculate the complete proper texts for the selected day.</p><p><a href="https://<scrubbed-url-domain>/m/breviario.php" target="_blank" rel="noopener noreferrer">Open iBreviary</a></p><p><a href="https://<scrubbed-url-domain>/Breviarium-app/breviarium--core" target="_blank" rel="noopener noreferrer">Breviarium open-source library</a></p></div>
+    <div className="panel"><h2>{hour}</h2><p>{valid(date)?'Selected date: '+date:'Choose a valid date.'}</p><p>The app does not yet calculate the complete proper texts for the selected date. Check the date and hour in the linked prayer resource.</p><p><a href="https://<scrubbed-url-domain>/m/breviario.php" target="_blank" rel="noopener noreferrer">Open iBreviary</a></p><p><a href="https://<scrubbed-url-domain>/Breviarium-app/breviarium--core" target="_blank" rel="noopener noreferrer">Breviarium open-source library</a></p></div>
   </section>;
   return <section aria-labelledby="litcal-title">
     <h1 id="litcal-title">Liturgical Calendar</h1>
     <p>Browse calendar dates. Liturgical celebrations will be populated from romcal after its localized data package is installed and validated.</p>
     <LiturgicalMonthView onSelect={setDate} />
-    <div className="panel"><h2>Selected date: {date}</h2><p>Observances and liturgical colors are not yet available.</p><p><a href="https://<scrubbed-url-domain>/romcal/romcal" target="_blank" rel="noopener noreferrer">Romcal project</a></p><p><a href="https://<scrubbed-url-domain>/prayer-and-worship/liturgical-year" target="_blank" rel="noopener noreferrer">USCCB liturgical year resources</a></p></div>
+    <div className="panel"><h2>Selected date: {date}</h2><p>Observances and liturgical colors are not yet available.</p><p><a href={usccb} target="_blank" rel="noopener noreferrer">Read official Mass readings for this date</a></p><p><a href="https://<scrubbed-url-domain>/romcal/romcal" target="_blank" rel="noopener noreferrer">Romcal project</a></p><p><a href="https://<scrubbed-url-domain>/prayer-and-worship/liturgical-year" target="_blank" rel="noopener noreferrer">USCCB liturgical year resources</a></p></div>
   </section>;
 }
