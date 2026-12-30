@@ -22,9 +22,10 @@ export function HoursWorkspace() {
   const [error, setError] = useState('');
   const current = hours.find(item => item.id === selected) ?? hours[1];
   useEffect(() => {
-    if (!valid(date)) { setOptions([]); setError('Choose a valid date.'); return; }
     let cancelled = false;
-    setLoading(true); setError(''); setOptions([]);
+    setOptions([]);
+    if (!valid(date)) { setLoading(false); setError('Choose a valid date.'); return () => { cancelled = true; }; }
+    setLoading(true); setError('');
     loadHoursPrayer(date, selected).then(result => { if (!cancelled) setOptions(result); }).catch((reason: unknown) => { if (!cancelled) setError(reason instanceof Error ? reason.message : 'Prayer content is unavailable.'); }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [date, selected]);
@@ -44,7 +45,7 @@ export function HoursWorkspace() {
       {error && <p role="alert">{error}</p>}
       {!loading && !error && options.length > 0 && <HoursPrayerReader key={date + selected} date={date} hour={selected} language="Spanish" options={options} />}
       <p>For complete English-language prayer texts, choose the same date and hour in iBreviary. The three daytime options correspond to Daytime Prayer.</p>
-      <a href="https://<scrubbed-url-domain>/en/" target="_blank" rel="noopener noreferrer">Open iBreviary</a>
+      <a href="https://<scrubbed-url-domain>/m2/breviario.php?lingua=en" target="_blank" rel="noopener noreferrer">Open iBreviary</a>
     </div>
   </section>;
 }
