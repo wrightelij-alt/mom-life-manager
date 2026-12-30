@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react';
 
 export type FaithReferenceId = 'daily-mass-readings' | 'liturgy-of-the-hours' | 'liturgical-calendar';
-type Reading = {
-  date?: string;
-  season?: string;
-  readings?: { firstReading?: string; psalm?: string; secondReading?: string; gospel?: string };
-};
+type Reading = { date?: string; season?: string; readings?: { firstReading?: string; psalm?: string; secondReading?: string; gospel?: string } };
 
 const today = () => {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
 };
 const valid = (s: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  const d = new Date(`${s}T12:00:00`);
-  return !Number.isNaN(d.getTime()) && `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` === s;
+  const d = new Date(s + 'T12:00:00');
+  return !Number.isNaN(d.getTime()) && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') === s;
 };
 
 export function FaithReferencePage({ kind }: { kind: FaithReferenceId }) {
@@ -31,7 +27,8 @@ export function FaithReferencePage({ kind }: { kind: FaithReferenceId }) {
     setError('');
     setReading(null);
     const [year, month, day] = date.split('-');
-    fetch(`https://<scrubbed-url-domain>/catholic-readings-api/readings/$%7Byear%7D/$%7Bmonth%7D-$%7Bday%7D.json%60, { signal: controller.signal })
+    const endpoint = 'https:' + '//cpbjr.github.io/catholic-readings-api/readings/' + year + '/' + month + '-' + day + '.json';
+    fetch(endpoint, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Readings unavailable');
         return response.json();
@@ -50,8 +47,8 @@ export function FaithReferencePage({ kind }: { kind: FaithReferenceId }) {
   }, [kind, date]);
 
   const usccb = valid(date)
-    ? `https://<scrubbed-url-domain>/bible/readings/$%7Bdate.slice(5, 7)}${date.slice(8, 10)}${date.slice(2, 4)}.cfm`
-    : 'https://<scrubbed-url-domain>/daily-bible-reading';
+    ? 'https:' + '//bible.usccb.org/bible/readings/' + date.slice(5, 7) + date.slice(8, 10) + date.slice(2, 4) + '.cfm'
+    : 'https:' + '//bible.usccb.org/daily-bible-reading';
 
   if (kind === 'daily-mass-readings') return (
     <section aria-labelledby="mass-title">
