@@ -29,7 +29,7 @@ export function FaithExperience({ page, onNavigate, children }: { page: string; 
   const current = previewPages.find(item=>item.section==='faith'&&item.id===page);
   return <div className="faith-experience">
     <header className="faith-intro"><p className="faith-eyebrow">Mom Life Manager · Faith</p><h1>{current?.label ?? 'A place for faith'}</h1><p>{descriptions[page] ?? 'A personal space for prayer, reflection, and growth.'}</p></header>
-    <nav className="faith-page-picker" aria-label="Explore Faith pages"><h2>Explore your Faith space</h2><div className="faith-nav-groups">{groups.map(group=><div className="faith-nav-group" key={group.title}><h3>{group.title}</h3><div className="faith-nav-links">{group.pages.map(id=>{const item=previewPages.find(p=>p.id===id);return item?<button key={id} type="button" aria-current={page===id?'page':undefined} onClick={()=>onNavigate(id)}>{item.label}</button>:null;})}</div></div>)}</div></nav>
     <div className="faith-body">{children}</div>
+    <nav className="faith-page-picker" aria-label="Explore Faith pages" style={{marginTop:'2rem'}}><details><summary style={{cursor:'pointer',fontWeight:700,padding:'.5rem'}}>Explore other Faith pages</summary><div className="faith-nav-groups" style={{marginTop:'1rem'}}>{groups.map(group=><div className="faith-nav-group" key={group.title}><h3>{group.title}</h3><div className="faith-nav-links">{group.pages.map(id=>{const item=previewPages.find(p=>p.id===id);return item?<button key={id} type="button" aria-current={page===id?'page':undefined} onClick={()=>{onNavigate(id);window.scrollTo({top:0,behavior:'smooth'});}}>{item.label}</button>:null;})}</div></div>)}</div></details></nav>
   </div>;
 }
