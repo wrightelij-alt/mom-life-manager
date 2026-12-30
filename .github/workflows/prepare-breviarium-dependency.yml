@@ -5,8 +5,7 @@ on:
     branches: [copilot/faith-section-2026-12-30]
     paths:
       - '.github/workflows/prepare-breviarium-dependency.yml'
-      - 'life-manager-starter/src/HoursPrayerReader.tsx'
-      - 'life-manager-starter/src/hoursPrayerMapping.ts'
+      - 'life-manager-starter/package.json'
   workflow_dispatch:
 
 permissions:
@@ -23,20 +22,20 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: life-manager-starter/package-lock.json
-      - name: Install Breviarium and update lockfile
+      - name: Update lockfile for pinned Breviarium
         working-directory: life-manager-starter
-        run: npm install --save-exact breviarium
+        run: npm install --package-lock-only --ignore-scripts
       - name: Verify clean install and build
         working-directory: life-manager-starter
         run: |
           npm ci
           npm run build
-      - name: Commit pinned dependency
+      - name: Commit lockfile
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add life-manager-starter/package.json life-manager-starter/package-lock.json
+          git add life-manager-starter/package-lock.json
           if ! git diff --cached --quiet; then
-            git commit -m 'build(faith): pin Breviarium library'
+            git commit -m 'build(faith): lock Breviarium 3.2.4'
             git push origin HEAD:copilot/faith-section-2026-12-30
           fi
