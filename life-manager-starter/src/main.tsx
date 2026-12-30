@@ -13,6 +13,8 @@ import {ExercisePlanner} from './ExercisePlanner';
 import {PrayerIntentions} from './PrayerIntentions';
 import {SpiritualHome} from './SpiritualHome';
 import {SpiritualJournal} from './SpiritualJournal';
+import {PrayerDashboard} from './PrayerDashboard';
+import {RosaryCompanion} from './RosaryCompanion';
 import {HouseholdChores} from './HouseholdChores';
 import {MasterCalendar} from './MasterCalendar';
 import {PlanningRecords,type PlanningKind} from './PlanningRecords';
@@ -44,6 +46,8 @@ function App({user}:{user:User}){
  else if(import.meta.env.DEV&&page==='prayer-intentions')content=<PrayerIntentions user={user}/>;
  else if(import.meta.env.DEV&&page==='spiritual-home')content=<SpiritualHome user={user}/>;
  else if(import.meta.env.DEV&&page==='spiritual-journal')content=<SpiritualJournal user={user}/>;
+ else if(import.meta.env.DEV&&page==='prayer-dashboard')content=<PrayerDashboard user={user}/>;
+ else if(import.meta.env.DEV&&page==='rosary-companion')content=<RosaryCompanion user={user}/>;
  else if(import.meta.env.DEV&&page==='household-chores')content=<HouseholdChores user={user}/>;
  else content=<section className="panel"><h1>{activeSections.find(s=>s.id===section)?.label}</h1><p>{import.meta.env.DEV?'Choose an implemented page below. Additional survey-approved pages are still in development.':'This section is not released yet.'}</p></section>;
  return <><FloatingNavigation items={activeSections.map(s=>({id:s.id,label:s.label}))} active={section} onNavigate={navigateSection}/><div className="app-frame"><header className="app-header"><div><strong>Mom Life Manager</strong><p>{mode==='home'?'Private personal workspace':'DPC administrative workspace (not released)'}</p></div><div><button type="button" aria-pressed={mode==='home'} onClick={()=>{setMode('home');setSection('today');setPage('today-dashboard');}}>Home mode</button><button type="button" aria-pressed={mode==='dpc'} onClick={()=>{setMode('dpc');setSection('dpc');setPage('');}}>DPC mode</button><button type="button" className="theme-switch" onClick={()=>setTheme(t=>t==='lavender-mist'?'obsidian-lavender':'lavender-mist')}>{theme==='lavender-mist'?'Dark mode':'Light mode'}</button></div></header><main id="main-content" tabIndex={-1}>{import.meta.env.DEV&&mode==='home'&&activePages.length>0&&<nav className="panel" aria-label="Pages in section"><strong>{activeSections.find(s=>s.id===section)?.label} pages</strong><div style={{display:'flex',flexWrap:'wrap',gap:'0.5rem',marginTop:'0.5rem'}}>{activePages.map(p=><button type="button" key={p.id} aria-current={page===p.id?'page':undefined} onClick={()=>setPage(p.id)}>{p.label}</button>)}</div></nav>}{content}<footer>Pre-release foundation. Do not enter real or sensitive information.</footer></main></div></>;
