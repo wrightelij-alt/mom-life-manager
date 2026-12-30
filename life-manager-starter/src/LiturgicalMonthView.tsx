@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 const iso = (d: Date) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
 
-/** Calendar navigation only. Observances must come from romcal, never inferred from dates. */
+/** Date navigation only. Liturgical observances must be supplied by verified calendar data. */
 export function LiturgicalMonthView({ onSelect }: { onSelect?: (date: string) => void }) {
   const [selected, setSelected] = useState(() => iso(new Date()));
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
@@ -12,17 +12,23 @@ export function LiturgicalMonthView({ onSelect }: { onSelect?: (date: string) =>
     return [...Array(firstWeekday).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)] as (number | null)[];
   }, [month]);
   const move = (delta: number) => setMonth(current => new Date(current.getFullYear(), current.getMonth() + delta, 1));
-  const select = (day: number) => {
-    const value = iso(new Date(month.getFullYear(), month.getMonth(), day));
+  const selectDate = (date: Date) => {
+    const value = iso(date);
+    setMonth(new Date(date.getFullYear(), date.getMonth(), 1));
     setSelected(value);
     onSelect?.(value);
   };
-  const selectToday = () => {
-    const d = new Date();
-    const value = iso(d);
-    setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
-    setSelected(value);
-    onSelect?.(value);
+  const selectToday = () => selectDate(new Date());
+  const handleDateKey = (event: React.KeyboardEvent<HTMLButtonElement>, day: number) => {
+    const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    if (!(event.key in step) && event.key !== 'Home' && event.key !== 'End') return;
+    event.preventDefault();
+    const target = new Date(month.getFullYear(), month.getMonth(), day);
+    if (event.key === 'Home') target.setDate(day - target.getDay());
+    else if (event.key === 'End') target.setDate(day + 6 - target.getDay());
+    else target.setDate(day + step[event.key]);
+    selectDate(target);
+    requestAnimationFrame(() => document.getElementById('litcal-' + iso(target))?.focus());
   };
   return <section aria-label="Explore calendar dates" className="panel">
     <header style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
@@ -31,11 +37,17 @@ export function LiturgicalMonthView({ onSelect }: { onSelect?: (date: string) =>
       <button type="button" aria-label="Next month" onClick={() => move(1)}>Next</button>
       <button type="button" onClick={selectToday}>Today</button>
     </header>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '0.25rem', marginTop: '1rem' }}>
+    <p id="litcal-keyboard-help">Use arrow keys to move by day or week, Home and End for the beginning or end of the week.</p>
+    <div aria-describedby="litcal-keyboard-help" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '0.25rem', marginTop: '1rem' }}>
       {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(label => <strong key={label} style={{ textAlign: 'center', fontSize: '0.8rem' }}>{label}</strong>)}
-      {cells.map((day, index) => day === null ? <span key={'empty-' + index} /> : <button key={day} type="button" aria-label={iso(new Date(month.getFullYear(), month.getMonth(), day))} aria-pressed={selected === iso(new Date(month.getFullYear(), month.getMonth(), day))} onClick={() => select(day)} style={{ padding: '0.6rem 0', minWidth: 0, fontWeight: selected === iso(new Date(month.getFullYear(), month.getMonth(), day)) ? 700 : 400 }}>{day}</button>)}
+      {cells.map((day, index) => {
+        if (day === null) return <span key={'empty-' + index} />;
+        const date = new Date(month.getFullYear(), month.getMonth(), day);
+        const value = iso(date);
+        return <button id={'litcal-' + value} key={day} type="button" aria-label={date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} aria-pressed={selected === value} aria-current={value === iso(new Date()) ? 'date' : undefined} onKeyDown={event => handleDateKey(event, day)} onClick={() => selectDate(date)} style={{ padding: '0.6rem 0', minWidth: 0, fontWeight: selected === value ? 700 : 400 }}>{day}</button>;
+      })}
     </div>
-    <p>Selected date: <strong>{selected}</strong></p>
+    <p aria-live="polite">Selected date: <strong>{selected}</strong></p>
     <p>Liturgical celebrations and colors are not displayed until verified romcal data is connected.</p>
   </section>;
 }
