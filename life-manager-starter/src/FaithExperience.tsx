@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { previewPages } from './sectionNavigation';
+import './faith-reference-experience.css';
 const groups = [
   { title: 'Begin here', pages: ['spiritual-home','prayer-dashboard','prayer-intentions','spiritual-journal'] },
   { title: 'Pray & worship', pages: ['rosary-companion','divine-mercy-chaplet','liturgy-of-the-hours','daily-mass-readings'] },
