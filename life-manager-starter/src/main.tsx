@@ -16,6 +16,7 @@ import {HouseholdChores} from './HouseholdChores';
 import {MasterCalendar} from './MasterCalendar';
 import {PlanningRecords,type PlanningKind} from './PlanningRecords';
 import {FamilyPages,familyPages,type FamilyPageId} from './FamilyPages';
+import {FamilyHub} from './FamilyHub';
 import {sections,previewPages,type SectionId} from './sectionNavigation';
 import {applyTheme,initialTheme,type ThemeId} from './theme';
 import './style.css';import './themes.css';import './design-system.css';import './dashboard.css';import './bento.css';import './floating-navigation.css';
@@ -32,6 +33,7 @@ function App({user}:{user:User}){
  else if(import.meta.env.DEV&&page==='master-calendar')content=<MasterCalendar user={user}/>;
  else if(import.meta.env.DEV&&page==='tasks')content=<TaskManager user={user}/>;
  else if(import.meta.env.DEV&&(['projects','goals','habits','routines'] as string[]).includes(page))content=<PlanningRecords key={`${user.uid}:${page}`} user={user} kind={page as PlanningKind}/>;
+ else if(import.meta.env.DEV&&page==='family-hub')content=<FamilyHub user={user}/>;
  else if(import.meta.env.DEV&&page==='family-chores')content=<HouseholdChores user={user}/>;
  else if(import.meta.env.DEV&&familyPages.some(p=>p.id===page))content=<FamilyPages key={`${user.uid}:${page}`} user={user} page={page as FamilyPageId}/>;
  else if(import.meta.env.DEV&&page==='meal-planner')content=<MealPlanner user={user}/>;
