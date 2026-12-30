@@ -3,15 +3,16 @@ import type {User} from 'firebase/auth';
 import {db} from './firebase';
 import {createRecordsRepository,type StoredRecord} from './recordsRepository';
 import {livingById,type LivingSpec} from './LivingSectionCatalog';
+import {LivingInsights} from './LivingInsights';
 import './living-pages.css';
 const validDate=(s:string)=>!s||(/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(new Date(s+'T12:00:00').valueOf()));
-const amount=(s:string)=>{const n=Number(s);return Number.isFinite(n)&&n>=0?n:0;};
 function Focus({spec,items,active,onSelect,onStage,onEdit,busy}:{spec:LivingSpec;items:StoredRecord[];active?:StoredRecord;onSelect:(id:string)=>void;onStage:(r:StoredRecord,s:string)=>void;onEdit:(r:StoredRecord)=>void;busy:boolean}){
  const completed=items.filter(r=>r.values.stage===spec.stages[spec.stages.length-1]).length;
  const stage=(r:StoredRecord)=>spec.stages.includes(r.values.stage)?r.values.stage:spec.stages[0];
  const node=(r:StoredRecord,i:number)=><button type="button" key={r.id} className="living-node" aria-pressed={active?.id===r.id} onClick={()=>onSelect(r.id)}><span className="living-node-mark" aria-hidden="true">{spec.shape==='garden'?'✿':spec.shape==='wheel'?'◌':spec.shape==='journal'?'❧':spec.shape==='basket'?'✓':i+1}</span><strong>{r.values.title}</strong><small>{r.values.date||r.values.extra||stage(r)}</small></button>;
  return <section className={'living-focus living-'+spec.shape+' living-'+spec.id} aria-label={spec.feature}><header><p className="living-eyebrow">{spec.group}</p><h2>{spec.feature}</h2><p>{spec.hint}</p></header>
- <div className="living-overview"><div><strong>{items.length}</strong><span>saved entries</span></div><div><strong>{completed}</strong><span>{spec.stages[spec.stages.length-1]}</span></div>{spec.id==='food-budget'&&<div><strong>{items.reduce((sum,r)=>sum+amount(r.values.extra),0).toFixed(2)}</strong><span>recorded dollars</span></div>}</div>
+ <div className="living-overview"><div><strong>{items.length}</strong><span>saved entries</span></div><div><strong>{completed}</strong><span>{spec.stages[spec.stages.length-1]}</span></div></div>
+ <LivingInsights spec={spec} items={items} onSelect={onSelect} onStage={onStage} busy={busy}/>
  {spec.shape==='ledger'?<div className="living-ledger"><div className="living-ledger-head"><span>Entry</span><span>{spec.measure}</span><span>Stage</span></div>{items.map(r=><button type="button" key={r.id} aria-pressed={active?.id===r.id} onClick={()=>onSelect(r.id)}><span>{r.values.title}</span><span>{r.values.extra}</span><span>{stage(r)}</span></button>)}</div>:
  spec.shape==='calendar'?<div className="living-calendar"><div className="living-calendar-head">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=><span key={d}>{d}</span>)}</div><div className="living-calendar-list">{items.map(r=><div key={r.id}><time>{r.values.date||'Unscheduled'}</time>{node(r,0)}</div>)}</div></div>:
  spec.shape==='journal'?<div className="living-journal"><nav aria-label="Journal pages">{items.map(node)}</nav><article><p className="living-eyebrow">Current reflection</p><h3>{active?.values.title||'A fresh page'}</h3><p>{active?.values.notes||'Choose an entry or write your first reflection.'}</p></article></div>:
