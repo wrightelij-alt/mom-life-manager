@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { HoursPrayerReader, type PrayerOption } from './HoursPrayerReader';
+import { loadHoursPrayer } from './hoursPrayerLoader';
 
 const hours = [
   { id: 'Office of Readings', time: 'Any time', detail: 'A longer time for Scripture and spiritual reading.' },
@@ -15,10 +17,20 @@ const valid = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && iso(new Da
 export function HoursWorkspace() {
   const [date, setDate] = useState(() => iso(new Date()));
   const [selected, setSelected] = useState<string>('Morning Prayer');
+  const [options, setOptions] = useState<PrayerOption[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const current = hours.find(item => item.id === selected) ?? hours[1];
+  useEffect(() => {
+    if (!valid(date)) { setOptions([]); setError('Choose a valid date.'); return; }
+    let cancelled = false;
+    setLoading(true); setError(''); setOptions([]);
+    loadHoursPrayer(date, selected).then(result => { if (!cancelled) setOptions(result); }).catch((reason: unknown) => { if (!cancelled) setError(reason instanceof Error ? reason.message : 'Prayer content is unavailable.'); }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [date, selected]);
   return <section aria-labelledby="hours-title">
     <h1 id="hours-title">Liturgy of the Hours</h1>
-    <p>Choose the time of prayer that fits your day. Full proper texts are not yet generated inside Mom Life Manager.</p>
+    <p>Choose a date and hour to read available prayer texts in Spanish. English daily texts are not included in this source.</p>
     <div className="panel" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
       <label>Prayer date <input type="date" value={date} onChange={event => setDate(event.target.value)} /></label>
       <button type="button" onClick={() => setDate(iso(new Date()))}>Today</button>
@@ -27,6 +39,12 @@ export function HoursWorkspace() {
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '0.75rem' }}>
       {hours.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => setSelected(item.id)} className="panel" style={{ textAlign: 'left', border: selected === item.id ? '2px solid currentColor' : undefined }}><strong>{item.id}</strong><span style={{ display: 'block', marginTop: '0.3rem' }}>{item.time}</span></button>)}
     </div>
-    <div className="panel" aria-live="polite"><h2>{current.id}</h2><p>{current.detail}</p><p>{valid(date) ? 'Selected date: ' + date : 'Choose a valid date.'}</p><p>For the complete prayer, open the trusted resource and choose the same date and hour. Midmorning, Midday and Midafternoon correspond to the three options for Daytime Prayer.</p><a href="https://<scrubbed-url-domain>/m/breviario.php" target="_blank" rel="noopener noreferrer">Open complete Liturgy of the Hours in iBreviary</a></div>
+    <div className="panel"><h2>{current.id}</h2><p>{current.detail}</p><p>{valid(date) ? 'Selected date: ' + date : 'Choose a valid date.'}</p>
+      {loading && <p role="status">Loading prayer text…</p>}
+      {error && <p role="alert">{error}</p>}
+      {!loading && !error && options.length > 0 && <HoursPrayerReader key={date + selected} date={date} hour={selected} language="Spanish" options={options} />}
+      <p>For complete English-language prayer texts, choose the same date and hour in iBreviary. The three daytime options correspond to Daytime Prayer.</p>
+      <a href="https://<scrubbed-url-domain>/en/" target="_blank" rel="noopener noreferrer">Open iBreviary</a>
+    </div>
   </section>;
 }
