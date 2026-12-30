@@ -19,5 +19,9 @@ export const previewPages:PageLink[]=[
  {id:'spiritual-home',label:'Catholic Home',section:'faith'},{id:'prayer-dashboard',label:'Prayer Dashboard',section:'faith'},
  {id:'rosary-companion',label:'Rosary Companion',section:'faith'},{id:'divine-mercy-chaplet',label:'Divine Mercy Chaplet',section:'faith'},
  {id:'prayer-intentions',label:'Prayer Intentions',section:'faith'},{id:'spiritual-journal',label:'Spiritual Journal',section:'faith'},
+ {id:'confession-planner',label:'Confession Planner',section:'faith'},{id:'adoration-planner',label:'Adoration Planner',section:'faith'},
+ {id:'catholic-family-activities',label:'Catholic Family Activities',section:'faith'},{id:'homily-notes',label:'Homily Notes',section:'faith'},
+ {id:'retreat-planner',label:'Retreat Planner',section:'faith'},{id:'spiritual-goals',label:'Spiritual Goals',section:'faith'},
+ {id:'saints-library',label:'Saints Library',section:'faith'},
  {id:'meal-planner',label:'Weekly Meal Planner',section:'kitchen'},
  {id:'household-chores',label:'Household Chores',section:'home'},{id:'exercise-planner',label:'Exercise Planner',section:'wellness'}];
