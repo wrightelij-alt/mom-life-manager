@@ -6,6 +6,13 @@ type Reading = { date?: string; season?: string; readings?: { firstReading?: str
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
 const valid = (s: string) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d = new Date(s + 'T12:00:00'); return !Number.isNaN(d.getTime()) && [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') === s; };
 const offsetDate = (s: string, days: number) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + days); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+const hourDescriptions: Record<string, string> = {
+  'Office of Readings': 'A longer time for Scripture and spiritual reading, prayed at a suitable time.',
+  'Morning Prayer': 'Begin the day with praise and thanksgiving.',
+  'Daytime Prayer': 'Pause during the day to turn toward God.',
+  'Evening Prayer': 'Give thanks and reflect as the day draws to a close.',
+  'Night Prayer': 'Entrust the night to God before rest.',
+};
 
 export function FaithReferencePage({ kind }: { kind: FaithReferenceId }) {
   const [date, setDate] = useState(today());
@@ -18,7 +25,7 @@ export function FaithReferencePage({ kind }: { kind: FaithReferenceId }) {
     const controller = new AbortController();
     setLoading(true); setError(''); setReading(null);
     const [year, month, day] = date.split('-');
-    const endpoint = 'https:' + '//cpbjr.github.io/catholic-readings-api/readings/' + year + '/' + month + '-' + day + '.json';
+    const endpoint = 'https://<scrubbed-url-domain>/catholic-readings-api/readings/' + year + '/' + month + '-' + day + '.json';
     fetch(endpoint, { signal: controller.signal })
       .then(response => { if (!response.ok) throw new Error('Readings unavailable'); return response.json(); })
       .then((data: Reading) => { if (data.date !== date || !data.readings) throw new Error('Unexpected readings data'); if (!controller.signal.aborted) setReading(data); })
@@ -26,7 +33,7 @@ export function FaithReferencePage({ kind }: { kind: FaithReferenceId }) {
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [kind, date]);
-  const usccb = valid(date) ? 'https:' + '//bible.usccb.org/bible/readings/' + date.slice(5, 7) + date.slice(8, 10) + date.slice(2, 4) + '.cfm' : 'https:' + '//bible.usccb.org/daily-bible-reading';
+  const usccb = valid(date) ? 'https://<scrubbed-url-domain>/bible/readings/' + date.slice(5, 7) + date.slice(8, 10) + date.slice(2, 4) + '.cfm' : 'https://<scrubbed-url-domain>/daily-bible-reading';
   if (kind === 'daily-mass-readings') return <section aria-labelledby="mass-title">
     <h1 id="mass-title">Daily Mass Readings</h1>
     <p>Choose a date to see Scripture references. Read the full official text at the USCCB.</p>
@@ -47,14 +54,15 @@ export function FaithReferencePage({ kind }: { kind: FaithReferenceId }) {
   if (kind === 'liturgy-of-the-hours') return <section aria-labelledby="hours-title">
     <h1 id="hours-title">Liturgy of the Hours</h1>
     <p>Choose a prayer hour and date, then consult the complete proper texts from a trusted resource.</p>
-    <div style={{display:'flex',gap:'.75rem',flexWrap:'wrap'}}><label>Prayer date <input type="date" value={date} onChange={event=>setDate(event.target.value)}/></label><button type="button" onClick={()=>setDate(today())}>Today</button></div>
-    <label>Prayer hour <select value={hour} onChange={event => setHour(event.target.value)}>{['Office of Readings', 'Morning Prayer', 'Daytime Prayer', 'Evening Prayer', 'Night Prayer'].map(value => <option key={value}>{value}</option>)}</select></label>
-    <div className="panel"><h2>{hour}</h2><p>{valid(date)?'Selected date: '+date:'Choose a valid date.'}</p><p>The app does not yet calculate the complete proper texts for the selected date. Check the date and hour in the linked prayer resource.</p><p><a href="https://<scrubbed-url-domain>/m/breviario.php" target="_blank" rel="noopener noreferrer">Open iBreviary</a></p><p><a href="https://<scrubbed-url-domain>/Breviarium-app/breviarium--core" target="_blank" rel="noopener noreferrer">Breviarium open-source library</a></p></div>
+    <div style={{ display: 'flex', gap: '.75rem', flexWrap: 'wrap' }}><label>Prayer date <input type="date" value={date} onChange={event => setDate(event.target.value)} /></label><button type="button" onClick={() => setDate(today())}>Today</button></div>
+    <label>Prayer hour <select value={hour} onChange={event => setHour(event.target.value)}>{Object.keys(hourDescriptions).map(value => <option key={value}>{value}</option>)}</select></label>
+    <div className="panel"><h2>{hour}</h2><p>{hourDescriptions[hour]}</p><p>{valid(date) ? 'Selected date: ' + date : 'Choose a valid date.'}</p><p>Complete proper prayer texts are not yet generated inside the app. Select the corresponding date and hour in the linked resource.</p><p><a href="https://<scrubbed-url-domain>/m/breviario.php" target="_blank" rel="noopener noreferrer">Open iBreviary</a></p></div>
   </section>;
   return <section aria-labelledby="litcal-title">
     <h1 id="litcal-title">Liturgical Calendar</h1>
-    <p>Browse calendar dates. Liturgical celebrations will be populated from romcal after its localized data package is installed and validated.</p>
+    <p>Browse United States Catholic observances, seasons, and liturgical colors generated with romcal. Local diocesan calendars may differ.</p>
     <LiturgicalMonthView onSelect={setDate} />
-    <div className="panel"><h2>Selected date: {date}</h2><p>Observances and liturgical colors are not yet available.</p><p><a href={usccb} target="_blank" rel="noopener noreferrer">Read official Mass readings for this date</a></p><p><a href="https://<scrubbed-url-domain>/romcal/romcal" target="_blank" rel="noopener noreferrer">Romcal project</a></p><p><a href="https://<scrubbed-url-domain>/prayer-and-worship/liturgical-year" target="_blank" rel="noopener noreferrer">USCCB liturgical year resources</a></p></div>
+    <p><a href={usccb} target="_blank" rel="noopener noreferrer">Read official Mass readings for {date}</a></p>
+    <p><a href="https://<scrubbed-url-domain>/romcal/romcal" target="_blank" rel="noopener noreferrer">About the romcal calendar engine</a></p>
   </section>;
 }
