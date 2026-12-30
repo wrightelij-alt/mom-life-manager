@@ -8,6 +8,7 @@ import {ConnectionNotice} from './ConnectionNotice';
 import {TodayDashboard} from './TodayDashboard';
 import {FloatingNavigation} from './FloatingNavigation';
 import {TaskManager} from './TaskManager';
+import {PersonalNotebook} from './PersonalNotebook';
 import {MealPlanner} from './MealPlanner';
 import {ExercisePlanner} from './ExercisePlanner';
 import {PrayerIntentions} from './PrayerIntentions';
@@ -34,6 +35,7 @@ function App({user}:{user:User}){
  else if(import.meta.env.DEV&&page==='prayer-intentions')content=<PrayerIntentions key={`${user.uid}:prayer-intentions`} user={user}/>;
  else if(import.meta.env.DEV&&page==='household-chores')content=<HouseholdChores key={`${user.uid}:household-chores`} user={user}/>;
  else if(selected?.id==='tasks')content=<TaskManager key={`${user.uid}:tasks`} user={user}/>;
+ else if(selected?.id==='notes')content=<PersonalNotebook key={`${user.uid}:notes`} user={user}/>;
  else if(selected)content=<RecordsPage key={`${user.uid}:${selected.id}`} user={user} module={selected}/>;
  else content=<TodayDashboard user={user}/>;
  return <><FloatingNavigation items={items} active={page} onNavigate={setPage}/><div className="app-frame"><header className="app-header"><div><strong>Mom Life Manager</strong><p>Private personal workspace</p></div><button type="button" className="theme-switch" onClick={()=>setTheme(t=>t==='lavender-mist'?'obsidian-lavender':'lavender-mist')}>{theme==='lavender-mist'?'Dark mode':'Light mode'}</button></header><main id="main-content" tabIndex={-1}>{content}<footer>Pre-release foundation. Do not enter real or sensitive information.</footer></main></div></>;
