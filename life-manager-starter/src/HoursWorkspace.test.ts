@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-
 describe('Liturgy of the Hours workspace', () => {
-  it('offers all three daytime prayer hours and uses the structured reader', () => {
+  it('offers all seven prayer hours with date-specific Spanish reader and English fallback', () => {
     const source = readFileSync(new URL('./HoursWorkspace.tsx', import.meta.url), 'utf8');
-    expect(source).toContain('Midmorning Prayer');
-    expect(source).toContain('Midday Prayer');
-    expect(source).toContain('Midafternoon Prayer');
+    for(const name of ['Office of Readings','Morning Prayer','Midmorning Prayer','Midday Prayer','Midafternoon Prayer','Evening Prayer','Night Prayer'])expect(source).toContain(name);
     expect(source).toContain('loadHoursPrayer(date, selected)');
     expect(source).toContain('<HoursPrayerReader');
     expect(source).toContain('language="Spanish"');
-    expect(source).toContain('For complete English-language prayer texts');
+    expect(source).toContain('Complete English-language texts are not included');
+    expect(source).toContain('aria-pressed={selected === item.id}');
   });
 });
