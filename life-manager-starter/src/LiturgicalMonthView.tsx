@@ -17,12 +17,19 @@ export function LiturgicalMonthView({ onSelect }: { onSelect?: (date: string) =>
     setSelected(value);
     onSelect?.(value);
   };
+  const selectToday = () => {
+    const d = new Date();
+    const value = iso(d);
+    setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+    setSelected(value);
+    onSelect?.(value);
+  };
   return <section aria-label="Explore calendar dates" className="panel">
     <header style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
       <button type="button" aria-label="Previous month" onClick={() => move(-1)}>Previous</button>
       <h2 style={{ margin: 0 }}>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
       <button type="button" aria-label="Next month" onClick={() => move(1)}>Next</button>
-      <button type="button" onClick={() => { const d = new Date(); setMonth(new Date(d.getFullYear(), d.getMonth(), 1)); selectToday(d); }}>Today</button>
+      <button type="button" onClick={selectToday}>Today</button>
     </header>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '0.25rem', marginTop: '1rem' }}>
       {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(label => <strong key={label} style={{ textAlign: 'center', fontSize: '0.8rem' }}>{label}</strong>)}
@@ -31,5 +38,4 @@ export function LiturgicalMonthView({ onSelect }: { onSelect?: (date: string) =>
     <p>Selected date: <strong>{selected}</strong></p>
     <p>Liturgical celebrations and colors are not displayed until verified romcal data is connected.</p>
   </section>;
-  function selectToday(d: Date) { const value = iso(d); setSelected(value); onSelect?.(value); }
 }
