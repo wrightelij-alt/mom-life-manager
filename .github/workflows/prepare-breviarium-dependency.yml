@@ -3,7 +3,10 @@ name: Prepare Breviarium dependency
 on:
   push:
     branches: [copilot/faith-section-2026-12-30]
-    paths: ['.github/workflows/prepare-breviarium-dependency.yml']
+    paths:
+      - '.github/workflows/prepare-breviarium-dependency.yml'
+      - 'life-manager-starter/src/HoursPrayerReader.tsx'
+      - 'life-manager-starter/src/hoursPrayerMapping.ts'
   workflow_dispatch:
 
 permissions:
