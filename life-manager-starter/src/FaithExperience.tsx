@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { previewPages } from './sectionNavigation';
-
 const groups = [
   { title: 'Begin here', pages: ['spiritual-home','prayer-dashboard','prayer-intentions','spiritual-journal'] },
   { title: 'Pray & worship', pages: ['rosary-companion','divine-mercy-chaplet','liturgy-of-the-hours','daily-mass-readings'] },
@@ -27,6 +26,11 @@ const descriptions: Record<string,string> = {
 };
 export function FaithExperience({ page, onNavigate, children }: { page: string; onNavigate: (id:string)=>void; children:ReactNode }) {
   const current = previewPages.find(item=>item.section==='faith'&&item.id===page);
+  useEffect(()=>{
+    const navigateHash=()=>{const id=decodeURIComponent(window.location.hash.slice(1));if(!previewPages.some(item=>item.section==='faith'&&item.id===id))return;onNavigate(id);window.history.replaceState(null,'',window.location.pathname+window.location.search);window.scrollTo({top:0,behavior:'smooth'});};
+    window.addEventListener('hashchange',navigateHash);
+    return ()=>window.removeEventListener('hashchange',navigateHash);
+  },[onNavigate]);
   return <div className="faith-experience">
     <header className="faith-intro"><p className="faith-eyebrow">Mom Life Manager · Faith</p><h1>{current?.label ?? 'A place for faith'}</h1><p>{descriptions[page] ?? 'A personal space for prayer, reflection, and growth.'}</p></header>
     <div className="faith-body">{children}</div>
