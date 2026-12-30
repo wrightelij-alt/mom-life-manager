@@ -1,0 +1,39 @@
+name: Prepare romcal dependencies
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-lockfile:
+    if: github.ref == 'refs/heads/copilot/faith-section-2026-12-30'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: life-manager-starter/package-lock.json
+      - name: Pin compatible romcal packages and update lockfile
+        working-directory: life-manager-starter
+        run: npm install --save-exact romcal@3.0.0-dev.150 @romcal/calendar.united-states@3.0.0-dev.150
+      - name: Verify clean installation
+        working-directory: life-manager-starter
+        run: npm ci
+      - name: Verify build
+        working-directory: life-manager-starter
+        run: npm run build
+      - name: Commit dependency manifest and lockfile
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add life-manager-starter/package.json life-manager-starter/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'build(faith): pin romcal and US calendar dependencies'
+            git push origin HEAD:copilot/faith-section-2026-12-30
+          fi
