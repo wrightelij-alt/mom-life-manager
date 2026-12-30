@@ -1,0 +1,17 @@
+import {useState} from 'react';
+import type {StoredRecord} from './recordsRepository';
+import {mealSlots,weekDates,isFriday,type MealSlot} from './mealPlan';
+import './kitchen-week.css';
+type Props={start:string;items:StoredRecord[];busy:boolean;onDate:(date:string,slot:MealSlot)=>void;onEdit:(item:StoredRecord)=>void;onDelete:(item:StoredRecord)=>void;onGroceries:(item:StoredRecord)=>void};
+export function KitchenWeekTable({start,items,busy,onDate,onEdit,onDelete,onGroceries}:Props){
+ const dates=weekDates(start);const [slot,setSlot]=useState<MealSlot>('dinner');const [focused,setFocused]=useState<string|null>(null);
+ const day=focused&&dates.includes(focused)?focused:dates[0];
+ const dayMeals=items.filter(item=>item.values.dueDate===day);
+ const weekCount=items.filter(item=>dates.includes(item.values.dueDate)).length;
+ return <section className="kitchen-table" aria-label="Interactive weekly meal table">
+ <header className="kitchen-table-heading"><div><p className="faith-eyebrow">Gather around the table</p><h2>Your week, one meal at a time</h2><p>Choose a day, switch meals, and plan directly from the table.</p></div><p className="kitchen-table-count"><strong>{weekCount}</strong><span>meals planned</span></p></header>
+ <div className="kitchen-week-days" role="group" aria-label="Choose a day">{dates.map(date=><button key={date} type="button" aria-pressed={date===day} onClick={()=>setFocused(date)}><small>{new Date(date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})}</small><strong>{date.slice(-2)}</strong><span>{items.filter(item=>item.values.dueDate===date).length} planned</span>{isFriday(date)&&<span className="kitchen-friday">Friday</span>}</button>)}</div>
+ <div className="kitchen-table-center"><div className="kitchen-table-top"><div><p className="faith-eyebrow">Selected day</p><h3>{new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</h3></div><div className="kitchen-slot-tabs" role="group" aria-label="Choose meal time">{mealSlots.map(value=><button key={value} type="button" aria-pressed={slot===value} onClick={()=>setSlot(value)}>{value}</button>)}</div></div>
+ <div className="kitchen-plate"><div className="kitchen-plate-inner"><p className="faith-eyebrow">{slot}</p>{dayMeals.filter(item=>item.values.slot===slot).length?dayMeals.filter(item=>item.values.slot===slot).map(item=><article key={item.id} className="kitchen-plate-meal"><h4>{item.values.title}</h4>{item.values.details&&<p>{item.values.details}</p>}<div className="kitchen-plate-actions"><button type="button" disabled={busy} onClick={()=>onEdit(item)}>Edit</button><button type="button" disabled={busy} onClick={()=>onDelete(item)}>Delete</button>{!!item.values.ingredients?.trim()&&<button type="button" disabled={busy} onClick={()=>onGroceries(item)}>Review ingredients →</button>}</div></article>):<p className="kitchen-plate-empty">Nothing planned yet. Leave room for inspiration.</p>}<button className="kitchen-add" type="button" disabled={busy} onClick={()=>onDate(day,slot)}>+ Plan {slot}</button></div></div>
+ <div className="kitchen-other-meals"><h4>Also on this day</h4>{dayMeals.filter(item=>item.values.slot!==slot).length?dayMeals.filter(item=>item.values.slot!==slot).map(item=><button key={item.id} type="button" onClick={()=>setSlot(item.values.slot as MealSlot)}><span>{item.values.slot}</span><strong>{item.values.title}</strong></button>):<p>No other meals planned.</p>}</div></div></section>;
+}
