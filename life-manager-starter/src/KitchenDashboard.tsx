@@ -1,8 +1,9 @@
-import {useEffect,useState} from 'react';
+import {useCallback,useEffect,useState} from 'react';
 import type {User} from 'firebase/auth';
 import {db} from './firebase';
 import {createRecordsRepository,type StoredRecord} from './recordsRepository';
 import {KitchenShoppingReview} from './KitchenShoppingReview';
+import {PantryRestock} from './PantryRestock';
 import './kitchen-dashboard.css';
 import './kitchen-shopping-review.css';
 const destinations=[
@@ -24,7 +25,8 @@ export function kitchenSummary(records:StoredRecord[]){
 }
 export function KitchenDashboard({user,onNavigate}:{user:User;onNavigate:(page:string)=>void}){
  const [records,setRecords]=useState<StoredRecord[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
- useEffect(()=>{let active=true;if(!db){setError('Database unavailable.');setLoading(false);return;}createRecordsRepository(db,user.uid).list().then(rows=>{if(active)setRecords(rows);}).catch(()=>{if(active)setError('Kitchen overview could not load.');}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[user.uid]);
+ const reload=useCallback(async()=>{if(!db){setError('Database unavailable.');setLoading(false);return;}try{const rows=await createRecordsRepository(db,user.uid).list();setRecords(rows);setError('');}catch{setError('Kitchen overview could not load.');}finally{setLoading(false);}},[user.uid]);
+ useEffect(()=>{void reload();},[reload]);
  const summary=kitchenSummary(records);
- return <section className="kitchen-dashboard"><header><p className="eyebrow">Kitchen · connected overview</p><h1>The Family Table</h1><p>Start with a meal, then move naturally through recipes, shopping and what is already at home.</p></header><div className="kitchen-table-center"><p className="eyebrow">Your kitchen at a glance</p><div className="kitchen-table-counts">{Object.entries(summary).map(([name,value])=><div key={name}><strong>{loading?'…':value}</strong><span>{name}</span></div>)}</div><button type="button" className="primary" onClick={()=>onNavigate('weekly-meal-planner')}>Plan a meal →</button></div>{error&&<p role="alert">{error}</p>}<div className="kitchen-table-path" aria-label="Kitchen workflow">{['Meals','Recipes','Shopping','Inventory','Planning'].map(category=><section key={category}><h2>{category}</h2><div>{destinations.filter(d=>d.category===category).map(d=><button type="button" key={d.id} onClick={()=>onNavigate(d.id)}><strong>{d.label} ↗</strong><small>{d.description}</small></button>)}</div></section>)}</div>{!loading&&!error&&<KitchenShoppingReview records={records} onNavigate={onNavigate}/>}<p className="warning">This overview reads your private records. Cart preparation does not place orders or make purchases.</p></section>;
+ return <section className="kitchen-dashboard"><header><p className="eyebrow">Kitchen · connected overview</p><h1>The Family Table</h1><p>Start with a meal, then move naturally through recipes, shopping and what is already at home.</p></header><div className="kitchen-table-center"><p className="eyebrow">Your kitchen at a glance</p><div className="kitchen-table-counts">{Object.entries(summary).map(([name,value])=><div key={name}><strong>{loading?'…':value}</strong><span>{name}</span></div>)}</div><button type="button" className="primary" onClick={()=>onNavigate('weekly-meal-planner')}>Plan a meal →</button></div>{error&&<p role="alert">{error}</p>}<div className="kitchen-table-path" aria-label="Kitchen workflow">{['Meals','Recipes','Shopping','Inventory','Planning'].map(category=><section key={category}><h2>{category}</h2><div>{destinations.filter(d=>d.category===category).map(d=><button type="button" key={d.id} onClick={()=>onNavigate(d.id)}><strong>{d.label} ↗</strong><small>{d.description}</small></button>)}</div></section>)}</div>{!loading&&!error&&<><PantryRestock user={user} records={records} onAdded={reload}/><KitchenShoppingReview records={records} onNavigate={onNavigate}/></>}<p className="warning">This overview reads your private records. Cart preparation does not place orders or make purchases.</p></section>;
 }
