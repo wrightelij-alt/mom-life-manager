@@ -1,5 +1,6 @@
 import type {StoredRecord} from './recordsRepository';
 import type {LivingSpec} from './LivingSectionCatalog';
+import {LivingActionCenter} from './LivingActionCenters';
 import './living-insights.css';
 
 const number=(s:unknown)=>{const n=Number(s);return typeof s==='string'&&s.trim()!==''&&Number.isFinite(n)&&n>=0?n:null;};
@@ -13,5 +14,5 @@ export function LivingInsights({spec,items,onSelect,onStage,busy}:{spec:LivingSp
  if(id==='hydration-tracker'||id==='walking-tracker'){const dated=items.filter(r=>r.values.date);const today=new Date().toLocaleDateString('en-CA');const todayItems=dated.filter(r=>r.values.date===today);return <section className="living-insight" aria-label="Daily activity log"><h3>{id==='hydration-tracker'?'Drink log':'Walking log'}</h3><div className="living-insight-metrics"><p><strong>{todayItems.length}</strong><span>Entries today</span></p><p><strong>{dated.length}</strong><span>Dated entries</span></p></div><ol>{dated.slice(-7).reverse().map(r=><li key={r.id}><button type="button" onClick={()=>onSelect(r.id)}>{r.values.date}: {r.values.title} · {r.values.extra}</button></li>)}</ol><small>Personal log only. No prescribed targets or health interpretation.</small></section>;}
  if(id==='cleaning-schedule'||id==='home-maintenance'||id==='seasonal-home-prep'){const upcoming=items.filter(r=>r.values.date&&r.values.stage!=='completed').sort((a,b)=>a.values.date.localeCompare(b.values.date));return <section className="living-insight" aria-label="Upcoming home care"><h3>Next on the calendar</h3><ol>{upcoming.slice(0,6).map(r=><li key={r.id}><time>{r.values.date}</time><button type="button" onClick={()=>onSelect(r.id)}>{r.values.title}</button></li>)}</ol>{!upcoming.length&&<p>Add a date to see upcoming work here.</p>}<small>Dates are manually scheduled. Recurring tasks are not automatically generated.</small></section>;}
  if(id==='meal-rotation'){const next=items.filter(r=>r.values.stage==='up next');return <section className="living-insight" aria-label="Next meals in rotation"><h3>Up next</h3><div className="living-insight-chips">{next.map(r=><button type="button" key={r.id} disabled={busy} onClick={()=>onStage(r,'recently served')}>{r.values.title}<small>Mark served ↗</small></button>)}</div>{!next.length&&<p>Move a favorite to “up next” to build your rotation.</p>}</section>;}
- return null;
+ return <LivingActionCenter spec={spec} items={items} onSelect={onSelect} onStage={onStage} busy={busy}/>;
 }
