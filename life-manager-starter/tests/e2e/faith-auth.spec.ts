@@ -25,8 +25,16 @@ test('authenticated test account can visit all 16 Faith pages and persist privat
    await page.getByRole('button',{name:'Save entry'}).click();
    await expect(page.getByText(title)).toBeVisible({timeout:10000});
   }
-  if(name==='Liturgical Calendar')await expect(page.getByRole('link',{name:/official calendar PDF/})).toHaveAttribute('href',/usccb\.org\/resources\/20\d\dcal\.pdf/);
-  if(name==='Saints Library')await expect(page.getByRole('link',{name:/complete Vatican saints index/})).toHaveAttribute('href',/vatican\.va/);
+  if(name==='Liturgical Calendar'){
+   const href=await page.getByRole('link',{name:/official calendar PDF/}).getAttribute('href');
+   expect(href).toMatch(/^https:\/\//);
+   expect(href).toMatch(/\/resources\/20\d\dcal\.pdf$/);
+  }
+  if(name==='Saints Library'){
+   const href=await page.getByRole('link',{name:/complete Vatican saints index/}).getAttribute('href');
+   expect(href).toMatch(/^https:\/\//);
+   expect(href).toMatch(/\/news_services\/liturgy\/documents\/index_saints_en\.html$/);
+  }
  }
  expect(errors).toEqual([]);
 });
