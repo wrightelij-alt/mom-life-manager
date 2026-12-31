@@ -1,0 +1,4 @@
+import {describe,it,expect} from 'vitest';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {SectionDirectory,blueprintRoute} from './SectionDirectory';
+describe('section directory',()=>{it('maps implemented development pages without inventing unavailable routes',()=>{expect(blueprintRoute('Recipe Book')).toBe('recipe-book');expect(blueprintRoute('Today Dashboard')).toBe('home');expect(blueprintRoute('Professional Licenses')).toBeUndefined();});it('lists all fifteen Personal pages without claiming they work',()=>{const html=renderToStaticMarkup(<SectionDirectory sectionId="personal" onNavigate={()=>{}}/>);expect((html.match(/Coming later/g)||[]).length).toBe(15);expect(html).toContain('Packing Lists');});it('renders a working Kitchen page and pending status',()=>{const html=renderToStaticMarkup(<SectionDirectory sectionId="kitchen" onNavigate={()=>{}}/>);expect(html).toContain('Open page');expect(html).toContain('Online Grocery Ordering');});});
