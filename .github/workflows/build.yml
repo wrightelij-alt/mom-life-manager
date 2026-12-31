@@ -103,10 +103,24 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Signed-in Faith acceptance using local emulators
-        run: npx firebase emulators:exec --project demo-life-manager-rules --only auth,firestore "npx playwright test --config=playwright.faith-auth.config.ts"
+        shell: bash
+        run: |
+          set +e
+          npx firebase emulators:exec --project demo-life-manager-rules --only auth,firestore "npx playwright test --config=playwright.faith-auth.config.ts" > faith-auth-log.txt 2>&1
+          status=$?
+          cat faith-auth-log.txt
+          if [ "$status" -ne 0 ]; then
+            echo '### Authenticated Faith acceptance diagnostic (last 80 lines)' >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 80 faith-auth-log.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: faith-auth-playwright-failure
-          path: life-manager-starter/test-results/
+          path: |
+            life-manager-starter/test-results/
+            life-manager-starter/faith-auth-log.txt
           retention-days: 7
