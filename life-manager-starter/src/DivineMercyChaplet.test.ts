@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest';import {mercyPhases} from './DivineMercyChaplet';describe('Divine Mercy session',()=>{it('has opening, five decades and closing',()=>expect(mercyPhases).toHaveLength(7));});
