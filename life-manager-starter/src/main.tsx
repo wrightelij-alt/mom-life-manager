@@ -7,6 +7,7 @@ import {RecordsPage} from './RecordsPage';
 import {ConnectionNotice} from './ConnectionNotice';
 import {TodayDashboard} from './TodayDashboard';
 import {DayOutlook} from './DayOutlook';
+import {MasterCalendar} from './MasterCalendar';
 import {PlanningStudio,type PlanningKind} from './PlanningStudio';
 import {FamilyStudio,familySpecs,type FamilyKind} from './FamilyStudio';
 import {PersonalSectionStudio,personalSpecs,type PersonalKind} from './PersonalSectionStudio';
@@ -37,6 +38,7 @@ function App({user}:{user:User}){
  const items=[{id:'home',label:'Today'},...available.map(m=>({id:m.id,label:m.name})),...(import.meta.env.DEV?orderedSections.map(s=>({id:'section-'+s.id,label:(navPrefs.favorites.includes(s.id)?'★ ':'')+s.title+' · Pages'})):[])];
  let content:React.ReactNode;
  if(import.meta.env.DEV&&page.startsWith('section-'))content=<SectionDirectory key={page} sectionId={page.slice(8)} onNavigate={setPage}/>;
+ else if(import.meta.env.DEV&&page==='master-calendar')content=<MasterCalendar key={`${user.uid}:calendar`} user={user} onNavigate={setPage}/>;
  else if(import.meta.env.DEV&&page.startsWith('settings-')&&['rule-based-automations','settings','navigation-customization'].includes(page.slice(9)))content=<SettingsStudio key={`${user.uid}:${page}`} user={user} kind={page.slice(9) as SettingsKind} theme={theme} onTheme={setTheme}/>;
  else if(import.meta.env.DEV&&page==='tomorrow-dashboard')content=<DayOutlook key={`${user.uid}:tomorrow`} user={user} kind="tomorrow"/>;
  else if(import.meta.env.DEV&&page==='daily-briefing')content=<DayOutlook key={`${user.uid}:briefing`} user={user} kind="briefing"/>;
