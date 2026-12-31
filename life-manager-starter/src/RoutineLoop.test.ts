@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest';import {routineSteps,resetRoutine} from './RoutineLoop';describe('reusable routines',()=>{it('supports old routines',()=>expect(routineSteps(undefined)).toEqual([]));it('resets without removing steps',()=>expect(resetRoutine([{label:'Prepare',done:true}])).toEqual([{label:'Prepare',done:false}]));});
