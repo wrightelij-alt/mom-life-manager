@@ -38,8 +38,9 @@ import {SectionDirectory} from './SectionDirectory';
 import {applyTheme,initialTheme,type ThemeId} from './theme';
 import './style.css';import './themes.css';import './design-system.css';import './dashboard.css';import './bento.css';import './floating-navigation.css';import './dashboard-jump.css';
 function App({user}:{user:User}){
- const [page,setPage]=useState('home'),[theme,setTheme]=useState<ThemeId>(initialTheme),[navPrefs,setNavPrefs]=useState(()=>readNavigationPrefs(user.uid));
- useEffect(()=>applyTheme(theme),[theme]);
+ const [page,setPage]=useState('home'),[theme,setTheme]=useState<ThemeId>(()=>initialTheme(user.uid)),[navPrefs,setNavPrefs]=useState(()=>readNavigationPrefs(user.uid));
+ useEffect(()=>{setTheme(initialTheme(user.uid));},[user.uid]);
+ useEffect(()=>applyTheme(theme,user.uid),[theme,user.uid]);
  useEffect(()=>{const update=()=>setNavPrefs(readNavigationPrefs(user.uid));update();window.addEventListener('mom-life-navigation-change',update);return()=>window.removeEventListener('mom-life-navigation-change',update);},[user.uid]);
  const available=visibleModules();const selected=canAccessModule(page)?available.find(m=>m.id===page):undefined;
  const orderedSections=navPrefs.order.map(id=>blueprintSections.find(s=>s.id===id)).filter((s):s is (typeof blueprintSections)[number]=>Boolean(s));
