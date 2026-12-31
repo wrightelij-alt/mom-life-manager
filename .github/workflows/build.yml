@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
+  pull-requests: write
 jobs:
   compile:
     name: TypeScript and Vite build
@@ -104,16 +107,24 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Signed-in Faith acceptance using local emulators
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set +e
           npx firebase emulators:exec --project demo-life-manager-rules --only auth,firestore "npx playwright test --config=playwright.faith-auth.config.ts" > faith-auth-log.txt 2>&1
           status=$?
           cat faith-auth-log.txt
           if [ "$status" -ne 0 ]; then
-            echo '### Authenticated Faith acceptance diagnostic (last 80 lines)' >> "$GITHUB_STEP_SUMMARY"
+            echo '### Authenticated Faith acceptance diagnostic (last 60 lines)' >> "$GITHUB_STEP_SUMMARY"
             echo '```text' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 80 faith-auth-log.txt >> "$GITHUB_STEP_SUMMARY"
+            tail -n 60 faith-auth-log.txt >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$PR_NUMBER" ]; then
+              { echo 'Automated Faith emulator acceptance failed. Diagnostic excerpt (no real user data):'; echo '```text'; tail -n 35 faith-auth-log.txt; echo '```'; } > faith-comment.txt
+              gh pr comment "$PR_NUMBER" --body-file faith-comment.txt || true
+            fi
           fi
           exit "$status"
       - uses: actions/upload-artifact@v4
