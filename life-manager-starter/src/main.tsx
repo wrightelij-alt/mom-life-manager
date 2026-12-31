@@ -11,6 +11,7 @@ import {MasterCalendar} from './MasterCalendar';
 import {KitchenDashboard} from './KitchenDashboard';
 import {HomeDashboard,WellnessDashboard} from './ConnectedSectionDashboards';
 import {FamilyDashboard} from './FamilyDashboard';
+import {FamilyMeetingBoard} from './FamilyMeetingBoard';
 import {PersonalDashboard} from './PersonalDashboard';
 import {TravelDashboard} from './TravelDashboard';
 import {PackingChecklist} from './PackingChecklist';
@@ -49,6 +50,7 @@ function App({user}:{user:User}){
  else if(import.meta.env.DEV&&page==='home-dashboard')content=<HomeDashboard key={`${user.uid}:home-dashboard`} user={user} onNavigate={setPage}/>;
  else if(import.meta.env.DEV&&page==='wellness-dashboard')content=<WellnessDashboard key={`${user.uid}:wellness-dashboard`} user={user} onNavigate={setPage}/>;
  else if(import.meta.env.DEV&&page==='family-family-hub')content=<FamilyDashboard key={`${user.uid}:family-hub`} user={user} onNavigate={setPage}/>;
+ else if(import.meta.env.DEV&&page==='family-family-meetings')content=<FamilyMeetingBoard key={`${user.uid}:family-meetings`} user={user}/>;
  else if(import.meta.env.DEV&&page==='personal-personal-dashboard')content=<PersonalDashboard key={`${user.uid}:personal-dashboard`} user={user} onNavigate={setPage}/>;
  else if(import.meta.env.DEV&&page==='personal-travel-dashboard')content=<TravelDashboard key={`${user.uid}:travel-dashboard`} user={user} onNavigate={setPage}/>;
  else if(import.meta.env.DEV&&page==='personal-packing-lists')content=<PackingChecklist key={`${user.uid}:packing`} user={user}/>;
