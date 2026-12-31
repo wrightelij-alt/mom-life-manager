@@ -9,6 +9,7 @@ import {TodayDashboard} from './TodayDashboard';
 import {DayOutlook} from './DayOutlook';
 import {PlanningStudio,type PlanningKind} from './PlanningStudio';
 import {FamilyStudio,familySpecs,type FamilyKind} from './FamilyStudio';
+import {PersonalSectionStudio,personalSpecs,type PersonalKind} from './PersonalSectionStudio';
 import {FloatingNavigation} from './FloatingNavigation';
 import {TaskManager} from './TaskManager';
 import {PersonalNotebook} from './PersonalNotebook';
@@ -37,6 +38,7 @@ function App({user}:{user:User}){
  else if(import.meta.env.DEV&&page==='daily-briefing')content=<DayOutlook key={`${user.uid}:briefing`} user={user} kind="briefing"/>;
  else if(import.meta.env.DEV&&['planning-projects','planning-goals','planning-habits','planning-routines'].includes(page))content=<PlanningStudio key={`${user.uid}:${page}`} user={user} kind={page.slice(9) as PlanningKind}/>;
  else if(import.meta.env.DEV&&page.startsWith('family-')&&page.slice(7) in familySpecs)content=<FamilyStudio key={`${user.uid}:${page}`} user={user} kind={page.slice(7) as FamilyKind}/>;
+ else if(import.meta.env.DEV&&page.startsWith('personal-')&&page.slice(9) in personalSpecs)content=<PersonalSectionStudio key={`${user.uid}:${page}`} user={user} kind={page.slice(9) as PersonalKind}/>;
  else if(import.meta.env.DEV&&page==='weekly-meal-planner')content=<MealPlanner key={`${user.uid}:${page}`} user={user}/>;
  else if(import.meta.env.DEV&&page==='recipe-book')content=<RecipeBook key={`${user.uid}:${page}`} user={user}/>;
  else if(import.meta.env.DEV&&page==='grocery-list')content=<GroceryList key={`${user.uid}:${page}`} user={user}/>;
