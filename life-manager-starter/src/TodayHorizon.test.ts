@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {upcomingWeek,overdueHomeCare} from './TodayHorizon';
+import {upcomingWeek,overdueHomeCare,familyPulse} from './TodayHorizon';
 import type {StoredRecord} from './recordsRepository';
 const make=(id:string,moduleId:string,dueDate:string,completed='false'):StoredRecord=>({id,moduleId,workspaceId:'personal',values:{title:id,dueDate,completed}});
 describe('Today upcoming week',()=>{
@@ -13,5 +13,12 @@ describe('Today upcoming week',()=>{
   const late:StoredRecord={id:'maintain',moduleId:'home-maintenance',workspaceId:'personal',values:{title:'Filter',date:'2026-12-30',repeat:'monthly'}};
   expect(upcomingWeek([due,late],'2027-01-01','2027-01-08').map(r=>r.id)).toEqual(['clean']);
   expect(overdueHomeCare([due,late],'2027-01-01').map(r=>r.id)).toEqual(['maintain']);
+ });
+ it('shows scheduled family meeting topics and counts only unfinished family plans',()=>{
+  const meeting:StoredRecord={id:'agenda',moduleId:'family-family-meetings',workspaceId:'personal',values:{title:'Discuss trip',date:'2027-01-03',stage:'discussed'}};
+  const planned:StoredRecord={id:'activity',moduleId:'family-family-activities',workspaceId:'personal',values:{title:'Park',stage:'scheduled'}};
+  const done:StoredRecord={id:'done',moduleId:'family-family-activities',workspaceId:'personal',values:{title:'Picnic',stage:'enjoyed'}};
+  expect(upcomingWeek([meeting,planned],'2027-01-01','2027-01-08').map(r=>r.id)).toEqual(['agenda']);
+  expect(familyPulse([meeting,planned,done])).toEqual({followups:1,activities:1});
  });
 });
