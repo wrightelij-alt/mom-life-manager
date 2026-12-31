@@ -1,10 +1,10 @@
 import type {ReactNode} from 'react';
 
-export type DashboardDestination='weekly-meal-planner'|'household-chores'|'exercise-planner'|'prayer-intentions'|'tasks';
+export type DashboardDestination='meal-dashboard'|'home-dashboard'|'wellness-dashboard'|'prayer-intentions'|'tasks';
 export const dashboardDestinations:Record<'Meals'|'Home care'|'Movement'|'Prayer'|'Tasks',DashboardDestination>={
- Meals:'weekly-meal-planner',
- 'Home care':'household-chores',
- Movement:'exercise-planner',
+ Meals:'meal-dashboard',
+ 'Home care':'home-dashboard',
+ Movement:'wellness-dashboard',
  Prayer:'prayer-intentions',
  Tasks:'tasks',
 };
