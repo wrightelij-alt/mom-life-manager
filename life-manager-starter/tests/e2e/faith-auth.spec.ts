@@ -3,11 +3,14 @@ const pages=['Catholic Home Dashboard','Prayer Intentions','Spiritual Journal','
 async function openFaithPage(page:import('@playwright/test').Page,name:string){
  const nav=page.getByRole('navigation',{name:'Main navigation'});
  const toggle=nav.locator('.nav-orb');
- // On desktop, hovering can expand the menu before a click. Do not toggle it closed.
- if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
+ // Use the keyboard path: pointer hover can expand or collapse the floating menu
+ // while Playwright moves the mouse between its controls on desktop.
+ await toggle.focus();
+ if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.press('Enter');
  const faith=nav.getByRole('button',{name:/Faith.*Pages/});
  await expect(faith).toBeVisible({timeout:10000});
- await faith.click();
+ await faith.focus();
+ await faith.press('Enter');
  const article=page.locator('.section-directory-list article').filter({has:page.getByRole('heading',{name,exact:true})});
  await expect(article).toBeVisible();
  await article.getByRole('button',{name:/Open page/}).click();
@@ -45,8 +48,6 @@ test('authenticated test account can visit all 16 Faith pages and persist privat
    expect(href).toMatch(/\/news_services\/liturgy\/documents\/index_saints_en\.html$/);
   }
  }
- // Returning to the page causes a fresh Firestore read rather than relying on
- // the immediate post-save state. This catches lost records and route mismatches.
  await openFaithPage(page,'Spiritual Journal');
  await expect(page.getByText(savedTitle,{exact:true})).toBeVisible({timeout:10000});
  expect(errors).toEqual([]);
