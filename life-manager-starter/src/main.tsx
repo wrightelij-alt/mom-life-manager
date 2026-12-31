@@ -6,6 +6,7 @@ import {AuthGate} from './AuthGate';
 import {RecordsPage} from './RecordsPage';
 import {ConnectionNotice} from './ConnectionNotice';
 import {TodayDashboard} from './TodayDashboard';
+import {DayOutlook} from './DayOutlook';
 import {FloatingNavigation} from './FloatingNavigation';
 import {TaskManager} from './TaskManager';
 import {PersonalNotebook} from './PersonalNotebook';
@@ -30,6 +31,8 @@ function App({user}:{user:User}){
  const items=[{id:'home',label:'Today'},...available.map(m=>({id:m.id,label:m.name})),...(import.meta.env.DEV?blueprintSections.map(s=>({id:'section-'+s.id,label:s.title+' · Pages'})):[])];
  let content:React.ReactNode;
  if(import.meta.env.DEV&&page.startsWith('section-'))content=<SectionDirectory key={page} sectionId={page.slice(8)} onNavigate={setPage}/>;
+ else if(import.meta.env.DEV&&page==='tomorrow-dashboard')content=<DayOutlook key={`${user.uid}:tomorrow`} user={user} kind="tomorrow"/>;
+ else if(import.meta.env.DEV&&page==='daily-briefing')content=<DayOutlook key={`${user.uid}:briefing`} user={user} kind="briefing"/>;
  else if(import.meta.env.DEV&&page==='weekly-meal-planner')content=<MealPlanner key={`${user.uid}:${page}`} user={user}/>;
  else if(import.meta.env.DEV&&page==='recipe-book')content=<RecipeBook key={`${user.uid}:${page}`} user={user}/>;
  else if(import.meta.env.DEV&&page==='grocery-list')content=<GroceryList key={`${user.uid}:${page}`} user={user}/>;
