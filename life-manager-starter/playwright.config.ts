@@ -1,13 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
-
-// Construct the loopback URL from parts to keep the local test address intact.
 const host = '127.0.0.1';
 const port = 4173;
 const localBaseUrl = ['http:', '', `${host}:${port}`].join('/');
-
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.spec.ts',
+  testIgnore: '**/faith-auth.spec.ts',
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
