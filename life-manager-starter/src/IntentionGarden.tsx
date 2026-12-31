@@ -1,0 +1,9 @@
+import type {StoredRecord} from './recordsRepository';
+import './intention-garden.css';
+export type IntentionStatus='active'|'answered'|'archived';
+export const intentionStatuses:readonly IntentionStatus[]=['active','answered','archived'];
+export const intentionStatusOf=(item:StoredRecord):IntentionStatus=>intentionStatuses.includes(item.values.status as IntentionStatus)?item.values.status as IntentionStatus:'active';
+export function IntentionGarden({items,filter,onFilter,onNew}:{items:StoredRecord[];filter:'all'|IntentionStatus;onFilter:(status:'all'|IntentionStatus)=>void;onNew:()=>void}){
+ const descriptions={active:'Intentions you are carrying in prayer',answered:'Prayers you have marked as answered',archived:'Intentions you want to remember'};
+ return <section className="intention-garden" aria-labelledby="intention-garden-heading"><header><span aria-hidden="true" className="intention-garden-symbol">✿</span><p className="faith-eyebrow">A quiet place to tend</p><h2 id="intention-garden-heading">Your garden of intentions</h2><p>Carry what matters, recognize answers, and keep memories close. Every intention has its own season.</p></header><div className="intention-garden-stages" role="group" aria-label="Filter intentions">{intentionStatuses.map((status,index)=><button type="button" key={status} aria-pressed={filter===status} onClick={()=>onFilter(filter===status?'all':status)}><span className="intention-garden-icon" aria-hidden="true">{['✧','✿','❧'][index]}</span><strong>{status}</strong><span>{items.filter(item=>intentionStatusOf(item)===status).length} intentions</span></button>)}</div><div className="intention-garden-footer"><p>{filter==='all'?'All your intentions are in view.':descriptions[filter]}</p><div><button type="button" onClick={onNew}>Add an intention →</button>{filter!=='all'&&<button type="button" onClick={()=>onFilter('all')}>Show all</button>}</div></div></section>;
+}

@@ -1,0 +1,31 @@
+import {useCallback,useEffect,useState} from 'react';
+import type {User} from 'firebase/auth';
+import {db} from './firebase';
+import {createRecordsRepository,type StoredRecord} from './recordsRepository';
+import './rosary-experience.css';
+export const mysteries={
+ Joyful:['The Annunciation','The Visitation','The Nativity','The Presentation in the Temple','The Finding in the Temple'],
+ Luminous:['The Baptism of Jesus','The Wedding at Cana','The Proclamation of the Kingdom','The Transfiguration','The Institution of the Eucharist'],
+ Sorrowful:['The Agony in the Garden','The Scourging at the Pillar','The Crowning with Thorns','The Carrying of the Cross','The Crucifixion'],
+ Glorious:['The Resurrection','The Ascension','The Descent of the Holy Spirit','The Assumption of Mary','The Coronation of Mary']
+} as const;
+type MysterySet=keyof typeof mysteries;
+const sets=Object.keys(mysteries) as MysterySet[];
+const steps=['Opening','First decade','Second decade','Third decade','Fourth decade','Fifth decade','Closing'] as const;
+export const rosaryStepCount=steps.length;
+export function RosaryCompanion({user}:{user:User}){
+ const [set,setSet]=useState<MysterySet>('Joyful');const [step,setStep]=useState(0);const [sessions,setSessions]=useState<StoredRecord[]>([]);const [busy,setBusy]=useState(false);const [loading,setLoading]=useState(true);const [error,setError]=useState('');const [sessionId,setSessionId]=useState<string|null>(null);
+ const repo=db?createRecordsRepository(db,user.uid):null;
+ const load=useCallback(async()=>{setLoading(true);setError('');if(!db){setError('Database unavailable.');setLoading(false);return;}try{const rows=await createRecordsRepository(db,user.uid).list();setSessions(rows.filter(r=>r.moduleId==='rosary-sessions'&&r.workspaceId==='personal'));}catch{setError('Could not load previous sessions.');}finally{setLoading(false);}},[user.uid]);
+ useEffect(()=>{void load();},[load]);
+ async function save(){if(!repo||busy)return;setBusy(true);setError('');try{const values={title:`${set} mysteries`,step:String(step),status:step===steps.length-1?'completed':'in-progress',date:new Date().toISOString().slice(0,10)};if(sessionId){await repo.update(sessionId,values);}else{const created=await repo.create({moduleId:'rosary-sessions',workspaceId:'personal',values});setSessionId(created.id);}await load();}catch{setError('Could not save the session. Your current progress remains on screen.');}finally{setBusy(false);}}
+ function resume(record:StoredRecord){const label=record.values.title||'';const savedSet=sets.find(item=>label===item+' mysteries');const savedStep=Number(record.values.step);if(!savedSet||!Number.isInteger(savedStep)||savedStep<0||savedStep>=steps.length){setError('This saved session cannot be resumed.');return;}setSet(savedSet);setStep(savedStep);setSessionId(record.id);setError('');}
+ function startOver(){setStep(0);setSessionId(null);}
+ const mystery=step>=1&&step<=5?mysteries[set][step-1]:null;
+ return <section className="rosary-experience" aria-labelledby="rosary-title"><header className="rosary-heading"><p className="faith-eyebrow">A prayer at your own pace</p><h1 id="rosary-title">Walk through the mysteries</h1><p>Choose a set and follow the five decades. Your current mystery stays at the center, with everything else close at hand.</p></header>
+ {error&&<div className="panel" role="alert"><p>{error}</p><button type="button" onClick={()=>void load()} disabled={busy||loading}>Retry loading</button></div>}
+ <div className="rosary-set-switch" role="group" aria-label="Mystery set">{sets.map(s=><button type="button" key={s} aria-pressed={set===s} onClick={()=>{setSet(s);startOver();}}>{s}</button>)}</div>
+ <div className="rosary-stage"><div className="rosary-decade-path" role="group" aria-label="Choose a mystery or prayer stage"><button type="button" className="rosary-endpoint" aria-current={step===0?'step':undefined} onClick={()=>setStep(0)}>Opening</button><div className="rosary-decade-list">{mysteries[set].map((name,index)=><button type="button" key={name} aria-current={step===index+1?'step':undefined} className={step>index+1?'completed':''} onClick={()=>setStep(index+1)}><span className="rosary-decade-number">{index+1}</span><span>{name}</span></button>)}</div><button type="button" className="rosary-endpoint" aria-current={step===6?'step':undefined} onClick={()=>setStep(6)}>Closing</button></div>
+ <div className="rosary-focus" aria-live="polite"><span className="rosary-focus-symbol" aria-hidden="true">✧</span><p className="faith-eyebrow">{set} mysteries · {steps[step]}</p><h2>{mystery??(step===0?'Begin with prayer':'Close in gratitude')}</h2><p>{mystery?'Pause with this mystery before moving to the next decade.':step===0?'Take a moment to settle into prayer.':'You have reached the closing stage of this Rosary.'}</p><progress max={steps.length-1} value={step} aria-label="Rosary session progress"/><p className="rosary-progress-label">{step===0?'Ready to begin':step===6?'All five decades reached':`${step} of 5 decades reached`}</p><div className="rosary-actions"><button type="button" disabled={step===0} onClick={()=>setStep(s=>Math.max(0,s-1))}>← Previous</button><button type="button" className="primary" disabled={step===steps.length-1} onClick={()=>setStep(s=>Math.min(steps.length-1,s+1))}>{step===5?'Closing prayer →':'Continue →'}</button></div><div className="rosary-save-actions"><button type="button" disabled={busy||!repo} onClick={()=>void save()}>{busy?'Saving…':sessionId?'Update saved session':'Save my place'}</button><button type="button" onClick={startOver}>Start a new Rosary</button></div></div></div>
+ <section className="rosary-history" aria-labelledby="rosary-history-heading"><h2 id="rosary-history-heading">Return to prayer</h2><p>Resume a saved session, or begin again whenever you're ready.</p>{loading?<p role="status">Loading saved sessions…</p>:sessions.length?<ul>{sessions.slice(0,10).map(r=><li key={r.id}><span>{r.values.date||'Undated'} · {r.values.title||'Rosary'} · {r.values.status||'saved'}</span><button type="button" onClick={()=>resume(r)}>Resume</button></li>)}</ul>:<p>No saved sessions yet.</p>}</section><p className="rosary-disclaimer">Mystery and progress companion only. This does not replace complete Rosary prayer texts or determine the day's mystery set automatically.</p></section>;
+}

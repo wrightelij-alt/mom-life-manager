@@ -1,0 +1,26 @@
+/* Faith-specific design language, layered over the two approved lavender themes. */
+.faith-experience { --faith-ink: var(--color-text, inherit); --faith-gold: #b48b50; --faith-lilac: #b59ad9; }
+.faith-experience .faith-intro { position:relative; overflow:hidden; padding:clamp(1.4rem,4vw,2.8rem); border-radius:1.6rem; margin-bottom:1.25rem; background:linear-gradient(125deg,rgba(169,132,206,.22),rgba(196,170,223,.08) 58%,rgba(191,152,95,.16)); border:1px solid rgba(156,124,189,.35); }
+.faith-experience .faith-intro:before {content:'✦';position:absolute;right:1.5rem;top:-2.2rem;font-size:9rem;line-height:1;color:rgba(162,126,195,.14);pointer-events:none;}
+.faith-experience .faith-eyebrow {font-size:.77rem;letter-spacing:.16em;text-transform:uppercase;font-weight:750;color:var(--color-accent, #8865a7);margin:0 0 .6rem;}
+.faith-experience .faith-intro h1 {font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.8rem,4vw,3rem);line-height:1.15;letter-spacing:-.025em;margin:.2rem 0 .7rem;position:relative;}
+.faith-experience .faith-intro p {max-width:62ch;line-height:1.65;margin:0;position:relative;}
+.faith-experience .faith-page-picker {margin-bottom:1.5rem;padding:1rem;border-radius:1.25rem;border:1px solid rgba(156,124,189,.3);background:var(--color-surface,rgba(170,145,192,.08));}
+.faith-experience .faith-page-picker h2 {font-family:Georgia,'Times New Roman',serif;font-size:1.05rem;margin:0 0 .75rem;}
+.faith-experience .faith-nav-groups {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.9rem;}
+.faith-experience .faith-nav-group {min-width:0;}
+.faith-experience .faith-nav-group h3 {font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin:.25rem 0 .5rem;}
+.faith-experience .faith-nav-links {display:flex;flex-direction:column;gap:.35rem;}
+.faith-experience .faith-nav-links button {text-align:left;width:100%;border-radius:.75rem;padding:.65rem .8rem;transition:background .15s ease,transform .15s ease;}
+.faith-experience .faith-nav-links button[aria-current='page'] {background:rgba(166,127,204,.23);border-color:var(--color-accent,#9675b7);font-weight:700;}
+.faith-experience .faith-nav-links button:hover {transform:translateX(2px);}
+.faith-experience .faith-body > section > h1:first-child,.faith-experience .faith-body > section > h2:first-child {font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.7rem,3.4vw,2.5rem);letter-spacing:-.02em;}
+.faith-experience .faith-body .panel {border-radius:1.15rem;border:1px solid rgba(161,133,188,.27);box-shadow:0 5px 22px rgba(61,38,82,.045);}
+.faith-experience .faith-body .panel h2,.faith-experience .faith-body .panel h3 {font-family:Georgia,'Times New Roman',serif;}
+.faith-experience .faith-body button,.faith-experience .faith-body input,.faith-experience .faith-body textarea,.faith-experience .faith-body select {border-radius:.7rem;}
+.faith-experience .faith-body button:focus-visible,.faith-experience .faith-nav-links button:focus-visible {outline:3px solid var(--color-accent,#9772bd);outline-offset:3px;}
+.faith-experience .faith-body textarea {line-height:1.6;}
+.faith-experience .faith-body article.panel {transition:border-color .18s ease,box-shadow .18s ease;}
+.faith-experience .faith-body article.panel:hover {border-color:rgba(159,116,197,.55);box-shadow:0 8px 25px rgba(61,38,82,.075);}
+@media(max-width:600px){.faith-experience .faith-intro{padding:1.25rem}.faith-experience .faith-page-picker{padding:.75rem}.faith-experience .faith-nav-groups{grid-template-columns:1fr}.faith-experience .faith-nav-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.faith-experience .faith-nav-links button{font-size:.85rem;padding:.65rem}.faith-experience .faith-nav-links button:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.faith-experience *{transition:none!important}}
