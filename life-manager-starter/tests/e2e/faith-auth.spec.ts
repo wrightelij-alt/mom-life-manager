@@ -11,8 +11,14 @@ test('authenticated test account can visit all 16 Faith pages and persist privat
  await page.getByRole('button',{name:'Sign in'}).click();
  await expect(page.getByText('Signed in',{exact:true})).toBeVisible({timeout:15000});
  for(const name of pages){
-  await page.getByRole('button',{name:'Open or drag navigation'}).click();
-  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:/Faith.*Pages/}).click();
+  const nav=page.getByRole('navigation',{name:'Main navigation'});
+  const toggle=nav.locator('.nav-orb');
+  // Desktop hover can open the menu before the click; clicking again closes it.
+  // Open only if collapsed, then verify the desired destination is visible.
+  if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
+  const faith=nav.getByRole('button',{name:/Faith.*Pages/});
+  await expect(faith).toBeVisible({timeout:10000});
+  await faith.click();
   const article=page.locator('.section-directory-list article').filter({has:page.getByRole('heading',{name,exact:true})});
   await expect(article).toBeVisible();
   await article.getByRole('button',{name:/Open page/}).click();
