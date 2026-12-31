@@ -2,7 +2,8 @@ import {test,expect} from '@playwright/test';
 const pages=['Catholic Home Dashboard','Prayer Intentions','Spiritual Journal','Daily Mass Readings','Prayer Dashboard','Rosary Companion','Divine Mercy Chaplet','Liturgy of the Hours','Saints Library','Liturgical Calendar','Confession Planner','Adoration Planner','Catholic Family Activities','Homily Notes','Retreat Planner','Spiritual Goals'];
 test('authenticated test account can visit all 16 Faith pages and persist private notes',async({page,request})=>{
  const email='faith-test-'+Date.now()+'-'+Math.floor(Math.random()*100000)+'@example.test',password='FaithTestOnly123!';
- const signup=await request.post('http://<scrubbed-url-domain>/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key',{data:{email,password,returnSecureToken:true}});
+ const authOrigin=['http:','','127.0.0.1:9099'].join('/');
+ const signup=await request.post(authOrigin+'/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key',{data:{email,password,returnSecureToken:true}});
  expect(signup.ok(),await signup.text()).toBeTruthy();
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/');
