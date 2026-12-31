@@ -1,0 +1,29 @@
+/* Cross-section refinement. This layer changes presentation only: never hides or deletes a workflow. */
+:root{
+ --ui-space-1:8px;--ui-space-2:16px;--ui-space-3:24px;--ui-space-4:32px;--ui-space-5:48px;
+ --ui-type-caption:.875rem;--ui-type-body:1rem;--ui-type-headline:1.5rem;--ui-type-title:clamp(1.875rem,3vw,2.25rem);
+ --ui-surface:var(--surface);--ui-text-primary:var(--text);--ui-text-secondary:var(--muted);--ui-border:var(--border);--ui-accent:var(--accent);
+}
+/* Main task headings lead; supporting copy recedes, without removing information. */
+.app-frame main h1{font-family:var(--font-body);font-size:var(--ui-type-title);font-weight:700;line-height:1.2;letter-spacing:-.025em;margin-block:0 var(--ui-space-2)}
+.app-frame main h2{font-family:var(--font-body);font-size:var(--ui-type-headline);font-weight:700;line-height:1.25;letter-spacing:-.015em;margin-block:0 var(--ui-space-2)}
+.app-frame main h3,.app-frame main h4{font-family:var(--font-body);font-size:var(--ui-type-body);font-weight:700;line-height:1.4;letter-spacing:normal}
+.app-frame main p,.app-frame main li{line-height:1.5}
+.app-frame main .eyebrow,.app-frame main small,.app-frame main figcaption{font-size:var(--ui-type-caption);line-height:1.4;color:var(--ui-text-secondary)}
+/* Consistent controls on every section, including specialist experiences. */
+.app-frame main button,.app-frame main select,.app-frame main input:not([type='checkbox']):not([type='radio']),.app-frame main textarea{min-height:44px}
+.app-frame main button{min-width:44px}
+.app-frame main button:focus-visible,.app-frame main a:focus-visible,.app-frame main input:focus-visible,.app-frame main select:focus-visible,.app-frame main textarea:focus-visible{outline:3px solid var(--ui-accent);outline-offset:3px}
+.app-frame main svg[stroke]{stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+/* Eight-point rhythm inside repeated content without forcing distinct page layouts into a grid. */
+.app-frame main form{row-gap:var(--ui-space-2)}
+.app-frame main .panel,.app-frame main .records article{padding:var(--ui-space-3);gap:var(--ui-space-2);box-shadow:none}
+.app-frame main .records{gap:var(--ui-space-2);margin-top:var(--ui-space-3)}
+.app-frame main .warning{margin-block:var(--ui-space-2);box-shadow:none}
+.app-frame main .panel,.app-frame main .records article{border-color:var(--ui-border);background:var(--ui-surface)}
+/* Preserve the two lavender themes and make the primary action the dominant accent. */
+.app-frame main button.primary,.app-frame main .ui-button--primary{background:var(--ui-accent);color:var(--on-accent);border-color:var(--ui-accent);font-weight:700}
+.app-frame main button:not(.primary):not(.ui-button--primary){box-shadow:none}
+/* Avoid decorative gradients on general surfaces, but do not erase meaningful data visualizations. */
+.app-frame main .panel,.app-frame main .records article{background-image:none}
+@media(max-width:640px){.app-frame main .panel,.app-frame main .records article{padding:var(--ui-space-2)}.app-frame main h1{font-size:1.875rem}.app-frame main h2{font-size:1.5rem}}
