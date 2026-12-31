@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest';import {mysteries,rosaryStepCount} from './RosaryCompanion';describe('Rosary companion',()=>{it('has five mysteries per set',()=>Object.values(mysteries).forEach(set=>expect(set).toHaveLength(5)));it('has opening, five decades and closing',()=>expect(rosaryStepCount).toBe(7));});
