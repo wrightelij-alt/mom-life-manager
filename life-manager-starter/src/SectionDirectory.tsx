@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {blueprintSections} from './navigationBlueprint';
 import {livingSpecs} from './LivingSectionCatalog';
 import './section-directory.css';
-const special:Record<string,string>={'Today Dashboard':'home','Tomorrow Dashboard':'tomorrow-dashboard','Daily Briefing':'daily-briefing','Task Manager':'tasks','Prayer Intentions':'prayer-intentions','Catholic Home Dashboard':'spiritual-home'};
+const special:Record<string,string>={'Today Dashboard':'home','Tomorrow Dashboard':'tomorrow-dashboard','Daily Briefing':'daily-briefing','Task Manager':'tasks','Projects':'planning-projects','Goals':'planning-goals','Habit Tracker':'planning-habits','Routines':'planning-routines','Prayer Intentions':'prayer-intentions','Catholic Home Dashboard':'spiritual-home'};
 export function blueprintRoute(name:string):string|undefined{return special[name]||livingSpecs.find(s=>s.title===name)?.id;}
 export function SectionDirectory({sectionId,onNavigate}:{sectionId:string;onNavigate:(id:string)=>void}){
  const section=blueprintSections.find(s=>s.id===sectionId);const [query,setQuery]=useState('');
