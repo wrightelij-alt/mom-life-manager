@@ -8,8 +8,8 @@ export const dailyShortcutGroups=[
  {title:'Keep the household moving',description:'The everyday things that need quick access.',items:[
   {label:'Plan meals for the week',route:'weekly-meal-planner'},
   {label:'Check the grocery list',route:'grocery-list'},
-  {label:'Manage family chores',route:'household-chores'},
-  {label:'Keep up with cleaning',route:'home-cleaning-schedule'},
+  {label:'Manage family chores',route:'family-chores'},
+  {label:'Keep up with cleaning',route:'cleaning-schedule'},
   {label:'Check family activities',route:'family-family-activities'}]},
  {title:'Care for everyone, including yourself',description:'Family connections, health, and a little breathing room.',items:[
   {label:'Check family plans',route:'family-family-hub'},
