@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the **Local** URL printed by Vite (normally `<scrubbed-url-domain>). Keep the terminal running while exploring. If `git switch` says the branch is not present locally, use `git switch --track origin/copilot/personal-planning-redesign-2026-12-30` after fetching. Do not merge the PR to preview it.
+Open the **Local** URL printed by Vite (normally `http://localhost:5173/`). Keep the terminal running while exploring. If `git switch` says the branch is not present locally, use `git switch --track origin/copilot/personal-planning-redesign-2026-12-30` after fetching. Do not merge the PR to preview it.
 
 ### Authentication and data
 

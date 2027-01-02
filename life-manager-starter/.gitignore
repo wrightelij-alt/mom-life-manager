@@ -6,3 +6,6 @@ dist
 survey-*.csv
 survey-*.json
 private-survey/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log

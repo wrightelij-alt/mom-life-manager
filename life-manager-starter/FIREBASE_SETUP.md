@@ -31,6 +31,6 @@ The code already supports Firebase Authentication and Cloud Firestore, but no li
 Firebase Spark requires no payment method. Standard Cloud Firestore lists no-cost quotas of 1 GiB stored data, 50,000 reads/day, 20,000 writes/day and 20,000 deletes/day. Authentication supports most methods without charge, but phone authentication is billed separately and not included in this plan. These are limits, not unlimited guarantees.
 
 Official references:
-- https://<scrubbed-url-domain>/pricing
-- https://<scrubbed-url-domain>/docs/projects/billing/firebase-pricing-plans
-- https://<scrubbed-url-domain>/docs/firestore/locations
+- https://firebase.google.com/pricing
+- https://firebase.google.com/docs/projects/billing/firebase-pricing-plans
+- https://firebase.google.com/docs/firestore/locations
