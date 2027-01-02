@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { User } from "firebase/auth";
 import { db } from "./firebase";
 import {
@@ -101,13 +101,25 @@ export function DivineMercyChaplet({ user }: { user: User }) {
         </a>
       </p>
       {error && <p role="alert">{error}</p>}
-      <div className="mercy-center">
+      <div
+        className="mercy-center"
+        data-step={step}
+        style={{ "--step": step } as CSSProperties}
+      >
+        <div className="mercy-sunburst" aria-hidden="true" />
         <div className="mercy-path" role="group" aria-label="Chaplet stages">
           {mercyPhases.map((phase, index) => (
             <button
               type="button"
               key={phase}
               aria-current={step === index ? "step" : undefined}
+              data-state={
+                step === index
+                  ? "current"
+                  : index < step
+                    ? "past"
+                    : "upcoming"
+              }
               onClick={() => setStep(index)}
             >
               {phase}
@@ -115,17 +127,34 @@ export function DivineMercyChaplet({ user }: { user: User }) {
           ))}
         </div>
         <div className="mercy-focus" aria-live="polite">
-          <p>
-            Stage {step + 1} of {mercyPhases.length}
-          </p>
-          <h2>{mercyPhases[step]}</h2>
-          <p>
-            {step === 0
-              ? "Begin with the opening prayers."
-              : step === 6
-                ? "You have reached the closing prayers."
-                : `Take your time with decade ${step}.`}
-          </p>
+          <div className="mercy-stage-copy" key={step}>
+            <p>
+              Stage {step + 1} of {mercyPhases.length}
+            </p>
+            <h2>{mercyPhases[step]}</h2>
+            <p>
+              {step === 0
+                ? "Begin with the opening prayers."
+                : step === 6
+                  ? "You have reached the closing prayers."
+                  : `Take your time with decade ${step}.`}
+            </p>
+          </div>
+          <div className="mercy-track" aria-hidden="true">
+            {mercyPhases.map((phase, index) => (
+              <span
+                key={phase}
+                className={
+                  "mercy-track__dot" +
+                  (index === step
+                    ? " is-current"
+                    : index < step
+                      ? " is-past"
+                      : "")
+                }
+              />
+            ))}
+          </div>
           <progress value={step} max={6} />
           <div className="mercy-controls">
             <button

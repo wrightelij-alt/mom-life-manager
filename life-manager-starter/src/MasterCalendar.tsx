@@ -104,6 +104,17 @@ export function MasterCalendar({
     if (date) byDay.set(date, [...(byDay.get(date) || []), r]);
   }
   const selectedRows = byDay.get(selected) || [];
+  const todayKey = key(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    new Date().getDate(),
+  );
+  const monthCounts = Array.from(
+    { length: days },
+    (_, i) => (byDay.get(key(year, m, i + 1)) || []).length,
+  );
+  const monthEntries = monthCounts.reduce((a, b) => a + b, 0);
+  const daysWithEntries = monthCounts.filter((n) => n > 0).length;
   const changeMonth = (delta: number) => {
     const next = new Date(year, m + delta, 1);
     setMonth(next);
@@ -121,71 +132,103 @@ export function MasterCalendar({
           Open the original page to make changes.
         </p>
       </header>
-      <div className="master-calendar-nav">
-        <button
-          type="button"
-          onClick={() => changeMonth(-1)}
-          aria-label="Previous month"
-        >
-          ←
-        </button>
-        <h2>
-          {new Intl.DateTimeFormat(undefined, {
-            month: "long",
-            year: "numeric",
-          }).format(month)}
-        </h2>
-        <button
-          type="button"
-          onClick={() => changeMonth(1)}
-          aria-label="Next month"
-        >
-          →
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            const d = new Date();
-            setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
-            setSelected(key(d.getFullYear(), d.getMonth(), d.getDate()));
-          }}
-        >
-          Today
-        </button>
-        <button type="button" disabled={loading} onClick={() => void reload()}>
-          Refresh saved plans
-        </button>
-      </div>
-      <div
-        className="master-calendar-grid"
-        role="group"
-        aria-label="Choose a date"
-      >
-        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-          <strong key={d}>{d}</strong>
-        ))}
-        {Array.from({ length: offset }, (_, i) => (
-          <span key={"blank" + i} aria-hidden="true" />
-        ))}
-        {Array.from({ length: days }, (_, i) => {
-          const date = key(year, m, i + 1),
-            count = (byDay.get(date) || []).length;
-          return (
+      <div className="master-calendar-hero">
+        <div className="master-calendar-nav">
+          <button
+            type="button"
+            className="master-calendar-arrow"
+            onClick={() => changeMonth(-1)}
+            aria-label="Previous month"
+          >
+            ←
+          </button>
+          <h2>
+            {new Intl.DateTimeFormat(undefined, {
+              month: "long",
+              year: "numeric",
+            }).format(month)}
+          </h2>
+          <button
+            type="button"
+            className="master-calendar-arrow"
+            onClick={() => changeMonth(1)}
+            aria-label="Next month"
+          >
+            →
+          </button>
+          <div className="master-calendar-nav-actions">
             <button
               type="button"
-              key={date}
-              aria-pressed={selected === date}
-              onClick={() => setSelected(date)}
+              onClick={() => {
+                const d = new Date();
+                setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+                setSelected(key(d.getFullYear(), d.getMonth(), d.getDate()));
+              }}
             >
-              <span>{i + 1}</span>
-              {count > 0 && (
-                <small>
-                  {count} {count === 1 ? "item" : "items"}
-                </small>
-              )}
+              Today
             </button>
-          );
-        })}
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void reload()}
+            >
+              Refresh saved plans
+            </button>
+          </div>
+        </div>
+        <div className="master-calendar-summary">
+          <p>
+            <strong>{monthEntries}</strong>{" "}
+            {monthEntries === 1 ? "dated entry" : "dated entries"} this month
+          </p>
+          <p>
+            <strong>{daysWithEntries}</strong>{" "}
+            {daysWithEntries === 1 ? "day" : "days"} with plans
+          </p>
+        </div>
+        <div
+          className="master-calendar-grid"
+          role="group"
+          aria-label="Choose a date"
+        >
+          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+            <strong key={d}>{d}</strong>
+          ))}
+          {Array.from({ length: offset }, (_, i) => (
+            <span key={"blank" + i} aria-hidden="true" />
+          ))}
+          {Array.from({ length: days }, (_, i) => {
+            const date = key(year, m, i + 1),
+              count = (byDay.get(date) || []).length;
+            return (
+              <button
+                type="button"
+                key={date}
+                className={
+                  "master-calendar-day" +
+                  (date === todayKey ? " is-today" : "") +
+                  (count > 0 ? " has-items" : "")
+                }
+                aria-pressed={selected === date}
+                onClick={() => setSelected(date)}
+              >
+                <span>{i + 1}</span>
+                {count > 0 && (
+                  <>
+                    <small>
+                      {count} {count === 1 ? "item" : "items"}
+                    </small>
+                    <span className="master-calendar-dots" aria-hidden="true">
+                      {Array.from({ length: Math.min(count, 4) }, (_, dot) => (
+                        <i key={dot} />
+                      ))}
+                    </span>
+                  </>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
       <section className="master-calendar-agenda" aria-live="polite">
         <h3>
@@ -201,7 +244,9 @@ export function MasterCalendar({
           <ul>
             {selectedRows.map((r) => (
               <li key={r.id}>
-                <span>{sources[r.moduleId].label}</span>
+                <span className="master-calendar-source">
+                  {sources[r.moduleId].label}
+                </span>
                 <strong>{r.values.title || "Untitled"}</strong>
                 <button
                   type="button"

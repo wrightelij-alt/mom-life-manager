@@ -1,1 +1,320 @@
 .today-primary-focus{margin:16px 0 24px}.today-primary-focus>.eyebrow{margin-bottom:8px}.today-progressive{margin:16px 0;border:1px solid var(--border);border-radius:20px;background:var(--surface);overflow:clip}.today-progressive>summary{cursor:pointer;min-height:64px;padding:16px 24px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;color:inherit}.today-progressive>summary strong{font-size:1.05rem}.today-progressive>summary span{opacity:.75;font-size:.9rem}.today-progressive[open]>summary{border-bottom:1px solid var(--border)}.today-progressive>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}.today-progressive>.today-action-summary,.today-progressive>.today-horizon,.today-progressive>.today-kitchen-glance,.today-progressive>.today-brain-dump,.today-progressive>.today-soft-stream,.today-progressive>.today-dashboard-task-link,.today-progressive>.today-soft-note{margin:16px 24px}@media(max-width:640px){.today-progressive>summary{padding:12px 16px}.today-progressive>.today-action-summary,.today-progressive>.today-horizon,.today-progressive>.today-kitchen-glance,.today-progressive>.today-brain-dump,.today-progressive>.today-soft-stream,.today-progressive>.today-dashboard-task-link,.today-progressive>.today-soft-note{margin:16px}}
+
+/* Polished Today centerpiece: day dial, Focus pathway, companion and quick wins. */
+.today-dashboard .today-primary-focus{
+  position:relative;
+  margin:16px 0 24px;
+  padding:clamp(14px,2.4vw,26px);
+  border:1px solid var(--border);
+  border-radius:32px;
+  background:
+    radial-gradient(120% 100% at 100% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 56%),
+    linear-gradient(160deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface));
+  box-shadow:0 18px 44px color-mix(in srgb,var(--accent) 10%,transparent);
+}
+.today-dashboard .today-primary-focus>.eyebrow{
+  margin:4px 0 12px 6px;
+  letter-spacing:.1em;
+}
+.today-day-dial{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  margin:0 0 16px;
+  padding:16px 18px;
+  border:1px solid var(--border);
+  border-radius:24px;
+  background:var(--surface);
+  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 8%,transparent);
+}
+.today-day-dial__ring{
+  --today-done:0deg;
+  position:relative;
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  width:96px;
+  height:96px;
+  border-radius:50%;
+  background:conic-gradient(
+    var(--accent) var(--today-done),
+    color-mix(in srgb,var(--accent) 18%,var(--surface)) 0
+  );
+  box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.today-day-dial__ring::before{
+  content:'';
+  position:absolute;
+  inset:9px;
+  border-radius:50%;
+  background:var(--surface);
+  box-shadow:inset 0 0 0 1px var(--border);
+}
+.today-day-dial__ring>span{
+  position:relative;
+  display:grid;
+  justify-items:center;
+  gap:1px;
+  color:var(--text);
+  line-height:1;
+}
+.today-day-dial__ring strong{
+  font:500 clamp(1.35rem,4vw,1.7rem)/1 Georgia,serif;
+  white-space:nowrap;
+}
+.today-day-dial__ring small{
+  color:var(--muted);
+  font-size:.64rem;
+  white-space:nowrap;
+}
+.today-day-dial__text{
+  display:grid;
+  gap:5px;
+  min-width:0;
+}
+.today-day-dial__text>.eyebrow{margin:0}
+.today-day-dial__text>strong{font-size:1.12rem}
+.today-day-dial__text>p:last-child{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0;
+}
+.today-day-dial__text>p:last-child span{
+  padding:3px 10px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--text);
+  font-size:var(--text-sm);
+  font-weight:600;
+}
+
+
+/* Focus pathway: the lanes become clear, raised steps. */
+.today-dashboard .today-primary-focus .today-focus{
+  margin:0;
+  padding:4px 0 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.today-dashboard .today-focus header h2{
+  font-family:Georgia,serif;
+  letter-spacing:-.01em;
+}
+.today-dashboard .today-focus-tabs{
+  gap:.6rem;
+  margin:1.1rem 0 1.2rem;
+}
+.today-dashboard .today-focus-tabs button{
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--text);
+  font-weight:600;
+  transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.today-dashboard .today-focus-tabs button:hover{
+  transform:translateY(-1px);
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--border));
+}
+.today-dashboard .today-focus-tabs button strong{
+  display:grid;
+  place-items:center;
+  min-width:1.7rem;
+  height:1.7rem;
+  padding:0 .35rem;
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--text);
+  font-size:.85rem;
+}
+.today-dashboard .today-focus-tabs button[aria-pressed="true"]{
+  background:var(--accent);
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 8px 18px color-mix(in srgb,var(--accent) 32%,transparent);
+}
+.today-dashboard .today-focus-tabs button[aria-pressed="true"] strong{
+  background:rgba(255,255,255,.24);
+  color:#fff;
+}
+.today-dashboard .today-focus-path{
+  gap:.65rem;
+}
+.today-dashboard .today-focus-path li{
+  padding:14px 16px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:var(--surface);
+  box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 7%,transparent);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.today-dashboard .today-focus-path li:hover{
+  transform:translateX(3px);
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--border));
+  box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 12%,transparent);
+}
+.today-dashboard .today-focus-path li:first-child{
+  border-left:4px solid var(--accent);
+}
+.today-dashboard .today-focus-path li strong{
+  font-size:1rem;
+  overflow-wrap:anywhere;
+}
+.today-dashboard .today-focus-path small{
+  color:var(--muted);
+  opacity:1;
+}
+.today-dashboard .today-focus-step{
+  background:color-mix(in srgb,var(--accent) 18%,var(--surface));
+  color:var(--text);
+  font-weight:700;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent);
+}
+.today-dashboard .today-focus-path li:first-child .today-focus-step{
+  background:var(--accent);
+  color:#fff;
+  box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent);
+}
+.today-dashboard .today-focus-path li>button{
+  min-height:44px;
+  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));
+  background:var(--surface);
+  color:var(--text);
+  font-weight:650;
+  transition:background .16s ease,transform .16s ease;
+}
+.today-dashboard .today-focus-path li>button:hover:not(:disabled){
+  background:var(--accent-soft);
+  transform:translateY(-1px);
+}
+.today-dashboard .today-focus footer{
+  width:fit-content;
+  max-width:100%;
+  margin-top:14px;
+  padding:6px 14px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  color:var(--text);
+  font-size:var(--text-sm);
+  font-weight:600;
+  opacity:1;
+}
+
+/* One thing right now and Quick wins sit as calmer inner cards. */
+.today-dashboard .today-primary-focus .focus-companion{
+  margin:16px 0 0;
+  border:1px solid var(--border);
+  border-radius:24px;
+  background:var(--surface);
+  box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 6%,transparent);
+}
+.today-dashboard .today-primary-focus .focus-companion h2{
+  font-family:Georgia,serif;
+}
+.today-dashboard .today-primary-focus .focus-companion-current{
+  border-width:1px;
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--border));
+  border-radius:20px;
+  background:color-mix(in srgb,var(--accent) 6%,var(--surface));
+}
+.today-dashboard .today-primary-focus .focus-companion-current h3{
+  font-family:Georgia,serif;
+  overflow-wrap:anywhere;
+}
+.today-dashboard .today-primary-focus .focus-next-step{
+  padding:10px 14px;
+  border-left:3px solid var(--accent);
+  border-radius:10px;
+  background:var(--surface);
+}
+.today-dashboard .today-primary-focus .focus-companion-actions button:first-child{
+  border-color:transparent;
+  background:var(--accent);
+  color:#fff;
+  font-weight:650;
+}
+.today-dashboard .today-primary-focus .focus-companion-actions button:first-child:hover:not(:disabled){
+  background:color-mix(in srgb,var(--accent) 85%,#000);
+}
+.today-dashboard .today-primary-focus .focus-companion-actions button:first-child:disabled{
+  opacity:.55;
+}
+.today-dashboard .today-primary-focus .today-quick-wins{
+  margin:16px 0 0;
+  padding:0;
+  border:1px solid var(--border);
+  border-radius:24px;
+  background:var(--surface);
+  overflow:clip;
+}
+.today-dashboard .today-quick-wins>summary{
+  min-height:56px;
+  padding:14px 20px;
+  cursor:pointer;
+  font-weight:650;
+}
+.today-dashboard .today-quick-wins>summary:focus-visible{
+  outline:3px solid var(--accent);
+  outline-offset:-3px;
+}
+.today-dashboard .today-quick-wins[open]>summary{
+  border-bottom:1px solid var(--border);
+}
+.today-dashboard .today-quick-wins>*:not(summary){
+  margin-left:20px;
+  margin-right:20px;
+}
+.today-dashboard .today-quick-wins button{
+  min-height:44px;
+  border-radius:12px;
+}
+
+@media(max-width:600px){
+  .today-dashboard .today-primary-focus{
+    padding:12px;
+    border-radius:24px;
+  }
+  .today-day-dial{
+    align-items:flex-start;
+    gap:12px;
+    padding:12px;
+    border-radius:20px;
+  }
+  .today-day-dial__ring{
+    width:78px;
+    height:78px;
+  }
+  .today-day-dial__ring::before{inset:7px}
+  .today-day-dial__ring strong{font-size:1.1rem}
+  .today-day-dial__ring small{font-size:.58rem}
+  .today-day-dial__text>strong{font-size:1rem}
+  .today-dashboard .today-focus-tabs button{
+    padding:.65rem .85rem;
+    gap:.5rem;
+  }
+  .today-dashboard .today-primary-focus .focus-companion,
+  .today-dashboard .today-primary-focus .today-quick-wins{
+    padding:14px;
+    border-radius:20px;
+  }
+  .today-dashboard .today-quick-wins>summary{padding:12px 14px}
+  .today-dashboard .today-quick-wins>*:not(summary){
+    margin-left:14px;
+    margin-right:14px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .today-dashboard .today-focus-tabs button,
+  .today-dashboard .today-focus-path li,
+  .today-dashboard .today-focus-path li>button{
+    transition:none;
+  }
+  .today-dashboard .today-focus-tabs button:hover,
+  .today-dashboard .today-focus-path li:hover,
+  .today-dashboard .today-focus-path li>button:hover:not(:disabled){
+    transform:none;
+  }
+}

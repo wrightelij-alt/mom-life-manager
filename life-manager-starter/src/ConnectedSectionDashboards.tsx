@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { User } from "firebase/auth";
 import { db } from "./firebase";
 import {
@@ -110,6 +110,9 @@ export function HomeDashboard({
   onNavigate: (page: string) => void;
 }) {
   const { rows, error, loading, reload } = usePersonalRecords(user);
+  const homeCounts = homeAreas.map((area) => countForRoutes(rows, area.routes));
+  const homeTotal = homeCounts.reduce((sum, n) => sum + n, 0);
+  const homeStarted = loading ? 0 : homeCounts.filter((n) => n > 0).length;
   return (
     <section className="connected-dashboard">
       <header>
@@ -119,14 +122,32 @@ export function HomeDashboard({
       </header>
       <div className="home-care-map">
         <div className="home-care-heart">
+          <span className="home-heart-halo" aria-hidden="true" />
+          <svg
+            className="home-heart-icon"
+            viewBox="0 0 32 29"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M16 28C16 28 1.5 19.5 1.5 9.8 1.5 4.9 5.3 1.5 9.9 1.5c2.7 0 5 1.3 6.1 3.4 1.1-2.1 3.4-3.4 6.1-3.4 4.6 0 8.4 3.4 8.4 8.3C30.5 19.5 16 28 16 28z" />
+          </svg>
           <strong>Home</strong>
           <span>Small steps, shared spaces</span>
+          <span className="home-heart-count">
+            {loading
+              ? "…"
+              : `${homeTotal} saved ${homeTotal === 1 ? "entry" : "entries"} · ${homeStarted} of ${homeAreas.length} areas started`}
+          </span>
         </div>
         {homeAreas.map((area) => (
           <section key={area.title}>
             <h2>{area.title}</h2>
             <p>
-              {loading ? "…" : countForRoutes(rows, area.routes)} saved entries
+              {loading
+                ? "…"
+                : countForRoutes(rows, area.routes) === 1
+                  ? "1 saved entry"
+                  : `${countForRoutes(rows, area.routes)} saved entries`}
             </p>
             <div>
               {area.routes.map(([label, id]) => (
@@ -169,6 +190,25 @@ export function WellnessDashboard({
   onNavigate: (page: string) => void;
 }) {
   const { rows, error, loading } = usePersonalRecords(user);
+  const wellnessCounts = wellnessAreas.map((area) =>
+    countForRoutes(rows, area.routes),
+  );
+  const wellnessTotal = wellnessCounts.reduce((sum, n) => sum + n, 0);
+  const wellnessStarted = loading
+    ? 0
+    : wellnessCounts.filter((n) => n > 0).length;
+  const needle = (() => {
+    if (loading) return 0;
+    let x = 0,
+      y = 0;
+    wellnessCounts.forEach((n, i) => {
+      const angle = -Math.PI / 2 + (i * Math.PI * 2) / wellnessAreas.length;
+      x += Math.cos(angle) * n;
+      y += Math.sin(angle) * n;
+    });
+    if (x === 0 && y === 0) return 0;
+    return Math.round((Math.atan2(y, x) * 180) / Math.PI + 90);
+  })();
   return (
     <section className="connected-dashboard">
       <header>
@@ -180,15 +220,30 @@ export function WellnessDashboard({
         </p>
       </header>
       <div className="wellness-compass">
-        <div className="wellness-compass-center">
+        <div
+          className="wellness-compass-center"
+          style={{ "--needle": `${needle}deg` } as CSSProperties}
+        >
+          <span className="compass-dial" aria-hidden="true" />
+          <span className="compass-needle" aria-hidden="true" />
+          <span className="compass-hub" aria-hidden="true" />
           <strong>Check in with yourself</strong>
           <span>Choose what feels useful today</span>
+          <span className="compass-count">
+            {loading
+              ? "…"
+              : `${wellnessTotal} saved ${wellnessTotal === 1 ? "entry" : "entries"} · ${wellnessStarted} of ${wellnessAreas.length} areas`}
+          </span>
         </div>
         {wellnessAreas.map((area) => (
           <section key={area.title}>
             <h2>{area.title}</h2>
             <p>
-              {loading ? "…" : countForRoutes(rows, area.routes)} saved entries
+              {loading
+                ? "…"
+                : countForRoutes(rows, area.routes) === 1
+                  ? "1 saved entry"
+                  : `${countForRoutes(rows, area.routes)} saved entries`}
             </p>
             {area.routes.map(([label, id]) => (
               <button type="button" key={id} onClick={() => onNavigate(id)}>

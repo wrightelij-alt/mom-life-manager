@@ -8,21 +8,18 @@ import {
   type StoredRecord,
 } from "./recordsRepository";
 import { type Module } from "./catalog";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
+import "./records-page.css";
 
 const workspaces: WorkspaceId[] = ["personal", "family", "dpc", "hospital"];
 
-export function RecordsPage({
-  user,
-  module,
-}: {
-  user: User;
-  module: Module;
-}) {
+export function RecordsPage({ user, module }: { user: User; module: Module }) {
   const [workspace, setWorkspace] = useState<WorkspaceId>("personal");
   const [items, setItems] = useState<StoredRecord[]>([]);
   const [draft, setDraft] = useState<RecordValues>({});
   const [editing, setEditing] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -59,6 +56,7 @@ export function RecordsPage({
   useEffect(() => {
     setDraft({});
     setEditing(null);
+    setSelected(null);
     setItems([]);
     void reload();
   }, [module.id, reload]);
@@ -69,7 +67,12 @@ export function RecordsPage({
     setError("");
     try {
       if (editing) await repo.update(editing, draft);
-      else await repo.create({ moduleId: module.id, workspaceId: workspace, values: draft });
+      else
+        await repo.create({
+          moduleId: module.id,
+          workspaceId: workspace,
+          values: draft,
+        });
       setEditing(null);
       setDraft({});
       await reload();
@@ -95,6 +98,7 @@ export function RecordsPage({
   const visible = items.filter(
     (item) => item.moduleId === module.id && item.workspaceId === workspace,
   );
+  const activeItem = visible.find((item) => item.id === selected) ?? visible[0];
   return (
     <section>
       <header>
@@ -103,13 +107,11 @@ export function RecordsPage({
         <p>{module.description}</p>
       </header>
       {error && <p role="alert">{error}</p>}
-      <section className="family-center" aria-label={`${module.name} overview`}>
-        <Medallion
-          feature={module.name}
-          count={loading ? "…" : visible.length}
-          label={`saved ${workspace} records`}
-          hint="Only your own records appear here."
-        >
+      <section
+        className="records-center"
+        aria-label={`${module.name} overview`}
+      >
+        <div className="records-toolbar">
           <label>
             Workspace
             <select
@@ -118,6 +120,7 @@ export function RecordsPage({
                 setWorkspace(e.target.value as WorkspaceId);
                 setDraft({});
                 setEditing(null);
+                setSelected(null);
               }}
             >
               {workspaces.map((w) => (
@@ -127,50 +130,89 @@ export function RecordsPage({
               ))}
             </select>
           </label>
-        </Medallion>
+          <p className="records-toolbar__hint">
+            Only your own records appear here.
+          </p>
+        </div>
         {loading ? (
           <p role="status">Loading records...</p>
         ) : (
-          <div className="records">
-            {visible.length === 0 ? (
-              <p>No records in this workspace.</p>
-            ) : (
-              visible.map((item) => (
-                <article key={item.id}>
-                  <strong>{item.values.title}</strong>
-                  {Object.entries(item.values)
-                    .filter(([key]) => key !== "title")
-                    .map(([key, value]) => (
-                      <p key={key}>
-                        <b>{key}:</b> {value}
-                      </p>
-                    ))}
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      setEditing(item.id);
-                      setDraft({ ...item.values });
-                    }}
+          <>
+            <ThemedCenterpiece
+              kind="ledger"
+              feature={module.name}
+              hint={`${visible.length} saved ${workspace} ${visible.length === 1 ? "record" : "records"} · pick a row to highlight it`}
+              collectionClassName="records-ledger"
+              activeId={activeItem?.id}
+              onSelect={setSelected}
+              emptyText="No records in this workspace."
+              items={visible.map((item) => ({
+                id: item.id,
+                title: String(item.values.title ?? "Untitled"),
+                meta:
+                  [item.values.stage, item.values.extra, item.values.date]
+                    .filter(
+                      (value): value is string =>
+                        typeof value === "string" && value.trim() !== "",
+                    )
+                    .join(" · ") || undefined,
+                stage:
+                  typeof item.values.stage === "string"
+                    ? item.values.stage
+                    : undefined,
+                body:
+                  typeof item.values.notes === "string"
+                    ? item.values.notes
+                    : undefined,
+              }))}
+            />
+            {visible.length > 0 && (
+              <div className="records">
+                {visible.map((item) => (
+                  <article
+                    key={item.id}
+                    className={activeItem?.id === item.id ? "is-active" : ""}
                   >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void remove(item.id)}
-                  >
-                    Delete
-                  </button>
-                </article>
-              ))
+                    <strong>{item.values.title}</strong>
+                    {Object.entries(item.values)
+                      .filter(([key]) => key !== "title")
+                      .map(([key, value]) => (
+                        <p key={key}>
+                          <b>{key}:</b> {value}
+                        </p>
+                      ))}
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setSelected(item.id);
+                        setEditing(item.id);
+                        setDraft({ ...item.values });
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void remove(item.id)}
+                    >
+                      Delete
+                    </button>
+                  </article>
+                ))}
+              </div>
             )}
-          </div>
+          </>
         )}
       </section>
       <More
         title={editing ? "Edit record" : "Add a record"}
-        hint={editing ? draft.title || "Update this record" : `New ${module.name.toLowerCase()} record`}
+        hint={
+          editing
+            ? draft.title || "Update this record"
+            : `New ${module.name.toLowerCase()} record`
+        }
         open={editing !== null}
       >
         <form className="panel" onSubmit={submit}>

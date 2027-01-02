@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { User } from "firebase/auth";
 import { db } from "./firebase";
 import {
@@ -70,6 +70,19 @@ export function TodayDashboard({
   }, [refresh]);
   const day = todayKey(),
     tasks = records.filter((r) => r.moduleId === "tasks");
+  const completedTasks = tasks.filter(
+    (r) => r.values.completed === "true",
+  ).length;
+  const openTasks = tasks.length - completedTasks;
+  const dueToday = tasks.filter(
+    (r) => r.values.dueDate === day && r.values.completed !== "true",
+  ).length;
+  const highPriority = tasks.filter(
+    (r) => r.values.priority === "high" && r.values.completed !== "true",
+  ).length;
+  const donePercent = tasks.length
+    ? Math.round((completedTasks / tasks.length) * 100)
+    : 0;
   const groups = [
     {
       title: "Meals" as const,
@@ -185,6 +198,45 @@ export function TodayDashboard({
           )}
           <div className="today-primary-focus">
             <p className="eyebrow">Right now</p>
+            {!lowEnergy && (
+              <div
+                className="today-day-dial"
+                role="group"
+                aria-label="Day progress"
+              >
+                <div
+                  className="today-day-dial__ring"
+                  style={
+                    {
+                      "--today-done": `${donePercent * 3.6}deg`,
+                    } as CSSProperties
+                  }
+                  aria-hidden="true"
+                >
+                  <span>
+                    <strong>
+                      {completedTasks}/{tasks.length}
+                    </strong>
+                    <small>tasks done</small>
+                  </span>
+                </div>
+                <div className="today-day-dial__text">
+                  <p className="eyebrow">Today at a glance</p>
+                  <strong>
+                    {tasks.length
+                      ? openTasks
+                        ? `${openTasks} open ${openTasks === 1 ? "task" : "tasks"}`
+                        : "Every task is complete."
+                      : "A clear page for today."}
+                  </strong>
+                  <p>
+                    <span>{dueToday} due today</span>
+                    <span>{highPriority} high priority</span>
+                    <span>{completedTasks} done</span>
+                  </p>
+                </div>
+              </div>
+            )}
             {!lowEnergy && (
               <TodayFocus
                 tasks={tasks}

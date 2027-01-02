@@ -134,10 +134,11 @@ export function KitchenDashboard({
         </p>
       </header>
       <div className="kitchen-table-center">
+        <span className="table-cloth" aria-hidden="true" />
         <p className="eyebrow">Your kitchen at a glance</p>
         <div className="kitchen-table-counts">
           {Object.entries(summary).map(([name, value]) => (
-            <div key={name}>
+            <div key={name} className="kitchen-place-setting" data-kind={name}>
               <strong>{loading ? "…" : value}</strong>
               <span>{name}</span>
             </div>

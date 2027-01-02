@@ -5,7 +5,7 @@ import {
   createRecordsRepository,
   type StoredRecord,
 } from "./recordsRepository";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
 import "./faith-reference-centers.css";
 const calendarPage =
   "https://<scrubbed-url-domain>/committees/divine-worship/liturgical-calendar";
@@ -40,13 +40,41 @@ export function FaithLiturgicalCalendar() {
     [embed, setEmbed] = useState(false);
   const pdf = calendarPdf(year);
   return (
-    <section className="faith-reference-center">
-      <Medallion
-        feature="United States Liturgical Calendar"
-        count={year}
-        label="calendar year"
-        hint="The USCCB publishes the official English calendar listing daily celebrations, ranks, colors and lectionary references."
-      />
+    <section className="faith-reference-center faith-calendar-center">
+      <div className="faith-calendar-hero">
+        <div
+          className="faith-calendar-stack"
+          role="group"
+          aria-label="Choose a liturgical year"
+        >
+          {[2026, 2027, 2028].map((y) => (
+            <button
+              type="button"
+              key={y}
+              className="faith-calendar-leaf"
+              aria-pressed={year === y}
+              onClick={() => {
+                setYear(y);
+                setEmbed(false);
+              }}
+            >
+              <span className="faith-calendar-leaf__rings" aria-hidden="true" />
+              <small>Liturgical calendar</small>
+              <strong>{y}</strong>
+              <span>
+                {y === currentYear ? "This year" : "USCCB English edition"}
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="faith-calendar-caption">
+          <h2>United States Liturgical Calendar</h2>
+          <p>
+            The USCCB publishes the official English calendar listing daily
+            celebrations, ranks, colors and lectionary references.
+          </p>
+        </div>
+      </div>
       <div className="faith-reference-controls">
         <label>
           Calendar year{" "}
@@ -114,13 +142,32 @@ export function FaithSaintsExplorer() {
     [query],
   );
   return (
-    <section className="faith-reference-center">
-      <Medallion
-        feature="Explore Saints"
-        count={results.length}
-        label={`of ${saints.length} starting saints`}
-        hint="A small English-language starting collection drawn from Vatican canonization indexes. Follow the source to read a biography in the publisher's own words."
-      />
+    <section className="faith-reference-center faith-saints-center">
+      <div className="faith-saints-hero">
+        <div className="faith-saints-sky" aria-hidden="true">
+          {results.slice(0, 12).map((s, i) => (
+            <span
+              key={s.name}
+              style={{
+                left: `${8 + ((i * 37) % 84)}%`,
+                top: `${14 + ((i * 29) % 64)}%`,
+                animationDelay: `${i * -0.4}s`,
+              }}
+            />
+          ))}
+        </div>
+        <div className="faith-saints-copy">
+          <h2>Explore Saints</h2>
+          <p className="faith-saints-count">
+            <strong>{results.length}</strong> of {saints.length} starting saints
+          </p>
+          <p>
+            A small English-language starting collection drawn from Vatican
+            canonization indexes. Follow the source to read a biography in the
+            publisher's own words.
+          </p>
+        </div>
+      </div>
       <label>
         Find a saint
         <input

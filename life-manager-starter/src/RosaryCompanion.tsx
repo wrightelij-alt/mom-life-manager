@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { User } from "firebase/auth";
 import { db } from "./firebase";
 import {
@@ -152,10 +152,35 @@ export function RosaryCompanion({ user }: { user: User }) {
         ))}
       </div>
       <div className="rosary-stage">
+        <div className="rosary-beads" aria-hidden="true">
+          <span className="rosary-beads__cross">✝</span>
+          {mysteries[set].map((name, d) => (
+            <span
+              key={name}
+              className={
+                "rosary-decade-beads" +
+                (step === d + 1
+                  ? " is-current"
+                  : step > d + 1
+                    ? " is-past"
+                    : "")
+              }
+            >
+              <b className="rosary-our-father" />
+              {Array.from({ length: 10 }, (_, b) => (
+                <i key={b} style={{ "--b": b } as CSSProperties} />
+              ))}
+            </span>
+          ))}
+          <span className="rosary-beads__medal" />
+        </div>
         <div className="rosary-decade-path">
           <button
             type="button"
             aria-current={step === 0 ? "step" : undefined}
+            data-state={
+              step === 0 ? "current" : step > 0 ? "past" : "upcoming"
+            }
             onClick={() => setStep(0)}
           >
             Opening
@@ -166,6 +191,13 @@ export function RosaryCompanion({ user }: { user: User }) {
                 type="button"
                 key={name}
                 aria-current={step === i + 1 ? "step" : undefined}
+                data-state={
+                  step === i + 1
+                    ? "current"
+                    : step > i + 1
+                      ? "past"
+                      : "upcoming"
+                }
                 onClick={() => setStep(i + 1)}
               >
                 <span className="rosary-decade-number">{i + 1}</span>
@@ -176,26 +208,29 @@ export function RosaryCompanion({ user }: { user: User }) {
           <button
             type="button"
             aria-current={step === 6 ? "step" : undefined}
+            data-state={step === 6 ? "current" : "upcoming"}
             onClick={() => setStep(6)}
           >
             Closing
           </button>
         </div>
         <div className="rosary-focus" aria-live="polite">
-          <p>
-            {set} mysteries · {steps[step]}
-          </p>
-          <h2>
-            {mystery ||
-              (step === 0 ? "Begin with prayer" : "Close in gratitude")}
-          </h2>
-          <p>
-            {mystery
-              ? "Reflect on this mystery before moving forward."
-              : step === 0
-                ? "Take a moment to settle into prayer."
-                : "You have reached the closing stage."}
-          </p>
+          <div className="rosary-mystery" key={`${set}-${step}`}>
+            <p>
+              {set} mysteries · {steps[step]}
+            </p>
+            <h2>
+              {mystery ||
+                (step === 0 ? "Begin with prayer" : "Close in gratitude")}
+            </h2>
+            <p>
+              {mystery
+                ? "Reflect on this mystery before moving forward."
+                : step === 0
+                  ? "Take a moment to settle into prayer."
+                  : "You have reached the closing stage."}
+            </p>
+          </div>
           <progress max={6} value={step} />
           <div className="rosary-actions">
             <button

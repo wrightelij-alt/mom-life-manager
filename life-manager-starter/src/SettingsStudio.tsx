@@ -81,7 +81,10 @@ export function NavigationRibbon({ user }: { user: User }) {
     );
   };
   return (
-    <section className="settings-focus" aria-label="Navigation Ribbon">
+    <section
+      className="settings-focus settings-focus--ribbon"
+      aria-label="Navigation Ribbon"
+    >
       <h2>Navigation Ribbon</h2>
       <p>
         Reorder your ten section shortcuts and star favorites. Preferences are
@@ -94,6 +97,9 @@ export function NavigationRibbon({ user }: { user: User }) {
           return (
             <li
               key={id}
+              className={
+                prefs.favorites.includes(id) ? "is-favorite" : undefined
+              }
               aria-current={prefs.favorites.includes(id) ? "true" : undefined}
             >
               {prefs.favorites.includes(id) ? "★ " : ""}
@@ -106,66 +112,66 @@ export function NavigationRibbon({ user }: { user: User }) {
         title="Arrange sections and favorites"
         hint={`${prefs.favorites.length} favorite${prefs.favorites.length === 1 ? "" : "s"}`}
       >
-      <ol className="settings-nav-list">
-        {prefs.order.map((id, index) => {
-          const section = blueprintSections.find((s) => s.id === id)!;
-          return (
-            <li key={id}>
-              <span>{section.title}</span>
-              <button
-                type="button"
-                disabled={index === 0}
-                onClick={() => {
-                  const order = [...prefs.order];
-                  [order[index - 1], order[index]] = [
-                    order[index],
-                    order[index - 1],
-                  ];
-                  change({ ...prefs, order });
-                }}
-                aria-label={`Move ${section.title} up`}
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                disabled={index === prefs.order.length - 1}
-                onClick={() => {
-                  const order = [...prefs.order];
-                  [order[index + 1], order[index]] = [
-                    order[index],
-                    order[index + 1],
-                  ];
-                  change({ ...prefs, order });
-                }}
-                aria-label={`Move ${section.title} down`}
-              >
-                ↓
-              </button>
-              <button
-                type="button"
-                aria-pressed={prefs.favorites.includes(id)}
-                onClick={() =>
-                  change({
-                    ...prefs,
-                    favorites: prefs.favorites.includes(id)
-                      ? prefs.favorites.filter((x) => x !== id)
-                      : [...prefs.favorites, id],
-                  })
-                }
-              >
-                {prefs.favorites.includes(id) ? "★ Favorite" : "☆ Favorite"}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-      <button
-        type="button"
-        onClick={() => change(normalizeNavigationPrefs(null))}
-      >
-        Reset navigation
-      </button>
+        <ol className="settings-nav-list">
+          {prefs.order.map((id, index) => {
+            const section = blueprintSections.find((s) => s.id === id)!;
+            return (
+              <li key={id}>
+                <span>{section.title}</span>
+                <button
+                  type="button"
+                  disabled={index === 0}
+                  onClick={() => {
+                    const order = [...prefs.order];
+                    [order[index - 1], order[index]] = [
+                      order[index],
+                      order[index - 1],
+                    ];
+                    change({ ...prefs, order });
+                  }}
+                  aria-label={`Move ${section.title} up`}
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  disabled={index === prefs.order.length - 1}
+                  onClick={() => {
+                    const order = [...prefs.order];
+                    [order[index + 1], order[index]] = [
+                      order[index],
+                      order[index + 1],
+                    ];
+                    change({ ...prefs, order });
+                  }}
+                  aria-label={`Move ${section.title} down`}
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={prefs.favorites.includes(id)}
+                  onClick={() =>
+                    change({
+                      ...prefs,
+                      favorites: prefs.favorites.includes(id)
+                        ? prefs.favorites.filter((x) => x !== id)
+                        : [...prefs.favorites, id],
+                    })
+                  }
+                >
+                  {prefs.favorites.includes(id) ? "★ Favorite" : "☆ Favorite"}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <button
+          type="button"
+          onClick={() => change(normalizeNavigationPrefs(null))}
+        >
+          Reset navigation
+        </button>
       </More>
       <p role="status">{message}</p>
     </section>
@@ -179,7 +185,10 @@ export function ThemeAtelier({
   onTheme: (t: ThemeId) => void;
 }) {
   return (
-    <section className="settings-focus" aria-label="Theme Atelier">
+    <section
+      className="settings-focus settings-focus--themes"
+      aria-label="Theme Atelier"
+    >
       <h2>Theme Atelier</h2>
       <p>
         Choose one of the two approved lavender themes. Your selection is stored
@@ -288,7 +297,10 @@ export function RuleWorkshop({ user }: { user: User }) {
     }
   }
   return (
-    <section className="settings-focus" aria-label="Rule Workshop">
+    <section
+      className="settings-focus settings-focus--rules"
+      aria-label="Rule Workshop"
+    >
       <h2>Rule Workshop</h2>
       <p>
         Design and preview rules safely. These drafts are{" "}
@@ -307,86 +319,86 @@ export function RuleWorkshop({ user }: { user: User }) {
         hint={editing ? title : "When one thing happens, suggest a next step"}
         open={editing !== null}
       >
-      <form onSubmit={(e) => void save(e)}>
-        <label>
-          Rule name
-          <input
-            required
-            maxLength={160}
-            disabled={busy}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </label>
-        <label>
-          Trigger
-          <select
-            disabled={busy}
-            value={trigger}
-            onChange={(e) => setTrigger(e.target.value)}
+        <form onSubmit={(e) => void save(e)}>
+          <label>
+            Rule name
+            <input
+              required
+              maxLength={160}
+              disabled={busy}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </label>
+          <label>
+            Trigger
+            <select
+              disabled={busy}
+              value={trigger}
+              onChange={(e) => setTrigger(e.target.value)}
+            >
+              {ruleTriggers.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Suggested follow-up
+            <select
+              disabled={busy}
+              value={action}
+              onChange={(e) => setAction(e.target.value)}
+            >
+              {ruleActions.map((a) => (
+                <option key={a}>{a}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="primary"
+            disabled={busy || !repo || !title.trim()}
           >
-            {ruleTriggers.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Suggested follow-up
-          <select
-            disabled={busy}
-            value={action}
-            onChange={(e) => setAction(e.target.value)}
-          >
-            {ruleActions.map((a) => (
-              <option key={a}>{a}</option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="submit"
-          className="primary"
-          disabled={busy || !repo || !title.trim()}
-        >
-          {editing ? "Save draft changes" : "Save draft"}
-        </button>
-        {editing && (
-          <button type="button" onClick={clear}>
-            Cancel
+            {editing ? "Save draft changes" : "Save draft"}
           </button>
-        )}
-      </form>
+          {editing && (
+            <button type="button" onClick={clear}>
+              Cancel
+            </button>
+          )}
+        </form>
       </More>
       <More title="Saved rule drafts" hint={`${items.length} saved`}>
-      <ul>
-        {items.map((r) => (
-          <li key={r.id}>
-            <strong>{r.values.title}</strong>
-            <span>
-              {r.values.trigger} → {r.values.action}
-            </span>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                setEditing(r.id);
-                setTitle(r.values.title);
-                setTrigger(r.values.trigger);
-                setAction(r.values.action);
-              }}
-            >
-              Edit
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void remove(r)}
-            >
-              Delete
-            </button>
-          </li>
-        ))}
-      </ul>
-      {!items.length && !loading && <p>No rules drafted yet.</p>}
+        <ul>
+          {items.map((r) => (
+            <li key={r.id}>
+              <strong>{r.values.title}</strong>
+              <span>
+                {r.values.trigger} → {r.values.action}
+              </span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setEditing(r.id);
+                  setTitle(r.values.title);
+                  setTrigger(r.values.trigger);
+                  setAction(r.values.action);
+                }}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void remove(r)}
+              >
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+        {!items.length && !loading && <p>No rules drafted yet.</p>}
       </More>
       {error && <p role="alert">{error}</p>}
       {loading && <p role="status">Loading drafts...</p>}

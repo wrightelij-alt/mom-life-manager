@@ -971,6 +971,8 @@
 .scene-ledger {
   display: flex;
   flex-direction: column;
+  flex-wrap: nowrap;
+  align-content: stretch;
   gap: 0;
   padding: 0;
   border: 1px solid var(--border);
@@ -980,6 +982,9 @@
 }
 .scene-item--ledger {
   position: relative;
+  box-sizing: border-box;
+  align-self: stretch;
+  width: 100%;
   padding: 11px 14px 11px 52px;
   border: 0;
   border-bottom: 1px dashed var(--border);

@@ -118,10 +118,48 @@ export function FamilyDashboard({
           in one place without displaying private notes on the dashboard.
         </p>
       </header>
-      <div className="family-dashboard-heart" role="status" aria-live="polite">
+      <div
+        className={
+          "family-dashboard-heart" +
+          (followups.length || openTasks ? " has-attention" : "")
+        }
+        role="status"
+        aria-live="polite"
+      >
+        <span className="heart-aura" aria-hidden="true" />
+        <span className="heart-orbit" aria-hidden="true">
+          {groups
+            .flatMap((group) => group.pages)
+            .map((id, i, all) => {
+              const angle = (i / all.length) * Math.PI * 2 - Math.PI / 2;
+              return (
+                <i
+                  key={id}
+                  data-filled={
+                    !loading &&
+                    familyDashboardCount(rows, id as FamilyKind) > 0
+                      ? "true"
+                      : "false"
+                  }
+                  style={{
+                    left: `${50 + 45 * Math.cos(angle)}%`,
+                    top: `${50 + 45 * Math.sin(angle)}%`,
+                  }}
+                />
+              );
+            })}
+        </span>
         <strong>{loading ? "…" : count}</strong>
-        <span>saved family entries</span>
+        <span className="heart-label">saved family entries</span>
         <p>Choose a part of family life to open its own workspace.</p>
+        <svg
+          className="heart-trace"
+          viewBox="0 0 180 30"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M2 17 H48 L56 6 L64 25 L72 11 L79 17 H112 L120 9 L127 22 L134 17 H178" />
+        </svg>
       </div>
       <section
         className="family-dashboard-followups"
