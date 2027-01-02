@@ -1,0 +1,13 @@
+{
+  "projects": {
+    "default": "mom-life-manager"
+  },
+  "targets": {
+    "mom-life-manager": {
+      "hosting": {
+        "lavender": ["lavender"],
+        "legacy": ["mom-life-manager"]
+      }
+    }
+  }
+}

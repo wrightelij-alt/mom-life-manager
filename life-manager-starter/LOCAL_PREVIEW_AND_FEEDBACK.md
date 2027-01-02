@@ -1,4 +1,4 @@
-# Mom Life Manager: hands-on preview and feedback
+# Lavender: hands-on preview and feedback
 
 This is a **development preview**, not a release or deployment. It is intended for the owner to see the latest UI, try existing workflows, and compare pages with saved reference screenshots. Do not enter real sensitive, clinical, financial, patient, or employer information.
 

@@ -36,3 +36,10 @@
 - Page warnings no longer say "Pre-release" or "Do not enter real information". Settings includes the existing manual JSON export control; restore and automatic backup remain unimplemented.
 - Extended `playwright.config.ts` with release projects that the existing browser CI job runs: they build the production bundle, mock Firebase HTTP, sign in, open one page in every released section on desktop and phone, check DPC is hidden, and check the export download. No workflow file change was needed.
 - Still open: owner visual acceptance, live Firebase/rules/Hosting deployment, live dummy-data verification, rollback test, Mom's account and backup/restore policy. PR #15 remains a draft.
+
+## Name and Hosting URL (2027-01-02)
+- Visible app name: **Lavender** (browser tab, sign-in heading, header, Storybook header, setup test and production release test). Internal IDs stay `mom-life-manager` (Firebase project ID, GitHub repo, export format key) so deploy scripts and existing exports keep working. Export file names use `lavender-export-YYYY-MM-DD.json`.
+- Public address: `https://lavender.web.app`, delivered by an extra Hosting site `lavender` in the same Firebase project. Login, Firestore data and rules stay shared. The owner chose this option; no new Firebase project.
+- Hosting target `legacy` maps to the old site `mom-life-manager`. Deploying it publishes a small redirect page (`hosting-redirect/index.html`) that sends the old address and its paths to `lavender.web.app`. This deploy is optional.
+- Required owner step: add `lavender.web.app` in Authentication > Settings > Authorized domains before testing sign-in.
+- Not done by the assistant: creating site `lavender`, deploying the app or the redirect, and changing Cloud settings. The GitHub repo rename remains optional.

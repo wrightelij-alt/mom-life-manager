@@ -1,4 +1,4 @@
-# Mom Life Manager
+# Lavender
 
 Private personal workspace for Mom, built with React, TypeScript, Vite, Firebase Authentication, Cloud Firestore and classic Firebase Hosting (Spark plan).
 
@@ -25,7 +25,7 @@ Private personal workspace for Mom, built with React, TypeScript, Vite, Firebase
 CI runs the same checks, including the production release projects in the browser job and the authenticated Faith/Today/Family acceptance job.
 
 ## Before launch
-Live Firebase setup, live dummy-data verification, owner visual acceptance, Hosting deployment and rollback verification are still owner actions. See `RELEASE_READINESS.md`, `RELEASE_GATE_CHECKLIST.md` and `FIREBASE_SETUP.md`. No merge or deployment has been performed by the assistant.
+The planned public address is `https://lavender.web.app`, an extra Hosting site `lavender` in project `mom-life-manager` (Spark plan). The old `https://mom-life-manager.web.app` site can serve a small redirect page to the new address. Live Firebase setup, creating site `lavender`, live dummy-data verification, owner visual acceptance, Hosting deployment and rollback verification are still owner actions. See `RELEASE_READINESS.md`, `RELEASE_GATE_CHECKLIST.md` and `FIREBASE_SETUP.md`. No merge or deployment has been performed by the assistant.
 
 ## Survey CSV import (private, no approvals inferred)
 After Mom submits the form, download an untouched CSV export and keep the original privately. Run:
@@ -44,6 +44,7 @@ The importer preserves exact question labels and raw answers, duplicate labels, 
 - `src/AuthGate.tsx`: sign-in gate; no public signup.
 - `src/recordsRepository.ts`: owner-scoped Firestore CRUD adapter.
 - `firestore.rules`: owner-only access and record schema checks.
+- `.firebaserc` and `firebase.json`: Hosting targets `lavender` (app in `dist`) and `legacy` (redirect page in `hosting-redirect`), both in project `mom-life-manager`.
 - `src/ExportRecordsButton.tsx`: manual JSON export on the Settings page; reads only the signed-in owner's records. Restore is not implemented.
 - `scripts/verify-live.mjs`: live dummy-data and second-account isolation check (owner only).
 - `scripts/import-survey.mjs` and `tests/import-survey.test.mjs`: survey fidelity audit and tests.

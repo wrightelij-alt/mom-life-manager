@@ -2,6 +2,8 @@
 
 Project: `mom-life-manager` (Spark). Web app registered. Email/Password provider enabled for provisional developer testing. This does not establish Mom's preferred login method.
 
+Planned public site: `lavender` (`https://lavender.web.app`), an extra Hosting site in the same project. Add `lavender.web.app` to Authentication > Settings > Authorized domains. The old `mom-life-manager.web.app` site stays the legacy site for an optional redirect page.
+
 ## Test account
 1. In Firebase Console > Authentication > Users, create a dedicated dummy test user with a unique password. Do not paste the password into chat, source or GitHub.
 2. Place the web app config in `life-manager-starter/.env.local` (ignored by Git), then run `npm install` and `npm run dev` locally.

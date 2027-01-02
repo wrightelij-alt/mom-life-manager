@@ -143,6 +143,8 @@ async function signIn(page: Page) {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Signed in', { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveTitle('Lavender');
+  await expect(page.getByRole('banner').getByText('Lavender', { exact: true })).toBeVisible();
 }
 
 async function openMenu(page: Page) {
@@ -223,7 +225,7 @@ test('production build releases every personal section and hides DPC', async ({ 
   await page.getByRole('button', { name: 'Download JSON export' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(
-    /^mom-life-manager-export-\d{4}-\d{2}-\d{2}\.json$/,
+    /^lavender-export-\d{4}-\d{2}-\d{2}\.json$/,
   );
   const filePath = await download.path();
   const exported = JSON.parse(readFileSync(filePath!, 'utf8')) as {

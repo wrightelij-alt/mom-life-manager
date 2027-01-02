@@ -30,10 +30,13 @@ No Hosting deploy has been performed by the assistant. Run these steps only afte
 1. Record the current commit SHA and confirm CI checks pass on it.
 2. On the owner's machine, put the Spark project's web app settings in `life-manager-starter/.env.local` (ignored by Git). Build with `npm ci` and `npm run build` in `life-manager-starter`.
 3. Deploy the reviewed rules: `npx firebase deploy --only firestore:rules --project mom-life-manager`.
-4. Deploy Hosting: `npx firebase deploy --only hosting --project mom-life-manager`. `firebase.json` serves `dist` with a single-page rewrite.
-5. Open `https://mom-life-manager.web.app`, sign in with a test account and verify a dummy record survives reload. Check the phone layout. Add the Hosting domain under Authentication > Settings > Authorized domains if sign-in is rejected.
-6. Rollback: in the Firebase Console open Hosting > Release history, choose the previous known-good release and select **Rollback**. Hosting rollback serves the older frontend only; it does not undo Firestore data or deployed Security Rules, and it is not available for preview channels. The bundled Firebase CLI version does not list a `hosting:rollback` command, so use the Console.
-7. Keep `.env.local`, test passwords and service credentials out of Git, CI logs and chat.
+4. Create the extra Hosting site once: `npx firebase hosting:sites:create lavender --project mom-life-manager`. This gives `https://lavender.web.app` in the same project, so login, Firestore and rules stay shared. Multiple sites are part of the Spark no-cost plan; if the Console or CLI asks you to upgrade to Blaze, stop and do not upgrade. `.firebaserc` already maps target `lavender` to site `lavender` and target `legacy` to the old site `mom-life-manager`.
+5. Add `lavender.web.app` in Firebase Console > Authentication > Settings > Authorized domains. Sign-in on the new address fails until this domain is listed.
+6. Deploy the app to the new site: `npx firebase deploy --only hosting:lavender --project mom-life-manager`. `firebase.json` serves `dist` with a single-page rewrite.
+7. Open `https://lavender.web.app`, sign in with a test account and verify a dummy record survives reload. Check the phone layout.
+8. Optional: send the old address to the new one: `npx firebase deploy --only hosting:legacy --project mom-life-manager`. This publishes a small redirect page that sends `https://mom-life-manager.web.app` and its paths to the same path on `https://lavender.web.app`. Skip this to leave the old site as is, or remove the old site later in the Console.
+9. Rollback: in the Firebase Console open Hosting, choose the site (`lavender` or the legacy redirect site), then Release history, choose the previous known-good release and select **Rollback**. Hosting rollback serves the older frontend only; it does not undo Firestore data or deployed Security Rules, and it is not available for preview channels. The bundled Firebase CLI version does not list a `hosting:rollback` command, so use the Console.
+10. Keep `.env.local`, test passwords and service credentials out of Git, CI logs and chat.
 
 ## Current official pricing context (review again at setup)
 Firebase Spark requires no payment method. Standard Cloud Firestore lists no-cost quotas of 1 GiB stored data, 50,000 reads/day, 20,000 writes/day and 20,000 deletes/day. Authentication supports most methods without charge, but phone authentication is billed separately and not included in this plan. These are limits, not unlimited guarantees.

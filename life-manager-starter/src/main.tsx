@@ -321,7 +321,7 @@ function App({ user }: { user: User }) {
       <div className="app-frame">
         <header className="app-header">
           <div>
-            <strong>Mom Life Manager</strong>
+            <strong>Lavender</strong>
             <p>Private personal workspace</p>
           </div>
           <button

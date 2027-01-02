@@ -21,7 +21,7 @@
 
 ## Deployment rollback
 - Save the last verified release commit and CI result before deploying.
-- Hosting rollback (owner): Firebase Console > Hosting > Release history > choose the previous known-good release > Rollback. The bundled Firebase CLI v16 does not list a `hosting:rollback` command. Rollback is not available for preview channels.
+- Hosting rollback (owner): Firebase Console > Hosting > choose the site (`lavender` for the app or the legacy redirect site) > Release history > choose the previous known-good release > Rollback. The bundled Firebase CLI v16 does not list a `hosting:rollback` command. Rollback is not available for preview channels.
 - Verify the procedure in a test project before relying on it. Record the commit and release time in the deploy notes.
 - A Hosting rollback does not undo Firestore writes, Security Rules changes, or schema changes. Rules rollback means redeploying the previous reviewed `firestore.rules` file.
 - No deployment or live configuration changes are authorized by this document.

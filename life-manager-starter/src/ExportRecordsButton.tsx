@@ -9,7 +9,7 @@ export function ExportRecordsButton({user}:{user:User}){
  async function download(){if(busy)return;setError('');if(!db){setError('Database is not configured.');return;}
   if(!window.confirm('This will download a readable JSON copy of your records to this device. Anyone with the file can read it. Continue?'))return;
   setBusy(true);
-  try{const records=await createRecordsRepository(db,user.uid).list();const payload=JSON.stringify(makeExport(records),null,2);const blob=new Blob([payload],{type:'application/json'});const url=URL.createObjectURL(blob);try{const link=document.createElement('a');link.href=url;link.download=`mom-life-manager-export-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(link);link.click();link.remove();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}
+  try{const records=await createRecordsRepository(db,user.uid).list();const payload=JSON.stringify(makeExport(records),null,2);const blob=new Blob([payload],{type:'application/json'});const url=URL.createObjectURL(blob);try{const link=document.createElement('a');link.href=url;link.download=`lavender-export-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(link);link.click();link.remove();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}
   catch{setError('Export failed. No file was created. Check connection and permissions.');}
   finally{setBusy(false);}
  }
