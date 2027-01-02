@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test('authenticated Today captures a thought, creates a task and completes focus',async({page,request})=>{
+test('authenticated Today keeps focus, quick wins and completed task history on desktop and phone',async({page,request})=>{
  const email='today-test-'+Date.now()+'-'+Math.floor(Math.random()*100000)+'@example.test';
  const password='TodayTestOnly123!';
  const authOrigin=['http:','','127.0.0.1:9099'].join('/');
@@ -33,8 +33,25 @@ test('authenticated Today captures a thought, creates a task and completes focus
  await expect(after.getByText(title,{exact:true})).toBeVisible({timeout:15000});
  const resumed=page.locator('.focus-companion');
  await expect(resumed.getByText('Put form in backpack',{exact:true}).first()).toBeVisible({timeout:15000});
+ // Low-energy mode must keep the same focus and quick-win shortcuts, not duplicate records.
+ await page.getByRole('button',{name:'I need a simpler view'}).click();
+ await expect(page.getByRole('button',{name:'Show my full day'})).toBeVisible();
+ await expect(resumed.getByText('Put form in backpack',{exact:true}).first()).toBeVisible();
+ await expect(after.getByText(title,{exact:true})).toBeVisible();
+ await expect(page.locator('.today-low-energy')).toBeVisible();
+ await expect(page.locator('details.today-progressive')).toHaveCount(0);
+ await page.getByRole('button',{name:'Show my full day'}).click();
+ await expect(page.locator('details.today-progressive')).toHaveCount(3);
  await resumed.getByRole('button',{name:'Mark task complete'}).click();
  await expect(resumed.getByText('Task completed. It remains in Task Manager with its steps and linked notes.')).toBeVisible({timeout:15000});
  await expect(resumed.getByLabel('Choose a focus task')).not.toContainText(title);
  await expect(after.getByText(title,{exact:true})).toHaveCount(0);
+ // The completed record and its step must still be present in the original Task Manager.
+ await page.getByRole('button',{name:'I need a simpler view'}).click();
+ await page.locator('.today-low-energy').getByRole('button',{name:'Open Task Manager'}).click();
+ await expect(page.getByRole('heading',{name:'Tasks',exact:true})).toBeVisible({timeout:15000});
+ const saved=page.locator('.records article').filter({has:page.getByText(title,{exact:true})});
+ await expect(saved).toBeVisible({timeout:15000});
+ await expect(saved.getByRole('checkbox',{name:'Complete'})).toBeChecked();
+ await expect(saved.getByRole('list',{name:`Subtasks for ${title}`})).toContainText('Put form in backpack');
 });
