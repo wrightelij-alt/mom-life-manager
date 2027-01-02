@@ -5,7 +5,8 @@ const localBaseUrl = ['http:', '', `${host}:${port}`].join('/');
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.spec.ts',
-  testIgnore: '**/faith-auth.spec.ts',
+  // Authenticated suites require Firebase emulators and run under their own config.
+  testIgnore: ['**/faith-auth.spec.ts','**/today-auth.spec.ts'],
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
