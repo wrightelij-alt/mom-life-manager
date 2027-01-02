@@ -8,11 +8,11 @@ import {
 import { More } from "./calm";
 import "./faith-reference-centers.css";
 const calendarPage =
-  "https://<scrubbed-url-domain>/committees/divine-worship/liturgical-calendar";
+  "https://www.usccb.org/committees/divine-worship/liturgical-calendar";
 const saintsIndex =
-  "https://<scrubbed-url-domain>/news_services/liturgy/documents/index_saints_en.html";
+  "https://www.vatican.va/news_services/liturgy/documents/index_saints_en.html";
 const saintsArchive =
-  "https://<scrubbed-url-domain>/news_services/liturgy/saints/index_saints_en.html";
+  "https://www.vatican.va/news_services/liturgy/saints/index_saints_en.html";
 const saints = [
   { name: "Josephine Bakhita", source: "Vatican saints index (2000)" },
   { name: "Katharine Drexel", source: "Vatican saints index (2000)" },
@@ -29,7 +29,7 @@ const saints = [
 ];
 export function calendarPdf(year: number) {
   return Number.isInteger(year) && year >= 2026 && year <= 2028
-    ? "https://<scrubbed-url-domain>/resources/" + year + "cal.pdf"
+    ? "https://www.usccb.org/resources/" + year + "cal.pdf"
     : null;
 }
 export function FaithLiturgicalCalendar() {

@@ -93,7 +93,7 @@ export function DivineMercyChaplet({ user }: { user: User }) {
       </header>
       <p>
         <a
-          href="https://<scrubbed-url-domain>/message/devotions/praythechaplet"
+          href="https://thedivinemercy.org/message/devotions/pray-the-chaplet"
           target="_blank"
           rel="noopener noreferrer"
         >

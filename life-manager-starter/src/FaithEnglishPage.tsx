@@ -16,27 +16,27 @@ import "./faith-english.css";
 const sources = {
   readings: {
     label: "USCCB Daily Mass Readings",
-    url: "https://<scrubbed-url-domain>/daily-bible-reading",
+    url: "https://bible.usccb.org/",
   },
   hours: {
     label: "English iBreviary",
-    url: "https://<scrubbed-url-domain>/m2/breviario.php?lang=en",
+    url: "https://ibreviary.com/m2/breviario.php?lang=en",
   },
   office: {
     label: "Divine Office in English",
-    url: "https://<scrubbed-url-domain>",
+    url: "https://divineoffice.org",
   },
   calendar: {
     label: "USCCB Liturgical Calendar",
-    url: "https://<scrubbed-url-domain>/committees/divine-worship/liturgical-calendar",
+    url: "https://www.usccb.org/committees/divine-worship/liturgical-calendar",
   },
   saints: {
     label: "Vatican Saints Biographies",
-    url: "https://<scrubbed-url-domain>/news_services/liturgy/documents/index_saints_en.html",
+    url: "https://www.vatican.va/news_services/liturgy/documents/index_saints_en.html",
   },
   year: {
     label: "USCCB Liturgical Year",
-    url: "https://<scrubbed-url-domain>/prayer-worship/liturgical-year",
+    url: "https://www.usccb.org/prayer-and-worship/liturgical-year-and-calendar",
   },
 } as const;
 export const faithPages = {
