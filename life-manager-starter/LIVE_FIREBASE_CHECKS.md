@@ -12,7 +12,7 @@ Project: `mom-life-manager` (Spark). Web app registered. Email/Password provider
 2. Create **Cloud Firestore Standard edition**, within Spark. Start with locked rules; do not use test mode or permissive rules.
 3. Verify the emulator security job passes, then deploy only reviewed `firestore.rules` to the intended project. Do not deploy Hosting yet.
 4. Test owner read/create/edit/delete using dummy records and inspect persistence after reload and re-login. Test a second dummy account cannot read or write the first account's records.
-5. Do not mark CRUD released merely because the generic form exists. Registry approvals and releases remain empty pending Mom's survey.
+5. Do not mark CRUD released merely because the generic form exists. Release gates are explicit in `src/release.ts` (nine personal sections) and `src/registry.ts` (Tasks only). Live verification of the released pages has not been performed by the assistant.
 
 ## Limits and restrictions
 - Do not enable phone SMS, Identity Platform upgrades, paid Storage, Functions, App Hosting or billing.
