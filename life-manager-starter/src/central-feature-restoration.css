@@ -1,6 +1,6 @@
 /* Restore the distinct visual identities of each page. Presentation only: never hide a feature or record. */
 /* Dashboard centerpieces */
-.app-frame main .family-dashboard-heart{width:min(100%,370px);min-height:230px;margin:16px auto 32px;border-radius:50%;border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;box-shadow:0 12px 35px rgba(90,60,120,.08)}
+.app-frame main .family-dashboard-heart{width:min(100%,340px);aspect-ratio:1;min-height:0;margin:16px auto 32px;border-radius:50%;border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;box-shadow:0 12px 35px rgba(90,60,120,.08)}
 .app-frame main .family-dashboard-heart strong{font-size:3rem}.app-frame main .family-dashboard-heart p{max-width:15rem}
 .app-frame main .kitchen-table-center{max-width:740px;margin:16px auto 32px;padding:clamp(32px,6vw,64px);border-radius:50% / 28%;text-align:center;box-shadow:0 14px 45px rgba(70,40,95,.08)}
 .app-frame main .kitchen-table-counts{justify-content:center;gap:clamp(16px,4vw,48px)}
@@ -21,6 +21,7 @@
 .app-frame main .family-garland .family-collection{justify-content:space-around}
 .app-frame main .family-ribbon .family-collection button{border-radius:32px 8px 32px 8px}
 .app-frame main .family-trail .family-collection button:nth-child(even){transform:translateY(11px)}
+.app-frame main .family-meeting-ring{box-shadow:0 10px 28px rgba(90,60,120,.08)}
 .app-frame main .personal-bookshelf .personal-collection button{border-radius:6px 20px 20px 6px;border-left:5px solid var(--accent)}
 .app-frame main .personal-suitcase .personal-collection button{border-radius:16px 16px 32px 32px}
 .app-frame main .personal-postcards .personal-collection button{transform:rotate(-2deg)}
@@ -57,7 +58,8 @@
 /* The two existing lavender themes continue to supply the colors. */
 @media(max-width:720px){
  .app-frame main .family-trail .family-collection button:nth-child(even),.app-frame main .personal-postcards .personal-collection button{transform:none}
- .app-frame main .family-dashboard-heart,.app-frame main .personal-compass-center{width:min(100%,300px);min-height:200px}
+ .app-frame main .family-dashboard-heart{width:min(100%,280px)}
+ .app-frame main .personal-compass-center{width:min(100%,300px);min-height:200px}
  .app-frame main .home-care-heart{width:160px;min-height:160px;height:160px}
  .app-frame main .wellness-compass-center{width:min(100%,220px);min-height:220px;height:220px}
  .app-frame main .kitchen-table-center{border-radius:32px}
