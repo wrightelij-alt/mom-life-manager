@@ -248,7 +248,7 @@ export function RecordsPage({ user, module }: { user: User; module: Module }) {
         </form>
       </More>
       <p className="warning">
-        Pre-release test workflow. Do not enter sensitive information.
+        Private personal workspace.
       </p>
     </section>
   );

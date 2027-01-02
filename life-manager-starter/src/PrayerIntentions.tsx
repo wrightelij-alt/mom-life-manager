@@ -209,8 +209,7 @@ export function PrayerIntentions({ user }: { user: User }) {
         </div>
       )}
       <p className="warning">
-        Private personal intentions only. Pre-release testing: use sample
-        information and avoid confidential details about others.
+        Private personal intentions. Only you can see them.
       </p>
     </section>
   );

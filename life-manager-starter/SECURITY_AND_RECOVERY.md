@@ -1,8 +1,9 @@
 # Security and recovery preparation (not deployed)
 
 ## Current boundaries
-- Pre-release only. Do not enter real or sensitive family information.
-- Firestore owner isolation was tested with dummy accounts; do not treat this as a complete security audit.
+- Private owner-scoped workspace. Firestore rules allow a signed-in account to read or write only `/users/{uid}/records`. DPC, DPC administration, hospital administration, notes and events stay unreleased.
+- Manual JSON export is available on the Settings page. It creates an unencrypted file on the device. Restore and automatic backups are not implemented; do not treat the app as the only copy of important information.
+- Firestore owner isolation was tested with dummy accounts in the emulator; live second-account isolation still needs the owner's live check (`scripts/verify-live.mjs`). Do not treat this as a complete security audit.
 - Never put Firebase Admin credentials, private keys, test passwords, or `.env.local` in Git.
 - Client Firebase configuration is not an authorization mechanism. Firestore Security Rules enforce access.
 
@@ -19,7 +20,8 @@
 5. Do not claim a backup exists until an export and restore have both been demonstrated.
 
 ## Deployment rollback
-- Save the last verified release identifier and CI result before deploying.
-- Prepare a Hosting rollback procedure and verify it in a test project.
-- A Hosting rollback does not undo Firestore writes, Security Rules changes, or schema changes.
+- Save the last verified release commit and CI result before deploying.
+- Hosting rollback (owner): Firebase Console > Hosting > Release history > choose the previous known-good release > Rollback. The bundled Firebase CLI v16 does not list a `hosting:rollback` command. Rollback is not available for preview channels.
+- Verify the procedure in a test project before relying on it. Record the commit and release time in the deploy notes.
+- A Hosting rollback does not undo Firestore writes, Security Rules changes, or schema changes. Rules rollback means redeploying the previous reviewed `firestore.rules` file.
 - No deployment or live configuration changes are authorized by this document.

@@ -242,7 +242,7 @@ export function PersonalNotebook({ user }: { user: User }) {
       </More>
       {loading && <p role="status">Loading notes...</p>}
       <p className="warning">
-        Pre-release workspace. Do not enter sensitive information.
+        Private personal workspace. Only you can see your notes.
       </p>
     </section>
   );

@@ -334,8 +334,7 @@ export function ExercisePlanner({ user }: { user: User }) {
         ) : null}
       </div>
       <p className="warning">
-        Local pre-release testing only. No health advice or device tracking. Use
-        dummy data.
+        Personal movement log. No health advice or device tracking.
       </p>
     </section>
   );

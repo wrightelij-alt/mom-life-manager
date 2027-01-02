@@ -18,14 +18,9 @@ describe('survey approval and release gates', () => {
     ]);
   });
 
-  it('previews only Tasks in development', () => {
-    if (import.meta.env.DEV) {
-      expect(releasedModuleIds).toEqual(['tasks']);
-      expect(visibleModules().map(module => module.id)).toEqual(['tasks']);
-    } else {
-      expect(releasedModuleIds).toEqual([]);
-      expect(visibleModules()).toEqual([]);
-    }
+  it('releases only Tasks in every build', () => {
+    expect(releasedModuleIds).toEqual(['tasks']);
+    expect(visibleModules().map(module => module.id)).toEqual(['tasks']);
   });
 
   it('never exposes unapproved modules', () => {

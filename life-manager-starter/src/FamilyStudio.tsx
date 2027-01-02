@@ -470,8 +470,8 @@ export function FamilyStudio({
       </More>
       {loading && <p role="status">Loading...</p>}
       <p className="warning">
-        Owner-only records. Do not enter sensitive information or create shared
-        family accounts.
+        Private family records. Only you can see them; shared family accounts
+        are not supported.
       </p>
     </section>
   );

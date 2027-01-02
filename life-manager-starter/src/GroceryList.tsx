@@ -340,8 +340,7 @@ export function GroceryList({ user }: { user: User }) {
         <p role="status">Groceries unavailable until loading succeeds.</p>
       )}
       <p className="warning">
-        Pre-release list preparation only. No retailer checkout or automatic
-        ordering.
+        List preparation only. No retailer checkout or automatic ordering.
       </p>
     </section>
   );

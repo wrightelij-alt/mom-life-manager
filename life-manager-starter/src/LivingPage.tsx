@@ -263,8 +263,8 @@ export function LivingPage({ user, id }: { user: User; id: string }) {
     <section aria-labelledby="living-heading">
       <h1 id="living-heading">{spec.title}</h1>
       <p>
-        Personal planning preview. No automatic purchases, medical
-        interpretation, or external account actions.
+        Personal planning page. No automatic purchases, medical interpretation,
+        or external account actions.
       </p>
       {error && (
         <div role="alert" className="panel">

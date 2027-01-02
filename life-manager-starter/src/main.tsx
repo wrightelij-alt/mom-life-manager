@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { type User } from "firebase/auth";
 import { visibleModules, canAccessModule } from "./registry";
+import { isPageReleased, isSectionReleased } from "./release";
 import { AuthGate } from "./AuthGate";
 import { RecordsPage } from "./RecordsPage";
 import { ConnectionNotice } from "./ConnectionNotice";
@@ -89,18 +90,19 @@ function App({ user }: { user: User }) {
   const items = [
     { id: "home", label: "Today" },
     ...available.map((m) => ({ id: m.id, label: m.name })),
-    ...(import.meta.env.DEV
-      ? orderedSections.map((s) => ({
-          id: "section-" + s.id,
-          label:
-            (navPrefs.favorites.includes(s.id) ? "★ " : "") +
-            s.title +
-            " · Pages",
-        }))
-      : []),
+    ...orderedSections
+      .filter((s) => isSectionReleased(s.id))
+      .map((s) => ({
+        id: "section-" + s.id,
+        label:
+          (navPrefs.favorites.includes(s.id) ? "★ " : "") +
+          s.title +
+          " · Pages",
+      })),
   ];
+  const pageReleased = isPageReleased(page);
   let content: React.ReactNode;
-  if (import.meta.env.DEV && page.startsWith("section-"))
+  if (pageReleased && page.startsWith("section-"))
     content = (
       <SectionDirectory
         key={page}
@@ -108,7 +110,7 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "faith-prayer-dashboard")
+  else if (pageReleased && page === "faith-prayer-dashboard")
     content = (
       <FaithPrayerDashboard
         key={`${user.uid}:prayer-dashboard`}
@@ -116,16 +118,16 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "faith-daily-mass-readings")
+  else if (pageReleased && page === "faith-daily-mass-readings")
     content = <FaithLiveReaders key={page} kind="readings" />;
-  else if (import.meta.env.DEV && page === "faith-liturgy-of-the-hours")
+  else if (pageReleased && page === "faith-liturgy-of-the-hours")
     content = <FaithLiveReaders key={page} kind="hours" />;
-  else if (import.meta.env.DEV && page === "faith-rosary-companion")
+  else if (pageReleased && page === "faith-rosary-companion")
     content = <RosaryCompanion key={`${user.uid}:rosary`} user={user} />;
-  else if (import.meta.env.DEV && page === "faith-divine-mercy-chaplet")
+  else if (pageReleased && page === "faith-divine-mercy-chaplet")
     content = <DivineMercyChaplet key={`${user.uid}:mercy`} user={user} />;
   else if (
-    import.meta.env.DEV &&
+    pageReleased &&
     page.startsWith("faith-") &&
     page.slice(6) in faithPages
   )
@@ -137,7 +139,7 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "master-calendar")
+  else if (pageReleased && page === "master-calendar")
     content = (
       <MasterCalendar
         key={`${user.uid}:calendar`}
@@ -145,7 +147,7 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "meal-dashboard")
+  else if (pageReleased && page === "meal-dashboard")
     content = (
       <KitchenDashboard
         key={`${user.uid}:kitchen`}
@@ -153,7 +155,7 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "home-dashboard")
+  else if (pageReleased && page === "home-dashboard")
     content = (
       <HomeDashboard
         key={`${user.uid}:home-dashboard`}
@@ -161,7 +163,7 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "wellness-dashboard")
+  else if (pageReleased && page === "wellness-dashboard")
     content = (
       <WellnessDashboard
         key={`${user.uid}:wellness-dashboard`}
@@ -169,7 +171,7 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "family-family-hub")
+  else if (pageReleased && page === "family-family-hub")
     content = (
       <FamilyDashboard
         key={`${user.uid}:family-hub`}
@@ -177,7 +179,7 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "family-family-meetings")
+  else if (pageReleased && page === "family-family-meetings")
     content = (
       <FamilyMeetingBoard
         key={`${user.uid}:family-meetings`}
@@ -185,7 +187,7 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "personal-personal-dashboard")
+  else if (pageReleased && page === "personal-personal-dashboard")
     content = (
       <PersonalDashboard
         key={`${user.uid}:personal-dashboard`}
@@ -193,7 +195,7 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "personal-travel-dashboard")
+  else if (pageReleased && page === "personal-travel-dashboard")
     content = (
       <TravelDashboard
         key={`${user.uid}:travel-dashboard`}
@@ -201,18 +203,18 @@ function App({ user }: { user: User }) {
         onNavigate={setPage}
       />
     );
-  else if (import.meta.env.DEV && page === "personal-packing-lists")
+  else if (pageReleased && page === "personal-packing-lists")
     content = <PackingChecklist key={`${user.uid}:packing`} user={user} />;
-  else if (import.meta.env.DEV && page === "personal-reading-tracker")
+  else if (pageReleased && page === "personal-reading-tracker")
     content = <ReadingShelf key={`${user.uid}:reading`} user={user} />;
-  else if (import.meta.env.DEV && page === "personal-personal-learning")
+  else if (pageReleased && page === "personal-personal-learning")
     content = <PersonalLearning key={`${user.uid}:learning`} user={user} />;
-  else if (import.meta.env.DEV && page === "planning-habits")
+  else if (pageReleased && page === "planning-habits")
     content = <HabitCheckins key={`${user.uid}:habits`} user={user} />;
-  else if (import.meta.env.DEV && page === "planning-routines")
+  else if (pageReleased && page === "planning-routines")
     content = <RoutineLoop key={`${user.uid}:routines`} user={user} />;
   else if (
-    import.meta.env.DEV &&
+    pageReleased &&
     page.startsWith("settings-") &&
     ["rule-based-automations", "settings", "navigation-customization"].includes(
       page.slice(9),
@@ -227,16 +229,16 @@ function App({ user }: { user: User }) {
         onTheme={setTheme}
       />
     );
-  else if (import.meta.env.DEV && page === "tomorrow-dashboard")
+  else if (pageReleased && page === "tomorrow-dashboard")
     content = (
       <DayOutlook key={`${user.uid}:tomorrow`} user={user} kind="tomorrow" />
     );
-  else if (import.meta.env.DEV && page === "daily-briefing")
+  else if (pageReleased && page === "daily-briefing")
     content = (
       <DayOutlook key={`${user.uid}:briefing`} user={user} kind="briefing" />
     );
   else if (
-    import.meta.env.DEV &&
+    pageReleased &&
     ["planning-projects", "planning-goals"].includes(page)
   )
     content = (
@@ -248,7 +250,7 @@ function App({ user }: { user: User }) {
       />
     );
   else if (
-    import.meta.env.DEV &&
+    pageReleased &&
     page.startsWith("family-") &&
     page.slice(7) in familySpecs
   )
@@ -261,7 +263,7 @@ function App({ user }: { user: User }) {
       />
     );
   else if (
-    import.meta.env.DEV &&
+    pageReleased &&
     page.startsWith("personal-") &&
     page.slice(9) in personalSpecs
   )
@@ -272,23 +274,23 @@ function App({ user }: { user: User }) {
         kind={page.slice(9) as PersonalKind}
       />
     );
-  else if (import.meta.env.DEV && page === "weekly-meal-planner")
+  else if (pageReleased && page === "weekly-meal-planner")
     content = <MealPlanner key={`${user.uid}:${page}`} user={user} />;
-  else if (import.meta.env.DEV && page === "recipe-book")
+  else if (pageReleased && page === "recipe-book")
     content = <RecipeBook key={`${user.uid}:${page}`} user={user} />;
-  else if (import.meta.env.DEV && page === "grocery-list")
+  else if (pageReleased && page === "grocery-list")
     content = <GroceryList key={`${user.uid}:${page}`} user={user} />;
-  else if (import.meta.env.DEV && page === "exercise-planner")
+  else if (pageReleased && page === "exercise-planner")
     content = <ExercisePlanner key={`${user.uid}:${page}`} user={user} />;
-  else if (import.meta.env.DEV && livingById[page])
+  else if (pageReleased && livingById[page])
     content = <LivingPage key={`${user.uid}:${page}`} user={user} id={page} />;
-  else if (import.meta.env.DEV && page === "spiritual-home")
+  else if (pageReleased && page === "spiritual-home")
     content = <SpiritualHome key={`${user.uid}:spiritual-home`} user={user} />;
-  else if (import.meta.env.DEV && page === "prayer-intentions")
+  else if (pageReleased && page === "prayer-intentions")
     content = (
       <PrayerIntentions key={`${user.uid}:prayer-intentions`} user={user} />
     );
-  else if (import.meta.env.DEV && page === "household-chores")
+  else if (pageReleased && page === "household-chores")
     content = (
       <HouseholdChores key={`${user.uid}:household-chores`} user={user} />
     );
@@ -310,7 +312,7 @@ function App({ user }: { user: User }) {
     content = (
       <TodayDashboard
         user={user}
-        onNavigate={import.meta.env.DEV ? setPage : undefined}
+        onNavigate={setPage}
       />
     );
   return (
@@ -337,7 +339,7 @@ function App({ user }: { user: User }) {
         <main id="main-content" tabIndex={-1}>
           {content}
           <footer>
-            Pre-release foundation. Do not enter real or sensitive information.
+            Private personal workspace. Only you can see your records.
           </footer>
         </main>
       </div>

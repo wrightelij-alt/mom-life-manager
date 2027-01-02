@@ -381,8 +381,8 @@ export function TodayDashboard({
       )}
       {error && records.length > 0 && <p role="alert">{error}</p>}
       <p className="warning">
-        Pre-release workspace. Only personal, owner-scoped records are
-        displayed. Automatic reminders and external integrations are not active.
+        Private personal workspace. Automatic reminders and external
+        integrations are not active.
       </p>
     </section>
   );

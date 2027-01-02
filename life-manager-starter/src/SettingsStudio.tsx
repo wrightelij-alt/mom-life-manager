@@ -9,6 +9,8 @@ import { blueprintSections } from "./navigationBlueprint";
 import { themes, type ThemeId } from "./theme";
 import { RuleSimulator, ruleTriggers, ruleActions } from "./RuleSimulator";
 import { More } from "./calm";
+import { ExportRecordsButton } from "./ExportRecordsButton";
+import { isSectionReleased } from "./release";
 import "./settings-studio.css";
 export type SettingsKind =
   | "rule-based-automations"
@@ -80,6 +82,20 @@ export function NavigationRibbon({ user }: { user: User }) {
         : "Storage unavailable; changes remain in this session.",
     );
   };
+  const visible = prefs.order
+    .map((id) => blueprintSections.find((s) => s.id === id)!)
+    .filter((section) => section && isSectionReleased(section.id));
+  const favorites = prefs.favorites.filter((id) => isSectionReleased(id));
+  const move = (id: string, direction: -1 | 1) => {
+    const ids = visible.map((section) => section.id);
+    const target = ids[ids.indexOf(id) + direction];
+    if (!target) return;
+    const order = [...prefs.order];
+    const from = order.indexOf(id),
+      to = order.indexOf(target);
+    [order[from], order[to]] = [order[to], order[from]];
+    change({ ...prefs, order });
+  };
   return (
     <section
       className="settings-focus settings-focus--ribbon"
@@ -87,84 +103,68 @@ export function NavigationRibbon({ user }: { user: User }) {
     >
       <h2>Navigation Ribbon</h2>
       <p>
-        Reorder your ten section shortcuts and star favorites. Preferences are
+        Reorder your section shortcuts and star favorites. Preferences are
         separate for each signed-in account on this browser; they do not sync to
         other devices.
       </p>
       <ol className="settings-ribbon" aria-label="Current section order">
-        {prefs.order.map((id) => {
-          const section = blueprintSections.find((s) => s.id === id)!;
-          return (
-            <li
-              key={id}
-              className={
-                prefs.favorites.includes(id) ? "is-favorite" : undefined
-              }
-              aria-current={prefs.favorites.includes(id) ? "true" : undefined}
-            >
-              {prefs.favorites.includes(id) ? "★ " : ""}
-              {section.title}
-            </li>
-          );
-        })}
+        {visible.map((section) => (
+          <li
+            key={section.id}
+            className={
+              prefs.favorites.includes(section.id) ? "is-favorite" : undefined
+            }
+            aria-current={
+              prefs.favorites.includes(section.id) ? "true" : undefined
+            }
+          >
+            {prefs.favorites.includes(section.id) ? "★ " : ""}
+            {section.title}
+          </li>
+        ))}
       </ol>
       <More
         title="Arrange sections and favorites"
-        hint={`${prefs.favorites.length} favorite${prefs.favorites.length === 1 ? "" : "s"}`}
+        hint={`${favorites.length} favorite${favorites.length === 1 ? "" : "s"}`}
       >
         <ol className="settings-nav-list">
-          {prefs.order.map((id, index) => {
-            const section = blueprintSections.find((s) => s.id === id)!;
-            return (
-              <li key={id}>
-                <span>{section.title}</span>
-                <button
-                  type="button"
-                  disabled={index === 0}
-                  onClick={() => {
-                    const order = [...prefs.order];
-                    [order[index - 1], order[index]] = [
-                      order[index],
-                      order[index - 1],
-                    ];
-                    change({ ...prefs, order });
-                  }}
-                  aria-label={`Move ${section.title} up`}
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  disabled={index === prefs.order.length - 1}
-                  onClick={() => {
-                    const order = [...prefs.order];
-                    [order[index + 1], order[index]] = [
-                      order[index],
-                      order[index + 1],
-                    ];
-                    change({ ...prefs, order });
-                  }}
-                  aria-label={`Move ${section.title} down`}
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={prefs.favorites.includes(id)}
-                  onClick={() =>
-                    change({
-                      ...prefs,
-                      favorites: prefs.favorites.includes(id)
-                        ? prefs.favorites.filter((x) => x !== id)
-                        : [...prefs.favorites, id],
-                    })
-                  }
-                >
-                  {prefs.favorites.includes(id) ? "★ Favorite" : "☆ Favorite"}
-                </button>
-              </li>
-            );
-          })}
+          {visible.map((section, index) => (
+            <li key={section.id}>
+              <span>{section.title}</span>
+              <button
+                type="button"
+                disabled={index === 0}
+                onClick={() => move(section.id, -1)}
+                aria-label={`Move ${section.title} up`}
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                disabled={index === visible.length - 1}
+                onClick={() => move(section.id, 1)}
+                aria-label={`Move ${section.title} down`}
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                aria-pressed={prefs.favorites.includes(section.id)}
+                onClick={() =>
+                  change({
+                    ...prefs,
+                    favorites: prefs.favorites.includes(section.id)
+                      ? prefs.favorites.filter((x) => x !== section.id)
+                      : [...prefs.favorites, section.id],
+                  })
+                }
+              >
+                {prefs.favorites.includes(section.id)
+                  ? "★ Favorite"
+                  : "☆ Favorite"}
+              </button>
+            </li>
+          ))}
         </ol>
         <button
           type="button"
@@ -429,15 +429,18 @@ export function SettingsStudio({
         </h1>
       </header>
       {kind === "settings" ? (
-        <ThemeAtelier theme={theme} onTheme={onTheme} />
+        <>
+          <ThemeAtelier theme={theme} onTheme={onTheme} />
+          <ExportRecordsButton user={user} />
+        </>
       ) : kind === "navigation-customization" ? (
         <NavigationRibbon user={user} />
       ) : (
         <RuleWorkshop user={user} />
       )}
       <p className="warning">
-        Pre-release settings. Rule drafts do not run automatically. Navigation
-        is account-specific on this device; theme preferences are device-local.
+        Rule drafts do not run automatically. Navigation is account-specific on
+        this device; theme preferences are device-local.
       </p>
     </section>
   );

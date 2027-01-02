@@ -2,6 +2,26 @@
 
 This is a working checklist, not a claim that the 102-page blueprint is complete. The authoritative page inventory is `MOM_LIFE_MANAGER_NAVIGATION_BLUEPRINT.md`. Passing CI verifies build/unit/security/smoke contracts, not authenticated feature acceptance.
 
+## Release gate status (2027-01-02)
+- `src/release.ts` holds an explicit, closed-by-default section list. Released: Today, Planning, Family, Faith, Kitchen, Home, Wellness, Personal/Travel & Holidays, Settings & Automation (84 pages). DPC & Professional (18 pages) is not released and shows "Coming later".
+- `src/registry.ts` releases only the Tasks module in every build. Generic module pages for groceries, recipes, prayers, household, notes, events, business and hospital stay closed.
+- The app menu, page menu/search, favorites, everyday shortcuts and Today section shortcuts list only released pages. Any unreleased route falls back to Today. Development and production use the same gate. `import.meta.env.DEV` remains only for the loopback emulator hookup in `src/firebase.ts`.
+- Rule-Based Automations remains a draft workshop and simulator. It never runs rules automatically.
+- Page copy no longer says "Pre-release" or "Do not enter real information". Functional limits remain stated (no automatic reminders, no retailer checkout, no health advice, no external sync). Settings now shows a manual "Download JSON export" button. Restore and automatic backup are not implemented.
+- Automated checks: `npm test` (including `src/release.test.tsx`), `npm run build`, production-build Playwright release projects in `playwright.config.ts` on desktop and phone (run by the browser CI job), signed-in emulator tests for Today, Faith and Family, browser smoke tests and Firestore rules emulator tests.
+
+## What is left before launch
+These items need the owner or a live Firebase login; they have not been done by the assistant.
+1. **Live Firebase config:** put the live web app settings in `life-manager-starter/.env.local` (never commit it). Confirm Email/Password is enabled and the Hosting domain is in Authentication > Settings > Authorized domains.
+2. **Rules deployment and live dummy-data check:** after emulator tests pass, deploy `firestore.rules` to `mom-life-manager`, create a dummy test account, then run `LIVE_FIREBASE_TEST=YES TEST_EMAIL=... TEST_PASSWORD=... node scripts/verify-live.mjs` (add a second dummy account to check cross-account denial). Check sign-in, sign-out, reload persistence and error messages on phone and desktop.
+3. **Owner visual acceptance (issue #16):** review every released page on phone and desktop in both lavender themes. Automated checks do not replace this. Check keyboard use and readable contrast on the real phone.
+4. **Hosting deploy and rollback test:** after approval, record the commit, build, then run `npx firebase deploy --only hosting --project mom-life-manager`. Verify the live URL. Test rollback in the Firebase Console (Hosting > Release history > Rollback) or on a test project. Hosting rollback does not undo Firestore data or rules.
+5. **Mom's account:** decide her sign-in method and create her account only after her choice is known. There is no public sign-up page.
+6. **Data safety decision:** manual JSON export exists; restore, automated backups and tested recovery do not. Decide whether to accept this before real data is entered, and keep another copy of anything important.
+7. **Review and merge:** PR #15 is still a draft and has not been merged or deployed.
+
+DPC & Professional (18 pages), Google Calendar sync, shared family accounts and automatic rule execution remain out of scope for this launch.
+
 ## Development order (owner decision)
 
 1. Finish Settings & Automation and useful page-specific workflows.
@@ -24,7 +44,7 @@ This is a working checklist, not a claim that the 102-page blueprint is complete
 | Home (11) | Dashboard, recurring care, chore and repair flows | Cleaning recurrence scenarios, maintenance history, page-specific polish |
 | Wellness (7) | Movement, hydration and reflection foundations | Useful logging/review by page; privacy and nonmedical boundaries; visual acceptance |
 | Personal, Travel & Holidays (15) | All page foundations, dated plans and dashboard links | Packing list checklist, trip organization, deeper reading and holiday workflows; distinct layouts |
-| Settings & Automation (3) | Rule drafts/simulator, themes, navigation ordering | Decide whether rules remain preview-only; navigation preferences are device-local and not account-scoped; theme/device acceptance |
+| Settings & Automation (3) | Rule drafts/simulator, themes, navigation ordering, manual JSON export | Rules remain preview-only and never execute; navigation preferences are device-local and not account-scoped; theme/device acceptance; restore is not implemented |
 | DPC & Professional (18) | Explicitly deferred | All implementation, integration and acceptance, after personal-first gate |
 
 ## Required seven-step page acceptance

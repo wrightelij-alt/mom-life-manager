@@ -199,8 +199,8 @@ export function SpiritualHome({ user }: { user: User }) {
         <PrayerIntentions user={user} />
       </More>
       <p className="warning">
-        Development preview. Use sample reflections only. Live Mass readings and
-        calendar integrations are not connected; no readings are fabricated.
+        Live Mass readings and calendar integrations are not connected; no
+        readings are fabricated.
       </p>
     </section>
   );

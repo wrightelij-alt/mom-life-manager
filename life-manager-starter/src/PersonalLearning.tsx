@@ -362,7 +362,7 @@ export function PersonalLearning({ user }: { user: User }) {
       </More>
       {loading && <p role="status">Loading...</p>}
       <p className="warning">
-        Private pre-release learning notes. No external course account or
+        Private personal learning notes. No external course account or
         subscription is connected.
       </p>
     </section>

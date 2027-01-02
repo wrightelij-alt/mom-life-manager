@@ -1,5 +1,7 @@
 # Release gate checklist: do not deploy until all mandatory checks pass
 
+**Automated status (2027-01-02):** CI runs fresh `npm ci`/build/unit tests, survey importer tests, Firestore rules emulator tests, phone and desktop browser smoke tests plus the production build release projects (one page in every released section, DPC hidden, export download), and signed-in emulator acceptance for Today, Faith and Family. Passing automation does not replace the owner checks below. Release gates are described in `RELEASE_READINESS.md`.
+
 - [ ] Fresh `npm ci`, `npm run build`, `npm test` on current commit.
 - [ ] Firestore rules emulator tests including new modules and wrong-owner denial.
 - [ ] Browser tests at 320px and desktop, keyboard navigation and visible focus.

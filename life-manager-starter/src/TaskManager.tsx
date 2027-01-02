@@ -537,9 +537,8 @@ export function TaskManager({ user }: { user: User }) {
         </div>
       )}
       <p className="warning">
-        Pre-release test workflow. Personal tasks only; do not enter sensitive
-        information. Recurring tasks advance when completed; reminders are not
-        active.
+        Personal tasks only. Recurring tasks advance when completed; reminders
+        are not active.
       </p>
     </section>
   );

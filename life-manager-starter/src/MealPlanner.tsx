@@ -497,9 +497,9 @@ export function MealPlanner({ user }: { user: User }) {
       </More>
       {loading && <p role="status">Loading meals...</p>}
       <p className="warning">
-        Pre-release personal meal planner. No grocery order is placed. Do not
-        enter sensitive information. Friday is labeled for meal-planning
-        convenience; meatless meals are not automatically assumed or enforced.
+        Personal meal planner. No grocery order is placed. Friday is labeled for
+        meal-planning convenience; meatless meals are not automatically assumed
+        or enforced.
       </p>
     </section>
   );

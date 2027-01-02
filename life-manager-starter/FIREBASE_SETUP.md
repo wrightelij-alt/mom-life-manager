@@ -1,6 +1,4 @@
-# Firebase Spark setup checklist (pre-release)
-
-The code already supports Firebase Authentication and Cloud Firestore, but no live project or user has been configured here. Do not enter real personal, patient, clinical or employer data during setup.
+# Firebase Spark setup checklist
 
 ## 1. Create the no-cost project
 1. Open the official Firebase Console and create a project owned by the app developer. Keep the **Spark (no-cost)** plan. Do not link billing, upgrade to Blaze, enable App Hosting, Storage, Cloud Functions or paid integrations.
@@ -24,8 +22,18 @@ The code already supports Firebase Authentication and Cloud Firestore, but no li
 - Test live sign-in/out and CRUD with non-sensitive dummy records; reload and sign back in to verify persistence.
 - Check 320px phone and desktop layout, keyboard labels, offline and permission errors.
 - Verify export and documented recovery procedure before promising backups.
-- Keep all modules unapproved and unreleased until Mom's survey and feature-specific acceptance tests.
+- Release state is explicit in `src/release.ts` (sections) and `src/registry.ts` (modules). DPC stays closed. Never enter patient-identifiable, clinical or employer data.
 - If later deploying, use **classic Firebase Hosting** only after release gates; no App Hosting or automatic billing upgrade.
+
+## 5. Classic Hosting launch and rollback (owner only)
+No Hosting deploy has been performed by the assistant. Run these steps only after the owner approves and the live dummy-data checks pass.
+1. Record the current commit SHA and confirm CI checks pass on it.
+2. On the owner's machine, put the Spark project's web app settings in `life-manager-starter/.env.local` (ignored by Git). Build with `npm ci` and `npm run build` in `life-manager-starter`.
+3. Deploy the reviewed rules: `npx firebase deploy --only firestore:rules --project mom-life-manager`.
+4. Deploy Hosting: `npx firebase deploy --only hosting --project mom-life-manager`. `firebase.json` serves `dist` with a single-page rewrite.
+5. Open `https://mom-life-manager.web.app`, sign in with a test account and verify a dummy record survives reload. Check the phone layout. Add the Hosting domain under Authentication > Settings > Authorized domains if sign-in is rejected.
+6. Rollback: in the Firebase Console open Hosting > Release history, choose the previous known-good release and select **Rollback**. Hosting rollback serves the older frontend only; it does not undo Firestore data or deployed Security Rules, and it is not available for preview channels. The bundled Firebase CLI version does not list a `hosting:rollback` command, so use the Console.
+7. Keep `.env.local`, test passwords and service credentials out of Git, CI logs and chat.
 
 ## Current official pricing context (review again at setup)
 Firebase Spark requires no payment method. Standard Cloud Firestore lists no-cost quotas of 1 GiB stored data, 50,000 reads/day, 20,000 writes/day and 20,000 deletes/day. Authentication supports most methods without charge, but phone authentication is billed separately and not included in this plan. These are limits, not unlimited guarantees.

@@ -450,7 +450,7 @@ export function PersonalSectionStudio({
       </More>
       {loading && <p role="status">Loading...</p>}
       <p className="warning">
-        Private pre-release planning. No booking, checkout, external account
+        Private personal planning. No booking, checkout, external account
         connection or shared family access.
       </p>
     </section>

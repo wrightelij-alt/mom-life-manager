@@ -292,7 +292,7 @@ export function HouseholdChores({ user }: { user: User }) {
         </article>
       ) : null}
       <p className="warning">
-        Private personal workspace. Development preview: use sample information.
+        Private personal workspace.
       </p>
     </section>
   );

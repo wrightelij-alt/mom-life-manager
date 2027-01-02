@@ -267,7 +267,7 @@ export function RecipeBook({ user }: { user: User }) {
       </More>
       {loading && <p role="status">Loading recipes...</p>}
       <p className="warning">
-        Private personal recipes. Development preview: use sample information.
+        Private personal recipes. Only you can see them.
       </p>
     </section>
   );

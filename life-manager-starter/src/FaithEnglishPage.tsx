@@ -454,7 +454,7 @@ export function FaithEnglishPage({
       )}
       {error && <p role="alert">{error}</p>}
       <p className="warning">
-        English-first preview. No invented readings or copyrighted prayer
+        English-first pages. No invented readings or copyrighted prayer
         translations are stored in the app. External sites may not permit
         embedding.
       </p>
