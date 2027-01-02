@@ -259,7 +259,7 @@ export function TaskManager({ user }: { user: User }) {
 
   return (
     <section>
-      <h2>Tasks</h2>
+      <h1>Tasks</h1>
       {error && <p role="alert">{error}</p>}
       <More
         title={editing ? "Edit task" : "Add a task"}

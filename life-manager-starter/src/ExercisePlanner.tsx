@@ -176,7 +176,7 @@ export function ExercisePlanner({ user }: { user: User }) {
 
   return (
     <section aria-labelledby="exercise-heading">
-      <h2 id="exercise-heading">Exercise &amp; Movement</h2>
+      <h1 id="exercise-heading">Exercise &amp; Movement</h1>
       <p>
         Plan personal movement activities, review your schedule, and keep simple
         activity notes.
