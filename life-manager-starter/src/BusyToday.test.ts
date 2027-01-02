@@ -4,7 +4,7 @@ import {focusCandidates} from './FocusCompanion';
 import {capturedNotes,resumeTasks} from './TodayBrainDump';
 import {quickWinTasks} from './QuickWins';
 import {upcomingWeek,overdueHomeCare,familyPulse} from './TodayHorizon';
-const record=(id:string,moduleId:string,values:Record<string,string>,workspaceId='personal'):StoredRecord=>({id,moduleId,workspaceId,values:{title:id,...values}});
+const record=(id:string,moduleId:string,values:Record<string,string>,workspaceId:StoredRecord['workspaceId']='personal'):StoredRecord=>({id,moduleId,workspaceId,values:{title:id,...values}});
 describe('busy household Today with realistic test fixtures',()=>{
  const tasks=Array.from({length:30},(_,i)=>record(`task-${i}`,'tasks',{completed:i%5===0?'true':'false',dueDate:i%2===0?'2027-01-03':'2027-01-05'}));
  const notes=Array.from({length:24},(_,i)=>record(`thought-${i}`,'notes',{captureSource:i%2===0?'today':'parking',captureState:i%4===0?'filed':'inbox'}));
