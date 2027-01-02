@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest';import {taskForPlan} from './PlanningTaskBridge';describe('planning task links',()=>{it('matches task to its originating plan',()=>{const rows=[{id:'t',moduleId:'tasks',workspaceId:'personal',values:{title:'Call',sourcePlanId:'p'}}] as Parameters<typeof taskForPlan>[0];expect(taskForPlan(rows,'p')?.id).toBe('t');});});

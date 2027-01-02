@@ -1,0 +1,4 @@
+import {describe,it,expect} from 'vitest';
+import {nextHomeDue,recurringHomeRecords} from './RecurringHomeCare';
+import type {StoredRecord} from './recordsRepository';
+describe('recurring home care',()=>{it('advances a weekly schedule beyond the completion date',()=>{expect(nextHomeDue('2026-12-01','weekly','2026-12-30')).toBe('2027-01-05');});it('handles month ends',()=>{expect(nextHomeDue('2026-01-31','monthly','2026-01-31')).toBe('2026-02-28');});it('advances even when completed before the due date',()=>{expect(nextHomeDue('2027-01-15','weekly','2027-01-10')).toBe('2027-01-22');});it('ignores nonrecurring entries',()=>{const rows=[{id:'a',moduleId:'cleaning-schedule',workspaceId:'personal',values:{title:'Clean',date:'2026-12-30',repeat:'weekly'}},{id:'b',moduleId:'home-repairs',workspaceId:'personal',values:{title:'Fix',date:'2026-12-30',repeat:'weekly'}}] as StoredRecord[];expect(recurringHomeRecords(rows).map(r=>r.id)).toEqual(['a']);});});

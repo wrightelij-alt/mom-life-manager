@@ -8,7 +8,7 @@ The app uses React + Vite. **Do not use the VS Code Live Server extension** to s
 3. `cd life-manager-starter` (or open that folder directly).
 4. `npm ci` (uses the committed lockfile).
 5. `npm run dev`.
-6. Open the exact Local URL printed by Vite, usually `http://<scrubbed-url-domain>/%60. If that port is occupied, Vite may choose another port.
+6. Open the exact Local URL printed by Vite, usually `http://localhost:5173/`. If that port is occupied, Vite may choose another port.
 7. For a production-build check, use `npm run build` and then `npm run preview` (again open the exact printed URL).
 
 ## If 404 appears

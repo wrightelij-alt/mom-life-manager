@@ -1,0 +1,5 @@
+import {describe,it,expect} from 'vitest';
+import {filterPersonalEntries,nextPersonalStage} from './PersonalSectionStudio';
+import type {StoredRecord} from './recordsRepository';
+const rows=[{id:'1',moduleId:'personal-holiday-planner',workspaceId:'personal',values:{title:'Holiday dinner',notes:'Family',stage:'preparing',date:'2027-01-05'}},{id:'2',moduleId:'personal-holiday-planner',workspaceId:'personal',values:{title:'Decorations',notes:'',stage:'celebrated',date:'2026-12-20'}},{id:'3',moduleId:'personal-holiday-planner',workspaceId:'personal',values:{title:'Cards',notes:'Mail',stage:'preparing',date:'2027-01-01'}}] as StoredRecord[];
+describe('personal plans',()=>{it('preserves final stage unless explicitly reopened',()=>{expect(nextPersonalStage(['idea','preparing','celebrated'],'celebrated')).toBeNull();});it('sorts dates and filters open plans',()=>{expect(filterPersonalEntries(rows,'','active','celebrated').map(r=>r.id)).toEqual(['3','1']);expect(filterPersonalEntries(rows,'family','all','celebrated').map(r=>r.id)).toEqual(['1']);});});

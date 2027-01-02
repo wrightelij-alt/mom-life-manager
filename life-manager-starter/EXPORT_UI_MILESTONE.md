@@ -8,4 +8,4 @@
 - [ ] Add to navigation only after tests and privacy review.
 - [ ] Restore remains unimplemented; do not promise backup recovery.
 
-This control is not yet exposed. No automatic cloud backup, paid service or deployment.
+This control is now shown on the Settings page (2027-01-02). The production build check clicks **Download JSON export** against a mocked empty account and verifies the filename and JSON format. Live dummy-data export, large records, offline failures, browser download permissions and mobile download still need manual checks. Restore remains unimplemented; no automatic cloud backup, paid service or deployment.

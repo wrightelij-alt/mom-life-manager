@@ -1,0 +1,12 @@
+import {useState} from 'react';
+import type {User} from 'firebase/auth';
+import {db} from './firebase';
+import {createRecordsRepository,type StoredRecord} from './recordsRepository';
+import './cart-preparation-bridge.css';
+const normalize=(s:string)=>s.trim().toLocaleLowerCase();
+export function cartCandidates(records:StoredRecord[]){const personal=records.filter(r=>r.workspaceId==='personal');const existing=new Set(personal.filter(r=>r.moduleId==='online-grocery-ordering'&&r.values.stage!=='reviewed').map(r=>normalize(r.values.title||'')));return personal.filter(r=>r.moduleId==='groceries'&&r.values.checked!=='true'&&r.values.title?.trim()&&!existing.has(normalize(r.values.title)));}
+export function CartPreparationBridge({user,records,onAdded}:{user:User;records:StoredRecord[];onAdded:()=>Promise<void>}){
+ const [busy,setBusy]=useState<string|null>(null),[message,setMessage]=useState(''),[error,setError]=useState('');const items=cartCandidates(records);
+ async function copy(item:StoredRecord){if(!db||busy)return;setBusy(item.id);setMessage('');setError('');try{const repo=createRecordsRepository(db,user.uid),latest=await repo.list();if(!cartCandidates(latest).some(r=>r.id===item.id)){setMessage('Item is already in cart preparation or no longer needs shopping.');await onAdded();return;}await repo.create({moduleId:'online-grocery-ordering',workspaceId:'personal',values:{title:item.values.title.trim(),extra:item.values.quantity||'1',notes:'Prepared from grocery list. Review before ordering elsewhere.',date:'',stage:'in cart'}});setMessage(`${item.values.title} copied to cart preparation. No order was placed.`);await onAdded();}catch{setError('Could not prepare this item.');}finally{setBusy(null);}}
+ return <section className="cart-preparation-bridge" aria-label="Prepare shopping cart"><h2>Prepare a cart from groceries</h2><p>Copy selected unchecked grocery items into your preparation tray. This never connects to a retailer or places an order.</p>{items.length?<ul>{items.slice(0,12).map(r=><li key={r.id}><strong>{r.values.title}</strong><small>{r.values.quantity||'1'}</small><button type="button" disabled={busy!==null||!db} onClick={()=>void copy(r)}>{busy===r.id?'Copying…':'Prepare item →'}</button></li>)}</ul>:<p>All unchecked grocery items are already in the preparation tray, or there are none.</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}</section>;
+}

@@ -1,0 +1,25 @@
+/* Kitchen's existing recipe book, meal calendar and simple grocery checklist remain distinct and functional. */
+.app-frame main .kitchen-center{margin:24px 0 32px;padding:32px;border:1px solid var(--border);border-radius:24px;background:var(--surface);background-image:none}
+.app-frame main .kitchen-center header{margin-bottom:24px}
+.app-frame main .kitchen-center header h2{font-family:var(--font-body);font-size:1.5rem;font-weight:700;line-height:1.25;margin:8px 0 16px}
+.app-frame main .kitchen-eyebrow{font-size:.875rem;letter-spacing:.04em;text-transform:none;color:var(--muted);opacity:1}
+.app-frame main .kitchen-list-tabs,.app-frame main .kitchen-recipe-actions{gap:8px;margin:16px 0}
+.app-frame main :is(.kitchen-list-tabs button,.kitchen-recipe-actions button,.kitchen-plan-button){min-height:44px;min-width:44px;border-radius:12px;padding:8px 16px}
+.app-frame main .kitchen-grocery-progress{gap:16px;padding:16px 0}
+.app-frame main .kitchen-grocery-progress strong{font-family:var(--font-body);font-size:1.5rem;font-weight:700}
+.app-frame main .kitchen-aisles{column-gap:32px}
+.app-frame main .kitchen-aisles section{padding:16px 0}
+.app-frame main .kitchen-aisles li{gap:8px;padding:8px 0}
+.app-frame main .kitchen-cookbook{gap:24px}
+.app-frame main .kitchen-cookbook nav{gap:8px}
+.app-frame main .kitchen-cookbook nav button{min-height:44px;padding:8px 16px;border-radius:12px}
+.app-frame main .kitchen-cookbook-pages{border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:16px;background:var(--surface)}
+.app-frame main .kitchen-cookbook-pages article{padding:24px}
+.app-frame main .kitchen-days{gap:8px}
+.app-frame main .kitchen-days button{min-height:64px;padding:8px 4px;border-radius:12px}
+.app-frame main .kitchen-days strong{font-family:var(--font-body);font-size:1.25rem;font-weight:700}
+.app-frame main .kitchen-meal-focus{margin:24px auto}
+.app-frame main .kitchen-meal-focus h3{font-family:var(--font-body);font-size:1.5rem;font-weight:700}
+.app-frame main .kitchen-meal-plate{border:1px solid var(--border);border-radius:24px;min-height:200px;padding:24px;background:var(--surface)}
+.app-frame main .kitchen-meal-plate h4{font-family:var(--font-body);font-size:1.25rem;font-weight:700}
+@media(max-width:650px){.app-frame main .kitchen-center{padding:16px;border-radius:16px}.app-frame main .kitchen-cookbook{gap:16px}.app-frame main .kitchen-cookbook-pages article{padding:16px}.app-frame main .kitchen-days{gap:4px}.app-frame main .kitchen-days button{min-height:44px}}

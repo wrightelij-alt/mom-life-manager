@@ -1,0 +1,5 @@
+import {describe,it,expect} from 'vitest';
+import {shoppingReview} from './KitchenShoppingReview';
+import type {StoredRecord} from './recordsRepository';
+const row=(id:string,moduleId:string,values:Record<string,string>,workspaceId:'personal'|'dpc'='personal'):StoredRecord=>({id,moduleId,workspaceId,values});
+describe('shopping inventory comparison',()=>{it('shows matching stock in pantry and freezer without removing grocery item',()=>{const result=shoppingReview([row('1','groceries',{title:'Rice',quantity:'2',checked:'false'}),row('2','pantry-inventory',{title:'rice',stage:'stocked',quantity:'1 bag'}),row('3','freezer-inventory',{title:'Rice',stage:'stored',quantity:'1 box'})]);expect(result).toHaveLength(1);expect(result[0].locations).toEqual(['pantry','freezer']);expect(result[0].quantity).toBe('2');});it('ignores professional inventory',()=>{expect(shoppingReview([row('1','groceries',{title:'Milk',checked:'false'}),row('2','fridge-inventory',{title:'Milk',stage:'fresh'},'dpc')])[0].locations).toEqual([]);});});

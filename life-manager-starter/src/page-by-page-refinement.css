@@ -1,0 +1,52 @@
+/* Presentation-only refinements for all personal sections. Do not hide, remove or reorder persisted content. */
+/* Shared page rhythm across Today, Planning, Family, Faith, Kitchen, Home, Wellness, Personal and Settings. */
+.app-frame main{min-width:0}
+.app-frame main > :not(footer){min-width:0}
+.app-frame main :is(section,article,aside,form){min-width:0}
+.app-frame main :is(input,textarea,select){max-width:100%;font:inherit}
+.app-frame main :is(button,a){text-underline-offset:3px}
+.app-frame main :is(button,a,input,textarea,select):focus-visible{outline:3px solid var(--ui-accent,var(--accent));outline-offset:3px}
+.app-frame main :is(.eyebrow,.living-eyebrow){font-family:var(--font-body);font-size:var(--ui-type-caption);font-weight:400;letter-spacing:.04em;color:var(--ui-text-secondary);text-transform:none}
+.app-frame main :is(.panel,.living-focus,.living-detail,.living-journal article,.section-directory-list article){box-shadow:none}
+/* Directory for every section: page name is dominant, explanation secondary, open action aligned. */
+.app-frame main .section-directory{width:100%;max-width:1080px;margin-inline:auto}
+.app-frame main .section-directory header{margin-bottom:var(--ui-space-4)}
+.app-frame main .section-directory>label{margin-bottom:var(--ui-space-3)}
+.app-frame main .section-directory-list{gap:var(--ui-space-2)}
+.app-frame main .section-directory-list article{display:flex;align-items:center;gap:var(--ui-space-3);padding:var(--ui-space-3);background:var(--ui-surface);background-image:none;border:1px solid var(--ui-border);border-radius:16px}
+.app-frame main .section-directory-list article>div{flex:1;min-width:0}
+.app-frame main .section-directory-list h2{font-family:var(--font-body);font-size:var(--ui-type-headline);font-weight:700;line-height:1.25;margin:0 0 var(--ui-space-1)}
+.app-frame main .section-directory-list small{font-size:var(--ui-type-caption);color:var(--ui-text-secondary);opacity:1}
+.app-frame main .section-directory-list button{min-height:44px;min-width:44px;flex-shrink:0}
+/* The distinct central features of Home, Wellness and other Living pages stay intact. */
+.app-frame main .living-focus{margin:var(--ui-space-3) 0 var(--ui-space-4);padding:var(--ui-space-4);background:var(--ui-surface);background-image:none;border:1px solid var(--ui-border);border-radius:24px}
+.app-frame main .living-focus header h2{font-family:var(--font-body);font-size:var(--ui-type-headline);font-weight:700;line-height:1.25;margin:var(--ui-space-1) 0 var(--ui-space-2)}
+.app-frame main .living-focus header p{color:var(--ui-text-secondary)}
+.app-frame main .living-overview{justify-content:flex-start;gap:var(--ui-space-4);margin:var(--ui-space-3) 0}
+.app-frame main .living-overview>div{align-items:flex-start}
+.app-frame main .living-overview strong{font-family:var(--font-body);font-size:var(--ui-type-headline);font-weight:700}
+.app-frame main .living-nodes{gap:var(--ui-space-2);margin:var(--ui-space-4) auto}
+.app-frame main .living-node{padding:var(--ui-space-2);gap:var(--ui-space-1);min-height:112px;background:var(--ui-surface);border-color:var(--ui-border)}
+.app-frame main .living-node[aria-pressed=true]{outline:2px solid var(--ui-accent);outline-offset:2px;background:color-mix(in srgb,var(--ui-accent) 10%,var(--ui-surface))}
+.app-frame main .living-node-mark{font-family:var(--font-body);font-size:var(--ui-type-headline);font-weight:700}
+.app-frame main .living-detail{margin:var(--ui-space-3) auto 0;padding:var(--ui-space-3);background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:16px}
+.app-frame main .living-journal{gap:var(--ui-space-3)}
+.app-frame main .living-journal article{padding:var(--ui-space-3);background:var(--ui-surface);border-left-width:4px}
+.app-frame main .living-stage-actions{gap:var(--ui-space-1)}
+/* Record-driven Planning, Family, Kitchen and Personal pages retain their full forms and controls. */
+.app-frame main .records{gap:var(--ui-space-2)}
+.app-frame main .records article{border-radius:16px}
+.app-frame main :is(.living-stage-actions,.living-journal nav){scroll-margin-top:var(--ui-space-3)}
+.app-frame main :is(.living-stage-actions button,.living-edit){min-height:44px;min-width:44px}
+/* A single consistent reading width for supporting explanations, not data tables or interactive workspaces. */
+.app-frame main :is(.section-directory header,.living-focus header) p{max-width:64ch;line-height:1.5}
+@media(max-width:640px){
+ .app-frame main .section-directory-list article{gap:var(--ui-space-2);padding:var(--ui-space-2);align-items:flex-start}
+ .app-frame main .section-directory-list article>div{flex-basis:calc(100% - 64px)}
+ .app-frame main .section-directory-list button{margin-left:auto}
+ .app-frame main .living-focus{padding:var(--ui-space-2);border-radius:16px}
+ .app-frame main .living-overview{gap:var(--ui-space-3)}
+ .app-frame main .living-detail,.app-frame main .living-journal article{padding:var(--ui-space-2)}
+ .app-frame main .living-nodes{gap:var(--ui-space-2)}
+}
+@media(prefers-reduced-motion:reduce){.app-frame main :is(button,a){scroll-behavior:auto}}

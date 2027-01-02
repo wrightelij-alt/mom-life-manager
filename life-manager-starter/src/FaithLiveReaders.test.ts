@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest';import {validFaithDate} from './FaithLiveReaders';describe('English reading date validation',()=>{it('accepts real calendar dates',()=>expect(validFaithDate('2026-12-30')).toBe(true));it('rejects invalid dates',()=>{expect(validFaithDate('2026-02-30')).toBe(false);expect(validFaithDate('oops')).toBe(false);});});
