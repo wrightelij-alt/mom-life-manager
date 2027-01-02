@@ -14,11 +14,14 @@ describe('Today upcoming week',()=>{
   expect(upcomingWeek([due,late],'2027-01-01','2027-01-08').map(r=>r.id)).toEqual(['clean']);
   expect(overdueHomeCare([due,late],'2027-01-01').map(r=>r.id)).toEqual(['maintain']);
  });
- it('shows scheduled family meeting topics and counts only unfinished family plans',()=>{
+ it('shows scheduled family meetings and dated activities, omitting enjoyed ones and counting unfinished plans',()=>{
   const meeting:StoredRecord={id:'agenda',moduleId:'family-family-meetings',workspaceId:'personal',values:{title:'Discuss trip',date:'2027-01-03',stage:'discussed'}};
-  const planned:StoredRecord={id:'activity',moduleId:'family-family-activities',workspaceId:'personal',values:{title:'Park',stage:'scheduled'}};
-  const done:StoredRecord={id:'done',moduleId:'family-family-activities',workspaceId:'personal',values:{title:'Picnic',stage:'enjoyed'}};
-  expect(upcomingWeek([meeting,planned],'2027-01-01','2027-01-08').map(r=>r.id)).toEqual(['agenda']);
-  expect(familyPulse([meeting,planned,done])).toEqual({followups:1,activities:1});
+  const planned:StoredRecord={id:'activity',moduleId:'family-family-activities',workspaceId:'personal',values:{title:'Park',date:'2027-01-03',stage:'scheduled'}};
+  const done:StoredRecord={id:'done',moduleId:'family-family-activities',workspaceId:'personal',values:{title:'Picnic',date:'2027-01-04',stage:'enjoyed'}};
+  const undated:StoredRecord={id:'undated',moduleId:'family-family-activities',workspaceId:'personal',values:{title:'Beach',stage:'idea'}};
+  const upcoming=upcomingWeek([meeting,planned,done,undated],'2027-01-01','2027-01-08');
+  expect(upcoming.map(r=>r.id)).toEqual(['agenda','activity']);
+  expect(upcoming[1]).toMatchObject({category:'Family activity',destination:'family-family-activities'});
+  expect(familyPulse([meeting,planned,done,undated])).toEqual({followups:1,activities:2});
  });
 });
