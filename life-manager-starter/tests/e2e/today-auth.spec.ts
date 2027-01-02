@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test('authenticated Today captures a thought, makes a task, and keeps a quick win after reload',async({page,request})=>{
+test('authenticated Today captures, focuses, completes and preserves task history',async({page,request})=>{
  const email='today-test-'+Date.now()+'-'+Math.floor(Math.random()*100000)+'@example.test';
  const password='TodayTestOnly123!';
  const authOrigin=['http:','','127.0.0.1:9099'].join('/');
@@ -17,13 +17,9 @@ test('authenticated Today captures a thought, makes a task, and keeps a quick wi
  const title='School form '+Date.now();
  await capture.getByLabel('Quick thought').fill(title);
  await capture.getByRole('button',{name:'Catch this thought'}).click();
- await expect(page.getByRole('heading',{name:'Today',exact:true})).toBeVisible({timeout:15000});
- await openCapture();
  const unsorted=capture.locator('.today-brain-dump-grid > div').first();
  await expect(unsorted.getByText(title,{exact:true})).toBeVisible({timeout:15000});
  await unsorted.getByRole('button',{name:'Make task'}).click();
- await expect(page.getByRole('heading',{name:'Today',exact:true})).toBeVisible({timeout:15000});
- await openCapture();
  await expect(unsorted.getByText(title,{exact:true})).toHaveCount(0);
  await expect(capture.getByText(title,{exact:true})).toBeVisible({timeout:15000});
  const quick=page.locator('details.today-quick-wins');
@@ -31,9 +27,33 @@ test('authenticated Today captures a thought, makes a task, and keeps a quick wi
  await quick.getByLabel('Choose an unfinished task to keep handy').selectOption({label:title});
  await quick.getByRole('button',{name:'Add quick win'}).click();
  await expect(quick.getByText(title,{exact:true})).toBeVisible();
+ const focus=page.locator('.focus-companion');
+ await focus.getByLabel('Choose a focus task').selectOption({label:title});
+ await focus.getByLabel("What's one small next step?").fill('Put form in backpack');
+ await focus.getByRole('button',{name:'Add step'}).click();
+ await expect(focus.getByText('Pick up here:')).toBeVisible({timeout:15000});
+ await focus.getByLabel('Put form in backpack').check();
+ await expect(focus.getByText('1 of 1 small steps done')).toBeVisible({timeout:15000});
  await page.reload();
  await expect(page.getByRole('heading',{name:'Today',exact:true})).toBeVisible({timeout:15000});
  const after=page.locator('details.today-quick-wins');
  await after.locator('summary').click();
  await expect(after.getByText(title,{exact:true})).toBeVisible({timeout:15000});
+ const afterFocus=page.locator('.focus-companion');
+ await expect(afterFocus.getByLabel('Choose a focus task')).toHaveValue(/.+/);
+ await afterFocus.getByRole('button',{name:'Open full task'}).click();
+ await expect(page.getByRole('heading',{name:'Tasks',exact:true})).toBeVisible({timeout:15000});
+ const card=page.locator('.records article').filter({has:page.getByText(title,{exact:true})});
+ await expect(card).toBeVisible({timeout:15000});
+ await card.getByLabel('Complete').check();
+ await expect(card.getByLabel('Complete')).toBeChecked({timeout:15000});
+ const nav=page.getByRole('navigation',{name:'Main navigation'});
+ const toggle=nav.locator('.nav-orb');await toggle.focus();if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.press('Enter');
+ const today=nav.getByRole('button',{name:/Today.*Pages/});await today.focus();await today.press('Enter');
+ const entry=page.locator('.section-directory-list article').filter({has:page.getByRole('heading',{name:'Today Dashboard',exact:true})});
+ await entry.getByRole('button',{name:/Open page/}).click();
+ await expect(page.getByRole('heading',{name:'Today',exact:true})).toBeVisible({timeout:15000});
+ await expect(page.locator('.focus-companion').getByLabel('Choose a focus task')).toHaveValue('');
+ const finalQuick=page.locator('details.today-quick-wins');await finalQuick.locator('summary').click();
+ await expect(finalQuick.getByText(title,{exact:true})).toHaveCount(0);
 });
