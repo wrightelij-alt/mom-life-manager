@@ -32,6 +32,7 @@ test('authenticated test account can visit all 16 Faith pages and persist privat
   await openFaithPage(page,name);
   if(name==='Spiritual Journal'){
    savedTitle='Faith acceptance sample '+Date.now();
+   await page.getByText('Add a private note',{exact:true}).click();
    await page.getByLabel('Title').fill(savedTitle);
    await page.getByLabel('Notes').fill('Temporary test reflection.');
    await page.getByRole('button',{name:'Save entry'}).click();

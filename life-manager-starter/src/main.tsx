@@ -63,6 +63,7 @@ import "./dashboard.css";
 import "./bento.css";
 import "./floating-navigation.css";
 import "./dashboard-jump.css";
+import "./calm-pages.css";
 function App({ user }: { user: User }) {
   const [page, setPage] = useState("home"),
     [theme, setTheme] = useState<ThemeId>(() => initialTheme(user.uid)),

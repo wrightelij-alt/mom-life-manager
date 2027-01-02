@@ -1,0 +1,176 @@
+/* Calm layout helpers: one centerpiece first, secondary tools in quiet drawers. */
+.quiet-more {
+  margin: 18px 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+}
+.quiet-more > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+  min-height: 52px;
+  padding: 12px 18px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 650;
+}
+.quiet-more > summary::-webkit-details-marker {
+  display: none;
+}
+.quiet-more > summary::after {
+  content: '+';
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.quiet-more[open] > summary::after {
+  content: '–';
+}
+.quiet-more > summary:hover {
+  background: var(--accent-soft);
+  border-radius: 20px;
+}
+.quiet-more[open] > summary {
+  border-bottom: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+}
+.quiet-more__title {
+  font-size: var(--text-base);
+}
+.quiet-more__hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.quiet-more__body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 20px;
+}
+.quiet-more__body > form,
+.quiet-more__body > .family-editor,
+.quiet-more__body > .personal-editor,
+.quiet-more__body > .planning-editor,
+.quiet-more__body > .living-editor {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.quiet-more__body .quiet-more {
+  margin: 0;
+  background: var(--bg);
+}
+
+/* The round page centerpiece used by studio pages. */
+.page-medallion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 4vw, 40px);
+  margin: 8px 0 22px;
+  text-align: center;
+}
+.page-medallion__ring {
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  width: min(100%, 210px);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 18px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--surface),
+    color-mix(in srgb, var(--accent) 14%, var(--surface))
+  );
+  box-shadow:
+    0 0 0 9px color-mix(in srgb, var(--accent) 9%, transparent),
+    0 14px 34px rgba(70, 40, 95, 0.12);
+}
+.page-medallion__ring strong {
+  font-family: Georgia, serif;
+  font-size: clamp(2.4rem, 7vw, 3.2rem);
+  font-weight: 500;
+  line-height: 1;
+}
+.page-medallion__ring span {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.page-medallion__text {
+  max-width: 46ch;
+}
+.page-medallion__text h2 {
+  margin-bottom: 6px;
+}
+.page-medallion__text p {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+/* Navigation Ribbon: a small visual ribbon replaces the long edit list until asked for. */
+.settings-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+.settings-ribbon li {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--text-sm);
+}
+.settings-ribbon li[aria-current="true"] {
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.faith-shortcut-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.family-dashboard-path .quiet-more {
+  margin: 0;
+}
+.family-dashboard-followups .quiet-more {
+  margin: 12px 0 0;
+}
+.page-medallion__text label {
+  margin-top: 12px;
+  text-align: left;
+}
+
+/* End-of-page notices stay readable but do not shout. */
+.app-frame main > section > .warning {
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 600px) {
+  .page-medallion {
+    gap: 14px;
+  }
+  .page-medallion__ring {
+    width: min(100%, 180px);
+  }
+  .quiet-more > summary {
+    padding: 12px 14px;
+  }
+  .quiet-more__body {
+    padding: 14px 14px 16px;
+  }
+}

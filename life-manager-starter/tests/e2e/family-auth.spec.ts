@@ -58,6 +58,7 @@ test('authenticated Family Hub, Meetings and Activities persist records, follow-
  expect(await heart.evaluate(el=>getComputedStyle(el).borderRadius)).toBe('50%');
 
  // Family Meetings / Conversation Circle: add a topic with a decision and date.
+ await page.locator('.family-group summary').filter({hasText:'People & connection'}).click();
  await page.getByRole('button',{name:/Family Meetings/}).click();
  await expect(page.getByRole('heading',{name:'Family Meetings',exact:true})).toBeVisible({timeout:15000});
  const meeting=page.locator('.family-meeting-center');
@@ -67,6 +68,7 @@ test('authenticated Family Hub, Meetings and Activities persist records, follow-
  expect(ringBox).not.toBeNull();
  expect(Math.abs(ringBox!.width-ringBox!.height)).toBeLessThanOrEqual(1);
  const topic='Family game night '+Date.now();
+ await meeting.locator('summary').filter({hasText:'Add agenda topic'}).click();
  await meeting.getByLabel('Topic',{exact:true}).fill(topic);
  await meeting.getByLabel('Person or next step').fill('Everyone picks one game');
  await meeting.getByLabel('Follow-up due date (optional)').fill(day);
@@ -113,16 +115,17 @@ test('authenticated Family Hub, Meetings and Activities persist records, follow-
 
  // Family Activities: Adventure Trail with a planned date that reaches Today and Master Calendar.
  await openFromDirectory(page,/Family.*Pages/,'Family Activities');
- await expect(page.getByText('Showing 0 of 0 entries.',{exact:true})).toBeVisible({timeout:15000});
+ await expect(page.getByText('Showing 0 of 0 entries')).toBeVisible({timeout:15000});
  await expect(page.locator('.family-studio.family-trail .family-center').getByRole('heading',{name:'Adventure Trail',exact:true})).toBeVisible();
  const activity='Library story trail '+Date.now();
+ await page.locator('.family-add summary').click();
  await page.getByLabel('Title').fill(activity);
  await page.getByLabel('Location or occasion').fill('Neighbourhood library');
  await page.getByLabel('Planned date (optional)').fill(day);
  await page.getByLabel('Notes').fill('Bring library cards.');
  await page.getByRole('button',{name:'Save entry'}).click();
  await expect(page.locator('.family-collection').getByText(activity,{exact:true})).toBeVisible({timeout:15000});
- await expect(page.getByText('Showing 1 of 1 entries.',{exact:true})).toBeVisible();
+ await expect(page.getByText('Showing 1 of 1 entries')).toBeVisible();
  const selected=page.locator('.family-selected');
  await expect(selected).toContainText(`Planned for ${day}`);
  await expect(selected.getByText('idea',{exact:true})).toBeVisible();
@@ -153,12 +156,14 @@ test('authenticated Family Hub, Meetings and Activities persist records, follow-
  await expect(page.locator('.family-selected').getByText('Bring library cards and a picnic.',{exact:true})).toBeVisible({timeout:15000});
  await page.locator('.family-selected').getByRole('button',{name:'Move to enjoyed →'}).click();
  await expect(page.getByText('No entries match this view.',{exact:true})).toBeVisible({timeout:15000});
+ await page.locator('details.quiet-more').filter({hasText:'Find or filter entries'}).locator('summary').click();
  await page.getByRole('combobox',{name:'Show',exact:true}).selectOption('all');
  await expect(page.locator('.family-collection button').filter({hasText:activity})).toBeVisible();
  await page.reload();
  await expect(page.getByRole('heading',{name:'Today',exact:true})).toBeVisible({timeout:15000});
  await expect(page.locator('.today-horizon li').filter({hasText:activity})).toHaveCount(0);
  await openFromDirectory(page,/Family.*Pages/,'Family Activities');
+ await page.locator('details.quiet-more').filter({hasText:'Find or filter entries'}).locator('summary').click();
  await page.getByRole('combobox',{name:'Show',exact:true}).selectOption('all');
  await expect(page.locator('.family-collection button').filter({hasText:activity})).toBeVisible({timeout:15000});
  await expect(page.locator('.family-selected').getByText('enjoyed',{exact:true})).toBeVisible();

@@ -87,6 +87,7 @@ test('recurring tasks completed from Today focus and One thing right now advance
 
  await openNavItem(page,'Tasks');
  await expect(page.getByRole('heading',{name:'Tasks',exact:true})).toBeVisible({timeout:15000});
+ await page.getByText('Add a task',{exact:true}).click();
  const form=page.locator('form.panel');
  const viaPathway='Weekly reset '+Date.now();
  await form.getByLabel('Task title').fill(viaPathway);
