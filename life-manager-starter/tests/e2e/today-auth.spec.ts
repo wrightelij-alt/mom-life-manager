@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('authenticated Today captures a thought, makes a task, and keeps a quick win after reload',async({page,request})=>{
- const email='today-test-'+Date.now()+'-'+Math.floor(Math.random()*100000)+'@example.test';
+ const email='today-test-'+Date.now()+'-'+Math.floor(Math.random()*100000+'')+'@example.test';
  const password='TodayTestOnly123!';
  const authOrigin=['http:','','127.0.0.1:9099'].join('/');
  const signup=await request.post(authOrigin+'/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key',{data:{email,password,returnSecureToken:true}});
@@ -16,9 +16,11 @@ test('authenticated Today captures a thought, makes a task, and keeps a quick wi
  const title='School form '+Date.now();
  await capture.getByLabel('Quick thought').fill(title);
  await capture.getByRole('button',{name:'Catch this thought'}).click();
+ const unsorted=capture.locator('.today-brain-dump-grid > div').first();
+ await expect(unsorted.getByText(title,{exact:true})).toBeVisible({timeout:15000});
+ await unsorted.getByRole('button',{name:'Make task'}).click();
+ await expect(unsorted.getByText(title,{exact:true})).toHaveCount(0);
  await expect(capture.getByText(title,{exact:true})).toBeVisible({timeout:15000});
- await capture.getByRole('button',{name:'Make task'}).click();
- await expect(capture.getByText(title,{exact:true})).toHaveCount(0);
  const quick=page.locator('details.today-quick-wins');
  await quick.locator('summary').click();
  await quick.getByLabel('Choose an unfinished task to keep handy').selectOption({label:title});
