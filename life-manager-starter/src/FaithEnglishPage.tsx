@@ -10,7 +10,8 @@ import {
   FaithSaintsExplorer,
   FaithCatholicHome,
 } from "./FaithReferenceCenters";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import "./faith-english.css";
 const sources = {
   readings: {
@@ -170,7 +171,8 @@ export function FaithEnglishPage({
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
     [embedded, setEmbedded] = useState<string | null>(null),
-    [hour, setHour] = useState("Morning Prayer");
+    [hour, setHour] = useState("Morning Prayer"),
+    [focused, setFocused] = useState<string | null>(null);
   const repo = db ? createRecordsRepository(db, user.uid) : null;
   const reload = useCallback(async () => {
     if (!db) {
@@ -207,12 +209,14 @@ export function FaithEnglishPage({
       if (editing) {
         const original = rows.find((r) => r.id === editing);
         await repo.update(editing, { ...original?.values, ...values });
-      } else
-        await repo.create({
+      } else {
+        const created = await repo.create({
           moduleId: faithModule(page),
           workspaceId: "personal",
           values,
         });
+        setFocused(created.id);
+      }
       clear();
       await reload();
     } catch {
@@ -249,28 +253,7 @@ export function FaithEnglishPage({
       </button>
     </article>
   );
-  const noteRow = (r: StoredRecord) => (
-    <li key={r.id}>
-      <strong>{r.values.title}</strong>
-      {r.values.date && <small>{r.values.date}</small>}
-      <p>{r.values.details}</p>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => {
-          setEditing(r.id);
-          setTitle(r.values.title);
-          setDetails(r.values.details || "");
-          setDate(r.values.date || "");
-        }}
-      >
-        Edit
-      </button>
-      <button type="button" disabled={busy} onClick={() => void remove(r)}>
-        Delete
-      </button>
-    </li>
-  );
+  const activeNote = rows.find((r) => r.id === focused) ?? rows[0];
   return (
     <section className="faith-english">
       <header>
@@ -381,13 +364,48 @@ export function FaithEnglishPage({
       )}
       {spec.journal && (
         <section className="faith-notebook">
-          <Medallion
+          <ThemedCenterpiece
+            kind="journal"
             feature={
               page === "prayer-intentions" ? "Prayer Intentions" : "Prayer Journal"
             }
-            count={rows.length}
-            label="saved notes"
             hint="Your words stay private on this page."
+            activeId={activeNote?.id}
+            onSelect={setFocused}
+            items={rows.map((r) => ({
+              id: r.id,
+              title: r.values.title,
+              date: r.values.date || undefined,
+              meta: r.values.date || "saved note",
+              body: r.values.details || undefined,
+            }))}
+            emptyText="No entries saved yet. Add a private note when you have something to remember."
+            actions={
+              activeNote ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setFocused(activeNote.id);
+                      setEditing(activeNote.id);
+                      setTitle(activeNote.values.title);
+                      setDetails(activeNote.values.details || "");
+                      setDate(activeNote.values.date || "");
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void remove(activeNote)}
+                  >
+                    Delete
+                  </button>
+                </>
+              ) : null
+            }
           />
           <More
             title={editing ? "Edit note" : "Add a private note"}
@@ -431,23 +449,7 @@ export function FaithEnglishPage({
             )}
           </form>
           </More>
-          {loading ? (
-            <p role="status">Loading saved entries...</p>
-          ) : rows.length ? (
-            <>
-              <ul>{rows.slice(0, 2).map((r) => noteRow(r))}</ul>
-              {rows.length > 2 && (
-                <More title="Earlier notes" hint={`${rows.length - 2} older`}>
-                  <ul>{rows.slice(2).map((r) => noteRow(r))}</ul>
-                </More>
-              )}
-            </>
-          ) : (
-            <p>
-              No entries saved yet. Add a private note when you have something
-              to remember.
-            </p>
-          )}
+          {loading && <p role="status">Loading saved entries...</p>}
         </section>
       )}
       {error && <p role="alert">{error}</p>}

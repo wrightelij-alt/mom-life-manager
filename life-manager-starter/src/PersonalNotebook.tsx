@@ -6,6 +6,7 @@ import {
   type StoredRecord,
 } from "./recordsRepository";
 import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import "./personal-notebook.css";
 export function searchNotes(items: StoredRecord[], query: string) {
   const q = query.trim().toLocaleLowerCase();
@@ -150,35 +151,26 @@ export function PersonalNotebook({ user }: { user: User }) {
           placeholder="Search titles and writing"
         />
       </label>
-      <div className="notebook-spread">
-        <nav aria-label="Notebook pages">
-          <h2>Pages · {visible.length}</h2>
-          {visible.map((r) => (
-            <button
-              type="button"
-              key={r.id}
-              aria-current={active?.id === r.id ? "page" : undefined}
-              onClick={() => setSelected(r.id)}
-            >
-              {r.values.pinned === "true" ? "★ " : ""}
-              {r.values.title}
-            </button>
-          ))}
-          {!visible.length && (
-            <p>
-              {items.length ? "No matching pages." : "Your notebook is ready."}
-            </p>
-          )}
-        </nav>
-        <article aria-live="polite">
-          <p className="eyebrow">Open page</p>
-          <h2>{active?.values.title || "A fresh page"}</h2>
-          <p className="notebook-writing">
-            {active?.values.details ||
-              "Choose a page or write a new note below."}
-          </p>
-          {active && (
-            <div className="notebook-actions">
+      <ThemedCenterpiece
+        kind="journal"
+        feature={`Pages · ${visible.length}`}
+        hint="Pick a page to open it. Pin a page to keep it at the top."
+        items={visible.map((r) => ({
+          id: r.id,
+          title: r.values.title,
+          meta: r.values.pinned === "true" ? "pinned" : undefined,
+          stage: r.values.pinned === "true" ? "Pinned" : undefined,
+          body:
+            r.values.details || "Choose a page or write a new note below.",
+        }))}
+        activeId={active?.id}
+        onSelect={setSelected}
+        emptyText={
+          items.length ? "No matching pages." : "Your notebook is ready."
+        }
+        actions={
+          active ? (
+            <>
               <button
                 type="button"
                 disabled={busy}
@@ -201,10 +193,10 @@ export function PersonalNotebook({ user }: { user: User }) {
               >
                 Delete page
               </button>
-            </div>
-          )}
-        </article>
-      </div>
+            </>
+          ) : null
+        }
+      />
       <More
         title={editing ? "Edit page" : "New page"}
         hint={editing ? title : "Add a page to your notebook"}

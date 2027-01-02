@@ -6,7 +6,8 @@ import {
   type StoredRecord,
 } from "./recordsRepository";
 import { PlanningTaskBridge } from "./PlanningTaskBridge";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import "./planning-studio.css";
 export type PlanningKind = "projects" | "goals" | "habits" | "routines";
 export const planningKinds: Record<
@@ -214,12 +215,6 @@ export function PlanningStudio({
       </header>
       {error && <p role="alert">{error}</p>}
       <section className="planning-center" aria-label={spec.feature}>
-        <Medallion
-          feature={spec.feature}
-          count={items.length}
-          label="saved entries"
-          hint="Pick one card to keep it in focus."
-        />
         <div className="planning-stages">
           {spec.stages.map((s, i) => (
             <div key={s}>
@@ -237,35 +232,34 @@ export function PlanningStudio({
             </div>
           ))}
         </div>
-        <div className={"planning-entries planning-entries-" + kind}>
-          {visible.map((r, i) => (
-            <button
-              type="button"
-              key={r.id}
-              aria-pressed={active?.id === r.id}
-              onClick={() => setSelected(r.id)}
-            >
-              <span aria-hidden="true">
-                {kind === "habits"
-                  ? "✿"
-                  : kind === "goals"
-                    ? "✧"
-                    : kind === "routines"
-                      ? "↻"
-                      : i + 1}
-              </span>
-              <strong>{r.values.title}</strong>
-              <small>{r.values.extra || r.values.stage}</small>
-            </button>
-          ))}
-        </div>
-        {!visible.length && (
-          <p>
-            {items.length
+        <ThemedCenterpiece
+          kind={
+            kind === "projects"
+              ? "river"
+              : kind === "goals"
+                ? "horizon"
+                : kind === "habits"
+                  ? "garden"
+                  : "loop"
+          }
+          feature={spec.feature}
+          hint="Pick one entry to keep it in focus."
+          collectionClassName="planning-entries"
+          activeId={active?.id}
+          onSelect={setSelected}
+          items={visible.map((r) => ({
+            id: r.id,
+            title: r.values.title,
+            meta: r.values.extra || r.values.stage,
+            stage: r.values.stage,
+            body: r.values.notes || undefined,
+          }))}
+          emptyText={
+            items.length
               ? "No entries match this view. Change the filters to see other plans."
-              : `Begin with one small ${kind === "habits" ? "practice" : kind === "routines" ? "step" : kind === "projects" ? "milestone" : "goal"}.`}
-          </p>
-        )}
+              : `Begin with one small ${kind === "habits" ? "practice" : kind === "routines" ? "step" : kind === "projects" ? "milestone" : "goal"}.`
+          }
+        />
         {active && (
           <article className="planning-selected" aria-live="polite">
             <p className="eyebrow">Selected</p>

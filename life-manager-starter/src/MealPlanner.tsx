@@ -11,10 +11,16 @@ import {
   createRecordsRepository,
   type StoredRecord,
 } from "./recordsRepository";
-import { mealSlots, validateMeal, type MealSlot } from "./mealPlan";
+import {
+  mealSlots,
+  validateMeal,
+  weekDates,
+  type MealSlot,
+} from "./mealPlan";
 import { planMealGroceryItems } from "./mealGrocery";
-import { MealWeekPath } from "./KitchenCenters";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import { More } from "./calm";
+import "./kitchen-centers.css";
 const today = () => {
   const d = new Date();
   return [
@@ -42,6 +48,8 @@ export function MealPlanner({ user }: { user: User }) {
     [groceryItems, setGroceryItems] = useState<StoredRecord[]>([]),
     [editing, setEditing] = useState<string | null>(null),
     [reviewingMeal, setReviewingMeal] = useState<string | null>(null),
+    [focusedDay, setFocusedDay] = useState<string | null>(null),
+    [selectedMealId, setSelectedMealId] = useState<string | null>(null),
     [listName, setListName] = useState("Main"),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
@@ -73,6 +81,13 @@ export function MealPlanner({ user }: { user: User }) {
     void reload();
   }, [reload]);
   const selectedMeal = items.find((r) => r.id === reviewingMeal);
+  const days = weekDates(start);
+  const day = focusedDay && days.includes(focusedDay) ? focusedDay : days[0];
+  const weekMeals = items.filter((r) => days.includes(r.values.dueDate || ""));
+  const dayMeals = items.filter(
+    (r) => r.values.dueDate === day && r.values.slot === slot,
+  );
+  const activeWeekMeal = weekMeals.find((r) => r.id === selectedMealId);
   const groceryLists = [
     ...new Set([
       "Main",
@@ -234,19 +249,134 @@ export function MealPlanner({ user }: { user: User }) {
           Return to this week
         </button>
       </More>
-      <MealWeekPath
-        start={start}
-        items={items}
-        onPlan={begin}
-        onEdit={edit}
-        onRemove={(r) => void remove(r)}
-        onReview={(r) => {
-          setReviewingMeal(r.id);
-          setListName("Main");
-          setNotice("");
+      <ThemedCenterpiece
+        kind="calendar"
+        feature="Make room for a good meal"
+        hint="Pick a day and meal to see what's planned, then add to the table."
+        aboveStage={
+          <>
+            <p className="kitchen-eyebrow">Seven days at your table</p>
+            <div className="kitchen-days" role="group" aria-label="Choose a day">
+              {days.map((d) => (
+                <button
+                  type="button"
+                  key={d}
+                  aria-pressed={day === d}
+                  onClick={() => setFocusedDay(d)}
+                >
+                  <small>
+                    {new Date(d + "T12:00:00").toLocaleDateString(undefined, {
+                      weekday: "short",
+                    })}
+                  </small>
+                  <strong>{d.slice(-2)}</strong>
+                  <span>
+                    {items.filter((r) => r.values.dueDate === d).length} planned
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        }
+        items={weekMeals.map((r) => ({
+          id: r.id,
+          title: r.values.title,
+          meta: `${r.values.slot} · ${r.values.dueDate}`,
+          stage: r.values.slot,
+          date: r.values.dueDate,
+          body: r.values.details || undefined,
+        }))}
+        activeId={activeWeekMeal?.id}
+        onSelect={(id) => {
+          setSelectedMealId(id);
+          const meal = items.find((r) => r.id === id);
+          if (meal) {
+            setFocusedDay(meal.values.dueDate || null);
+            setSlot(meal.values.slot as MealSlot);
+          }
         }}
-        busy={busy || loading}
-      />
+        emptyText="Nothing planned yet."
+      >
+        <div className="kitchen-meal-focus">
+          <h3>
+            {new Date(day + "T12:00:00").toLocaleDateString(undefined, {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+            })}
+          </h3>
+          <div
+            className="kitchen-list-tabs"
+            role="group"
+            aria-label="Choose meal time"
+          >
+            {mealSlots.map((s) => (
+              <button
+                type="button"
+                key={s}
+                aria-pressed={slot === s}
+                onClick={() => setSlot(s)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+          <div className="kitchen-meal-plate">
+            <p className="kitchen-eyebrow">{slot}</p>
+            {dayMeals.length ? (
+              dayMeals.map((r) => (
+                <article key={r.id}>
+                  <h4>{r.values.title}</h4>
+                  <p>{r.values.details}</p>
+                  <div className="kitchen-recipe-actions">
+                    <button
+                      type="button"
+                      disabled={busy || loading}
+                      onClick={() => {
+                        setSelectedMealId(r.id);
+                        edit(r);
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || loading}
+                      onClick={() => void remove(r)}
+                    >
+                      Delete
+                    </button>
+                    {r.values.ingredients?.trim() && (
+                      <button
+                        type="button"
+                        disabled={busy || loading}
+                        onClick={() => {
+                          setSelectedMealId(r.id);
+                          setReviewingMeal(r.id);
+                          setListName("Main");
+                          setNotice("");
+                        }}
+                      >
+                        Review groceries
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))
+            ) : (
+              <p>Nothing planned yet.</p>
+            )}
+            <button
+              type="button"
+              className="kitchen-plan-button"
+              disabled={busy || loading}
+              onClick={() => begin(day, slot)}
+            >
+              + Plan {slot}
+            </button>
+          </div>
+        </div>
+      </ThemedCenterpiece>
       {selectedMeal && (
         <section className="panel" aria-labelledby="grocery-review-heading">
           <h2 id="grocery-review-heading">

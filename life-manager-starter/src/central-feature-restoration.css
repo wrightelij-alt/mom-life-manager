@@ -12,37 +12,10 @@
 /* Planning paths, gardens and Family collections */
 .app-frame main .planning-center,.app-frame main .family-center,.app-frame main .personal-center,.app-frame main .settings-focus{border-radius:40px;background:linear-gradient(135deg,rgba(174,137,199,.17),rgba(174,137,199,.04))}
 .app-frame main .planning-stages>div,.app-frame main .family-progress>div,.app-frame main .personal-stages>div{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:transparent;border-radius:21px}
-.app-frame main .planning-entries button,.app-frame main .family-collection button,.app-frame main .personal-collection button{border-radius:22px;max-width:260px}
-.app-frame main .planning-entries-goals,.app-frame main .family-circle .family-collection,.app-frame main .personal-stars .personal-collection{justify-content:center}
-.app-frame main .planning-entries-habits button{border-radius:40px 40px 16px 16px}
-.app-frame main .planning-entries-routines{border-radius:50%;justify-content:space-around}
-.app-frame main .family-stars .family-collection button{border-radius:50% 50% 20px 20px}
-.app-frame main .family-chapters .family-collection button{border-radius:10px 32px 32px 10px}
-.app-frame main .family-garland .family-collection{justify-content:space-around}
-.app-frame main .family-ribbon .family-collection button{border-radius:32px 8px 32px 8px}
-.app-frame main .family-trail .family-collection button:nth-child(even){transform:translateY(11px)}
 .app-frame main .family-meeting-ring{box-shadow:0 10px 28px rgba(90,60,120,.08)}
-.app-frame main .personal-bookshelf .personal-collection button{border-radius:6px 20px 20px 6px;border-left:5px solid var(--accent)}
-.app-frame main .personal-suitcase .personal-collection button{border-radius:16px 16px 32px 32px}
-.app-frame main .personal-postcards .personal-collection button{transform:rotate(-2deg)}
-.app-frame main .personal-postcards .personal-collection button:nth-child(even){transform:rotate(2deg)}
-.app-frame main .personal-leaves .personal-collection button{border-radius:32px 10px 32px 10px}
-.app-frame main .personal-rings .personal-collection button{border-radius:50%;min-height:160px}
-.app-frame main .personal-ladder .personal-collection{align-items:center}.app-frame main .personal-ladder .personal-collection button{width:80%;max-width:500px}
 /* Living pages retain their original orbit, wheel, garden, shelf, path and journal structures. */
 .app-frame main .living-focus{border-radius:38px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--accent) 25%,transparent)}
 .app-frame main .living-overview{justify-content:center;gap:clamp(16px,5vw,80px)}.app-frame main .living-overview>div{align-items:center}
-.app-frame main .living-nodes{justify-content:center;gap:16px}
-.app-frame main .living-node{border-radius:24px;background:transparent}
-.app-frame main .living-nodes-orbit .living-node,.app-frame main .living-nodes-wheel .living-node{border-radius:50%;min-height:160px}
-.app-frame main .living-nodes-garden .living-node{border-radius:50% 50% 16px 16px}
-.app-frame main .living-nodes-shelf,.app-frame main .living-nodes-stack{align-items:stretch;border-bottom:8px solid color-mix(in srgb,var(--accent) 25%,transparent)}
-.app-frame main .living-nodes-shelf .living-node{border-left:8px solid var(--accent);border-radius:6px 16px 6px 6px}
-.app-frame main .living-nodes-timeline,.app-frame main .living-nodes-path{flex-direction:column;align-items:stretch;max-width:672px;border-left:3px solid var(--accent);padding-left:24px}
-.app-frame main .living-nodes-timeline .living-node,.app-frame main .living-nodes-path .living-node{max-width:none;min-height:64px;align-items:flex-start;text-align:left}
-.app-frame main .living-nodes-basket .living-node{border-radius:16px 16px 32px 32px}
-.app-frame main .living-nodes-board .living-node{border-radius:24px 24px 24px 4px}
-.app-frame main .living-journal article{border-left:8px solid var(--accent);border-radius:6px 22px 22px 6px}
 /* Kitchen cookbook and meal plate remain recognizable. */
 .app-frame main .kitchen-center{border-radius:38px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface))}
 .app-frame main .kitchen-cookbook-pages{border-left:8px solid var(--accent);border-radius:6px 22px 22px 6px}
@@ -53,11 +26,10 @@
 .app-frame main .rosary-focus h2,.app-frame main .mercy-focus h2{font-family:Georgia,serif;font-size:clamp(1.5rem,3vw,2.5rem)}
 .app-frame main .rosary-actions,.app-frame main .rosary-save-actions,.app-frame main .mercy-controls{justify-content:center}
 /* Unique specialized trackers remain task-centered rather than flattened. */
-.app-frame main .reading-shelf-center{border-radius:32px}.app-frame main .reading-shelf-center li{border-left:5px solid var(--accent);border-radius:6px 18px 18px 6px}
+.app-frame main .reading-shelf-center{border-radius:32px}
 .app-frame main .packing-workspace{border-radius:32px}.app-frame main .learning-shelf,.app-frame main .learning-center{border-radius:24px}
 /* The two existing lavender themes continue to supply the colors. */
 @media(max-width:720px){
- .app-frame main .family-trail .family-collection button:nth-child(even),.app-frame main .personal-postcards .personal-collection button{transform:none}
  .app-frame main .family-dashboard-heart{width:min(100%,280px)}
  .app-frame main .personal-compass-center{width:min(100%,300px);min-height:200px}
  .app-frame main .home-care-heart{width:160px;min-height:160px;height:160px}

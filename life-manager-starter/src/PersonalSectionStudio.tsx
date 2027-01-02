@@ -5,7 +5,8 @@ import {
   createRecordsRepository,
   type StoredRecord,
 } from "./recordsRepository";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
+import { ThemedCenterpiece, sceneForShape } from "./themed-centerpiece";
 import "./personal-section-studio.css";
 export const personalSpecs = {
   "wish-lists": {
@@ -281,12 +282,6 @@ export function PersonalSectionStudio({
       </header>
       {error && <p role="alert">{error}</p>}
       <section className="personal-center" aria-label={spec.feature}>
-        <Medallion
-          feature={spec.feature}
-          count={rows.length}
-          label="saved entries"
-          hint="Pick one card to keep it in focus."
-        />
         <div className="personal-stages">
           {spec.stages.map((s) => (
             <div key={s}>
@@ -295,37 +290,27 @@ export function PersonalSectionStudio({
             </div>
           ))}
         </div>
-        <div className="personal-collection">
-          {visible.map((r, i) => (
-            <button
-              type="button"
-              key={r.id}
-              aria-pressed={active?.id === r.id}
-              onClick={() => setSelected(r.id)}
-            >
-              <span aria-hidden="true">
-                {spec.shape === "stars"
-                  ? "✧"
-                  : spec.shape === "leaves"
-                    ? "❧"
-                    : spec.shape === "garland"
-                      ? "✿"
-                      : spec.shape === "rings"
-                        ? "◌"
-                        : i + 1}
-              </span>
-              <strong>{r.values.title}</strong>
-              <small>{r.values.date || r.values.extra || r.values.stage}</small>
-            </button>
-          ))}
-        </div>
-        {!visible.length && (
-          <p>
-            {rows.length
+        <ThemedCenterpiece
+          kind={sceneForShape(spec.shape)}
+          feature={spec.feature}
+          hint="Pick one entry to keep it in focus."
+          collectionClassName="personal-collection"
+          activeId={active?.id}
+          onSelect={setSelected}
+          items={visible.map((r) => ({
+            id: r.id,
+            title: r.values.title,
+            meta: r.values.date || r.values.extra || r.values.stage,
+            stage: r.values.stage,
+            date: r.values.date || undefined,
+            body: r.values.notes || undefined,
+          }))}
+          emptyText={
+            rows.length
               ? "No entries match this view."
-              : "Start with one " + spec.title.toLowerCase() + " entry."}
-          </p>
-        )}
+              : "Start with one " + spec.title.toLowerCase() + " entry."
+          }
+        />
         {active && (
           <article className="personal-selected" aria-live="polite">
             <p className="eyebrow">In focus</p>

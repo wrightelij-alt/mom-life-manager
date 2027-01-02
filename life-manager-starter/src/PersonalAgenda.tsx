@@ -6,6 +6,7 @@ import {
   type StoredRecord,
 } from "./recordsRepository";
 import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import "./personal-agenda.css";
 export function agendaGroups(items: StoredRecord[]) {
   const groups = new Map<string, StoredRecord[]>();
@@ -58,7 +59,6 @@ export function PersonalAgenda({ user }: { user: User }) {
   const visible = items.filter(
     (r) => filter === "all" || !r.values.dueDate || r.values.dueDate >= key,
   );
-  const groups = agendaGroups(visible);
   const active = visible.find((r) => r.id === selected) || visible[0];
   const clear = () => {
     setEditing(null);
@@ -137,25 +137,22 @@ export function PersonalAgenda({ user }: { user: User }) {
           All events
         </button>
       </div>
-      <div className="agenda-layout">
-        <div className="agenda-rail" aria-label="Event timeline">
-          {groups.map(([day, rows]) => (
-            <section key={day}>
-              <time>{day}</time>
-              {rows.map((r) => (
-                <button
-                  type="button"
-                  key={r.id}
-                  aria-pressed={active?.id === r.id}
-                  onClick={() => setSelected(r.id)}
-                >
-                  {r.values.title}
-                </button>
-              ))}
-            </section>
-          ))}
-          {!groups.length && <p>No events in this view.</p>}
-        </div>
+      <ThemedCenterpiece
+        kind="board"
+        feature="Events"
+        hint="Upcoming and saved occasions, pinned in one place."
+        items={visible.map((r) => ({
+          id: r.id,
+          title: r.values.title,
+          meta: r.values.dueDate || "No date",
+          stage: r.values.dueDate ? "scheduled" : "unscheduled",
+          date: r.values.dueDate || undefined,
+          body: r.values.details || undefined,
+        }))}
+        activeId={active?.id}
+        onSelect={setSelected}
+        emptyText="No events in this view."
+      >
         <article className="agenda-spotlight" aria-live="polite">
           <p className="eyebrow">Selected event</p>
           <h2>{active?.values.title || "Your next occasion"}</h2>
@@ -180,7 +177,7 @@ export function PersonalAgenda({ user }: { user: User }) {
             </div>
           )}
         </article>
-      </div>
+      </ThemedCenterpiece>
       <More
         title={editing ? "Edit event" : "Plan an event"}
         hint={editing ? title : "A title, a date and optional details"}

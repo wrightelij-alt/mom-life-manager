@@ -11,8 +11,9 @@ import {
   createRecordsRepository,
   type StoredRecord,
 } from "./recordsRepository";
-import { RecipeLectern } from "./KitchenCenters";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import { More } from "./calm";
+import "./kitchen-centers.css";
 export function RecipeBook({ user }: { user: User }) {
   const [recipes, setRecipes] = useState<StoredRecord[]>([]),
     [title, setTitle] = useState(""),
@@ -24,6 +25,7 @@ export function RecipeBook({ user }: { user: User }) {
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const editor = useRef<HTMLInputElement>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const repo = db ? createRecordsRepository(db, user.uid) : null;
   const load = useCallback(async () => {
     setLoading(true);
@@ -118,6 +120,12 @@ export function RecipeBook({ user }: { user: User }) {
       setBusy(false);
     }
   }
+  const visible = recipes.filter((r) =>
+    `${r.values.title} ${r.values.ingredients || ""}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
+  const active = visible.find((r) => r.id === selected) ?? visible[0];
   return (
     <section aria-labelledby="recipe-heading">
       <h1 id="recipe-heading">Recipe Book</h1>
@@ -134,14 +142,70 @@ export function RecipeBook({ user }: { user: User }) {
           </button>
         </div>
       )}
-      <RecipeLectern
-        recipes={recipes}
-        search={search}
-        onSearch={setSearch}
-        onEdit={edit}
-        onRemove={(r) => void remove(r)}
-        busy={busy || loading}
-      />
+      <ThemedCenterpiece
+        kind="bookshelf"
+        feature="Open the cookbook"
+        hint="Choose a recipe to read ingredients and instructions side by side."
+        aboveStage={
+          <>
+            <p className="kitchen-eyebrow">From your personal collection</p>
+            <label className="kitchen-recipe-search">
+              Find a recipe
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by name or ingredient"
+              />
+            </label>
+          </>
+        }
+        items={visible.map((r) => ({
+          id: r.id,
+          title: r.values.title,
+        }))}
+        activeId={active?.id}
+        onSelect={setSelected}
+        emptyText={
+          recipes.length
+            ? "No recipes match. Try another search."
+            : "Your first recipe will appear here."
+        }
+      >
+        {active && (
+          <div className="kitchen-cookbook-pages">
+            <article>
+              <p className="kitchen-eyebrow">Ingredients</p>
+              <h3>{active.values.title}</h3>
+              <p>{active.values.ingredients}</p>
+            </article>
+            <article>
+              <p className="kitchen-eyebrow">Method</p>
+              <h3>Let's make it</h3>
+              <p>{active.values.instructions}</p>
+              <div className="kitchen-recipe-actions">
+                <button
+                  type="button"
+                  disabled={busy || loading}
+                  onClick={() => {
+                    setSelected(active.id);
+                    edit(active);
+                  }}
+                >
+                  Edit recipe
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || loading}
+                  onClick={() => void remove(active)}
+                >
+                  Delete
+                </button>
+              </div>
+            </article>
+          </div>
+        )}
+      </ThemedCenterpiece>
       <More
         title={editing ? "Edit recipe" : "Add a recipe"}
         hint={editing ? title : "Name, ingredients and instructions"}

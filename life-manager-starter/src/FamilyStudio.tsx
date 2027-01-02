@@ -6,7 +6,8 @@ import {
   type RecordValues,
   type StoredRecord,
 } from "./recordsRepository";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
+import { ThemedCenterpiece, sceneForShape } from "./themed-centerpiece";
 import "./family-studio.css";
 export const familySpecs = {
   "family-hub": {
@@ -280,12 +281,6 @@ export function FamilyStudio({
       </header>
       {error && <p role="alert">{error}</p>}
       <section className="family-center" aria-label={spec.feature}>
-        <Medallion
-          feature={spec.feature}
-          count={items.length}
-          label="saved entries"
-          hint="Pick one card to keep it in focus."
-        />
         <div className="family-progress">
           {spec.stages.map((s) => (
             <div key={s}>
@@ -294,42 +289,29 @@ export function FamilyStudio({
             </div>
           ))}
         </div>
-        <div className="family-collection">
-          {visible.map((r, i) => (
-            <button
-              type="button"
-              key={r.id}
-              aria-pressed={active?.id === r.id}
-              onClick={() => setSelected(r.id)}
-            >
-              <span aria-hidden="true">
-                {spec.shape === "stars"
-                  ? "✦"
-                  : spec.shape === "garland"
-                    ? "❀"
-                    : spec.shape === "circle"
-                      ? "◌"
-                      : spec.shape === "ribbon"
-                        ? "❧"
-                        : i + 1}
-              </span>
-              <strong>{r.values.title}</strong>
-              <small>
-                {r.values.date ? `${r.values.date} · ` : ""}
-                {r.values.extra || r.values.stage}
-              </small>
-            </button>
-          ))}
-        </div>
-        {!visible.length && (
-          <p>
-            {items.length
+        <ThemedCenterpiece
+          kind={sceneForShape(spec.shape)}
+          feature={spec.feature}
+          hint="Pick one entry to keep it in focus."
+          collectionClassName="family-collection"
+          activeId={active?.id}
+          onSelect={setSelected}
+          items={visible.map((r) => ({
+            id: r.id,
+            title: r.values.title,
+            meta: `${r.values.date ? `${r.values.date} · ` : ""}${r.values.extra || r.values.stage}`,
+            stage: r.values.stage,
+            date: r.values.date || undefined,
+            body: r.values.notes || undefined,
+          }))}
+          emptyText={
+            items.length
               ? "No entries match this view."
               : "Your first " +
                 spec.title.toLowerCase() +
-                " entry can begin here."}
-          </p>
-        )}
+                " entry can begin here."
+          }
+        />
         {active && (
           <article className="family-selected" aria-live="polite">
             <p className="eyebrow">Selected</p>

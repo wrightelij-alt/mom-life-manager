@@ -5,7 +5,8 @@ import {
   createRecordsRepository,
   type StoredRecord,
 } from "./recordsRepository";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import "./routine-loop.css";
 type Step = { label: string; done: boolean };
 export function routineSteps(raw: string | undefined): Step[] {
@@ -36,7 +37,8 @@ export function RoutineLoop({ user }: { user: User }) {
     [stepDrafts, setStepDrafts] = useState<Record<string, string>>({}),
     [editing, setEditing] = useState(""),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [selected, setSelected] = useState("");
   const repo = db ? createRecordsRepository(db, user.uid) : null;
   const reload = useCallback(async () => {
     if (!db) {
@@ -132,6 +134,7 @@ export function RoutineLoop({ user }: { user: User }) {
     });
     if (saved) setStepDrafts((current) => ({ ...current, [r.id]: "" }));
   }
+  const activeRoutine = rows.find((r) => r.id === selected) ?? rows[0];
   return (
     <section className="routine-workspace">
       <header>
@@ -139,11 +142,23 @@ export function RoutineLoop({ user }: { user: User }) {
         <h1>Routine Loop</h1>
       </header>
       {error && <p role="alert">{error}</p>}
-      <Medallion
+      <ThemedCenterpiece
+        kind="loop"
         feature="Routine Loop"
-        count={rows.length}
-        label="saved routines"
         hint="Keep the same useful steps ready each time, without rebuilding your checklist."
+        items={rows.map((r) => {
+          const steps = routineSteps(r.values.steps);
+          const done = steps.filter((s) => s.done).length;
+          return {
+            id: r.id,
+            title: r.values.title,
+            meta: `${done} of ${steps.length} steps · ${r.values.cycles || "0"} completed rounds`,
+            stage: r.values.stage,
+          };
+        })}
+        activeId={activeRoutine?.id}
+        onSelect={setSelected}
+        emptyText="No routines yet. Create your first loop below."
       />
       <More
         title={editing ? "Edit routine" : "Create a routine"}
@@ -189,7 +204,14 @@ export function RoutineLoop({ user }: { user: User }) {
             done = steps.filter((s) => s.done).length,
             finished = steps.length > 0 && done === steps.length;
           return (
-            <article key={r.id}>
+            <article
+              key={r.id}
+              className={
+                activeRoutine?.id === r.id
+                  ? "routine-card routine-card--active"
+                  : "routine-card"
+              }
+            >
               <h2>{r.values.title}</h2>
               <p>{r.values.extra}</p>
               <p>

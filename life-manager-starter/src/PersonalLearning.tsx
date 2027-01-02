@@ -6,6 +6,7 @@ import {
   type StoredRecord,
 } from "./recordsRepository";
 import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import "./personal-learning.css";
 
 const moduleId = "personal-personal-learning";
@@ -154,26 +155,25 @@ export function PersonalLearning({ user }: { user: User }) {
         </p>
       </header>
       {error && <p role="alert">{error}</p>}
-      <div className="learning-layout">
-        <aside className="learning-shelf">
-          <h2>Learning paths</h2>
-          {rows.map((r) => (
-            <button
-              type="button"
-              key={r.id}
-              aria-pressed={active?.id === r.id}
-              onClick={() => setSelected(r.id)}
-            >
-              <strong>{r.values.title}</strong>
-              <span>
-                {learningProgress(readSteps(r.values.steps)).done} steps
-                completed
-              </span>
-            </button>
-          ))}
-          {!rows.length && <p>Start with one subject you want to explore.</p>}
-        </aside>
-        <section className="learning-center" aria-label="Learning path">
+      <ThemedCenterpiece
+        kind="ladder"
+        feature="Learning Ladder"
+        hint="Each learning path is a rung. Pick one to see its small steps."
+        items={rows.map((r) => {
+          const p = learningProgress(readSteps(r.values.steps));
+          return {
+            id: r.id,
+            title: r.values.title,
+            meta: `${p.done} steps completed · ${p.total} milestones · ${r.values.extra || r.values.stage}`,
+            stage: r.values.stage,
+            body: r.values.notes || undefined,
+          };
+        })}
+        activeId={active?.id}
+        onSelect={setSelected}
+        emptyText="Start with one subject you want to explore."
+      />
+      <section className="learning-center" aria-label="Learning path">
           {active ? (
             <>
               <p className="eyebrow">In focus</p>
@@ -305,8 +305,7 @@ export function PersonalLearning({ user }: { user: User }) {
           ) : (
             <p>Choose a learning path or create one below.</p>
           )}
-        </section>
-      </div>
+      </section>
       <More
         title={editing ? "Edit learning path" : "Start a learning path"}
         hint={editing ? title : "What do you want to learn?"}

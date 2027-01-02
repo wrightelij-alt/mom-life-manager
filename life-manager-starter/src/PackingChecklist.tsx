@@ -6,6 +6,7 @@ import {
   type StoredRecord,
 } from "./recordsRepository";
 import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import "./packing-checklist.css";
 const moduleId = "personal-packing-lists";
 export function packingForTrip(rows: StoredRecord[], trip: string) {
@@ -33,7 +34,8 @@ export function PackingChecklist({ user }: { user: User }) {
     [targetTrip, setTargetTrip] = useState("General"),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [selected, setSelected] = useState("");
   const repo = db ? createRecordsRepository(db, user.uid) : null;
   const reload = useCallback(async () => {
     setLoading(true);
@@ -64,6 +66,7 @@ export function PackingChecklist({ user }: { user: User }) {
   ].sort((a, b) => a.localeCompare(b));
   const visible = packingForTrip(rows, trip),
     packed = visible.filter((r) => r.values.stage === "packed").length;
+  const activePacking = visible.find((r) => r.id === selected) ?? visible[0];
   const clear = () => {
     setItem("");
     setNotes("");
@@ -156,7 +159,21 @@ export function PackingChecklist({ user }: { user: User }) {
         </p>
       </header>
       <section className="packing-workspace" aria-label="Open Suitcase">
-        <h2>Open Suitcase</h2>
+        <ThemedCenterpiece
+          kind="suitcase"
+          feature="Open Suitcase"
+          hint="Check items off as they go into the bag."
+          items={visible.map((r) => ({
+            id: r.id,
+            title: r.values.title,
+            meta: r.values.notes || r.values.stage,
+            stage: r.values.stage,
+            body: r.values.notes || undefined,
+          }))}
+          activeId={activePacking?.id}
+          onSelect={setSelected}
+          emptyText="No items yet. Add the first thing you need to bring."
+        />
         <div className="packing-trip-controls">
           <label>
             Choose a list
@@ -234,9 +251,6 @@ export function PackingChecklist({ user }: { user: User }) {
             </li>
           ))}
         </ul>
-        {!visible.length && (
-          <p>No items yet. Add the first thing you need to bring.</p>
-        )}
         <More
           title={editing ? "Edit packing item" : "Add packing item"}
           hint={editing ? item : `Add an item to ${trip}`}

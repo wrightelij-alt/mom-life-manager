@@ -14,6 +14,7 @@ import {
 import { livingById, type LivingSpec } from "./LivingSectionCatalog";
 import { LivingInsights } from "./LivingInsights";
 import { More } from "./calm";
+import { ThemedCenterpiece, sceneForShape } from "./themed-centerpiece";
 import "./living-pages.css";
 const validDate = (s: string) =>
   !s ||
@@ -41,114 +42,41 @@ function Focus({
   ).length;
   const stage = (r: StoredRecord) =>
     spec.stages.includes(r.values.stage) ? r.values.stage : spec.stages[0];
-  const node = (r: StoredRecord, i: number) => (
-    <button
-      type="button"
-      key={r.id}
-      className="living-node"
-      aria-pressed={active?.id === r.id}
-      onClick={() => onSelect(r.id)}
-    >
-      <span className="living-node-mark" aria-hidden="true">
-        {spec.shape === "garden"
-          ? "✿"
-          : spec.shape === "wheel"
-            ? "◌"
-            : spec.shape === "journal"
-              ? "❧"
-              : spec.shape === "basket"
-                ? "✓"
-                : i + 1}
-      </span>
-      <strong>{r.values.title}</strong>
-      <small>{r.values.date || r.values.extra || stage(r)}</small>
-    </button>
-  );
   return (
     <section
       className={"living-focus living-" + spec.shape + " living-" + spec.id}
       aria-label={spec.feature}
     >
-      <header>
-        <p className="living-eyebrow">{spec.group}</p>
-        <h2>{spec.feature}</h2>
-        <p>{spec.hint}</p>
-      </header>
-      <div className="living-overview">
-        <div>
-          <strong>{items.length}</strong>
-          <span>saved entries</span>
-        </div>
-        <div>
-          <strong>{completed}</strong>
-          <span>{spec.stages[spec.stages.length - 1]}</span>
-        </div>
-      </div>
-      <LivingInsights
-        spec={spec}
-        items={items}
+      <ThemedCenterpiece
+        kind={sceneForShape(spec.shape)}
+        feature={spec.feature}
+        hint={spec.hint}
+        collectionClassName="living-nodes"
+        activeId={active?.id}
         onSelect={onSelect}
-        onStage={onStage}
-        busy={busy}
-      />
-      {spec.shape === "ledger" ? (
-        <div className="living-ledger">
-          <div className="living-ledger-head">
-            <span>Entry</span>
-            <span>{spec.measure}</span>
-            <span>Stage</span>
-          </div>
-          {items.map((r) => (
-            <button
-              type="button"
-              key={r.id}
-              aria-pressed={active?.id === r.id}
-              onClick={() => onSelect(r.id)}
-            >
-              <span>{r.values.title}</span>
-              <span>{r.values.extra}</span>
-              <span>{stage(r)}</span>
-            </button>
-          ))}
-        </div>
-      ) : spec.shape === "calendar" ? (
-        <div className="living-calendar">
-          <div className="living-calendar-head">
-            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-              <span key={d}>{d}</span>
-            ))}
-          </div>
-          <div className="living-calendar-list">
-            {items.map((r) => (
-              <div key={r.id}>
-                <time>{r.values.date || "Unscheduled"}</time>
-                {node(r, 0)}
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : spec.shape === "journal" ? (
-        <div className="living-journal">
-          <nav aria-label="Journal pages">{items.map(node)}</nav>
-          <article>
-            <p className="living-eyebrow">Current reflection</p>
-            <h3>{active?.values.title || "A fresh page"}</h3>
-            <p>
-              {active?.values.notes ||
-                "Choose an entry or write your first reflection."}
-            </p>
-          </article>
-        </div>
-      ) : (
-        <div className={"living-nodes living-nodes-" + spec.shape}>
-          {items.map(node)}
-        </div>
-      )}
-      {!items.length && (
-        <p className="living-empty">
-          This space is ready for your first {spec.field.toLowerCase()}.
+        emptyText={`This space is ready for your first ${spec.field.toLowerCase()}.`}
+        items={items.map((r) => ({
+          id: r.id,
+          title: r.values.title,
+          meta: r.values.date || r.values.extra || stage(r),
+          stage: stage(r),
+          date: r.values.date || undefined,
+          body: r.values.notes || undefined,
+        }))}
+      >
+        <p className="living-counts">
+          {spec.group} · <strong>{items.length}</strong> saved entries ·{" "}
+          <strong>{completed}</strong> {spec.stages[spec.stages.length - 1]}
         </p>
-      )}
+        <LivingInsights
+          spec={spec}
+          items={items}
+          onSelect={onSelect}
+          onStage={onStage}
+          busy={busy}
+        />
+      </ThemedCenterpiece>
+
       {active && (
         <article className="living-detail" aria-live="polite">
           <p className="living-eyebrow">Selected {spec.field.toLowerCase()}</p>

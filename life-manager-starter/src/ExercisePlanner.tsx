@@ -12,7 +12,8 @@ import {
   type StoredRecord,
 } from "./recordsRepository";
 import { exerciseKinds, validateExercise, type ExerciseKind } from "./exercise";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 
 function today(): string {
   const date = new Date();
@@ -27,6 +28,7 @@ export function ExercisePlanner({ user }: { user: User }) {
   const [minutes, setMinutes] = useState("30");
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState<StoredRecord[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -96,6 +98,7 @@ export function ExercisePlanner({ user }: { user: User }) {
   const upcoming = items.filter(
     (item) => item.values.dueDate >= today(),
   ).length;
+  const active = visible.find((item) => item.id === selected) ?? visible[0];
 
   function reset() {
     setEditing(null);
@@ -189,11 +192,25 @@ export function ExercisePlanner({ user }: { user: User }) {
         </div>
       )}
       {notice && <p role="status">{notice}</p>}
-      <Medallion
+      <ThemedCenterpiece
+        kind="timeline"
         feature="Movement Arc"
-        count={items.length}
-        label="scheduled activities"
         hint={`${upcoming} today or later · ${totalMinutes} minutes planned in all entries`}
+        items={visible.map((item) => ({
+          id: item.id,
+          title: item.values.title,
+          meta: `${item.values.dueDate} · ${item.values.minutes} minutes`,
+          stage: item.values.dueDate >= today() ? "upcoming" : "past",
+          date: item.values.dueDate,
+          body: item.values.details || undefined,
+        }))}
+        activeId={active?.id}
+        onSelect={setSelected}
+        emptyText={
+          items.length
+            ? "No activities match this filter."
+            : "No activities scheduled yet. Use the form above to schedule your first activity."
+        }
       />
       <More
         title={editing ? "Edit activity" : "Schedule an activity"}
@@ -288,39 +305,33 @@ export function ExercisePlanner({ user }: { user: User }) {
           <p role="status">Loading activities...</p>
         ) : loadFailed ? (
           <p>Activities could not be loaded. Use Retry above.</p>
-        ) : visible.length === 0 ? (
-          <p>
-            {items.length
-              ? "No activities match this filter."
-              : "No activities scheduled yet. Use the form above to schedule your first activity."}
-          </p>
-        ) : (
-          <div className="records">
-            {visible.map((item) => (
-              <article key={item.id}>
-                <strong>{item.values.title}</strong>
-                <p>
-                  {item.values.dueDate} · {item.values.minutes} minutes
-                </p>
-                {item.values.details && <p>{item.values.details}</p>}
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => edit(item)}
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void remove(item)}
-                >
-                  Delete
-                </button>
-              </article>
-            ))}
-          </div>
-        )}
+        ) : active ? (
+          <article aria-live="polite">
+            <p className="eyebrow">Selected activity</p>
+            <strong>{active.values.title}</strong>
+            <p>
+              {active.values.dueDate} · {active.values.minutes} minutes
+            </p>
+            {active.values.details && <p>{active.values.details}</p>}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setSelected(active.id);
+                edit(active);
+              }}
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void remove(active)}
+            >
+              Delete
+            </button>
+          </article>
+        ) : null}
       </div>
       <p className="warning">
         Local pre-release testing only. No health advice or device tracking. Use

@@ -5,11 +5,13 @@ import {
   createRecordsRepository,
   type StoredRecord,
 } from "./recordsRepository";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 
 type View = "all" | "open" | "done";
 export function HouseholdChores({ user }: { user: User }) {
   const [items, setItems] = useState<StoredRecord[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [details, setDetails] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -132,6 +134,7 @@ export function HouseholdChores({ user }: { user: User }) {
     .sort((a, b) =>
       (a.values.dueDate || "9999").localeCompare(b.values.dueDate || "9999"),
     );
+  const active = visible.find((i) => i.id === selected) ?? visible[0];
   return (
     <section aria-labelledby="household-heading">
       <h2 id="household-heading">Household chores</h2>
@@ -139,14 +142,32 @@ export function HouseholdChores({ user }: { user: User }) {
         Plan home responsibilities, track what's finished, and keep a clear view
         of what remains.
       </p>
-      <Medallion
+      <ThemedCenterpiece
+        kind="trail"
         feature="Chore Path"
-        count={loading ? "…" : open}
-        label="open chores"
         hint={
           loading
-            ? undefined
-            : `${items.length - open} completed · pick one small step for today.`
+            ? "Loading chores..."
+            : `${open} open chores · ${items.length - open} completed · pick one small step for today.`
+        }
+        items={visible.map((r) => ({
+          id: r.id,
+          title: r.values.title,
+          meta:
+            r.values.dueDate ||
+            (r.values.status === "done" ? "Completed" : "Open"),
+          stage: r.values.status === "done" ? "Completed" : "Open",
+          date: r.values.dueDate || undefined,
+          body: r.values.details || undefined,
+        }))}
+        activeId={active?.id}
+        onSelect={setSelected}
+        emptyText={
+          view === "open"
+            ? "No open chores. Add one above or enjoy a clear list!"
+            : view === "done"
+              ? "No completed chores yet."
+              : "No chores saved yet. Add your first chore above."
         }
       />
       {error && (
@@ -232,56 +253,44 @@ export function HouseholdChores({ user }: { user: User }) {
         <p role="status">Loading chores...</p>
       ) : error && items.length === 0 ? (
         <p>Chores cannot be displayed until loading succeeds.</p>
-      ) : visible.length === 0 ? (
-        <div className="panel">
-          <p>
-            {view === "open"
-              ? "No open chores. Add one above or enjoy a clear list!"
-              : view === "done"
-                ? "No completed chores yet."
-                : "No chores saved yet. Add your first chore above."}
-          </p>
-        </div>
-      ) : (
-        <div className="records">
-          {visible.map((item) => (
-            <article className="panel" key={item.id}>
-              <h4>{item.values.title}</h4>
-              {item.values.dueDate && <p>Due: {item.values.dueDate}</p>}
-              {item.values.details && (
-                <p style={{ whiteSpace: "pre-wrap" }}>{item.values.details}</p>
-              )}
-              <p>{item.values.status === "done" ? "Completed" : "Open"}</p>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void toggle(item)}
-              >
-                {item.values.status === "done" ? "Mark open" : "Mark complete"}
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setEditing(item.id);
-                  setTitle(item.values.title);
-                  setDetails(item.values.details || "");
-                  setDueDate(item.values.dueDate || "");
-                }}
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void remove(item)}
-              >
-                Delete
-              </button>
-            </article>
-          ))}
-        </div>
-      )}
+      ) : active ? (
+        <article className="panel" aria-live="polite">
+          <p className="eyebrow">Selected chore</p>
+          <h4>{active.values.title}</h4>
+          {active.values.dueDate && <p>Due: {active.values.dueDate}</p>}
+          {active.values.details && (
+            <p style={{ whiteSpace: "pre-wrap" }}>{active.values.details}</p>
+          )}
+          <p>{active.values.status === "done" ? "Completed" : "Open"}</p>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void toggle(active)}
+          >
+            {active.values.status === "done" ? "Mark open" : "Mark complete"}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setSelected(active.id);
+              setEditing(active.id);
+              setTitle(active.values.title);
+              setDetails(active.values.details || "");
+              setDueDate(active.values.dueDate || "");
+            }}
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void remove(active)}
+          >
+            Delete
+          </button>
+        </article>
+      ) : null}
       <p className="warning">
         Private personal workspace. Development preview: use sample information.
       </p>

@@ -6,7 +6,8 @@ import {
   type StoredRecord,
 } from "./recordsRepository";
 import { personalSpecs, type PersonalKind } from "./PersonalSectionStudio";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import "./personal-dashboard.css";
 const areas = [
   {
@@ -56,7 +57,8 @@ export function PersonalDashboard({
 }) {
   const [rows, setRows] = useState<StoredRecord[]>([]),
     [loading, setLoading] = useState(true),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [selectedArea, setSelectedArea] = useState("");
   useEffect(() => {
     let active = true;
     if (!db) {
@@ -98,12 +100,32 @@ export function PersonalDashboard({
           counts appear here, not journal content or personal notes.
         </p>
       </header>
-      <Medallion
+      <ThemedCenterpiece
+        kind="compass"
         feature="Personal Compass"
-        count={loading ? "…" : total}
-        label="saved personal entries"
         hint="Travel · Celebrate · Grow"
-      />
+        items={areas.map((area) => {
+          const areaTotal = area.pages.reduce(
+            (n, id) => n + personalDashboardCount(rows, id as PersonalKind),
+            0,
+          );
+          return {
+            id: area.title,
+            title: area.title,
+            meta: loading
+              ? "Loading…"
+              : `${area.pages.length} pages · ${areaTotal} entries`,
+          };
+        })}
+        activeId={selectedArea || undefined}
+        onSelect={setSelectedArea}
+        emptyText="Choose a direction to open its pages below."
+      >
+        <p className="personal-compass-total">
+          <strong>{loading ? "…" : total}</strong> saved personal entries across{" "}
+          {areas.reduce((n, area) => n + area.pages.length, 0)} pages.
+        </p>
+      </ThemedCenterpiece>
       <div className="personal-compass-areas">
         {areas.map((area) => {
           const areaTotal = area.pages.reduce(
@@ -115,6 +137,7 @@ export function PersonalDashboard({
               key={area.title}
               title={area.title}
               hint={`${area.pages.length} pages · ${loading ? "…" : `${areaTotal} entries`}`}
+              open={selectedArea === area.title}
             >
               {area.pages.map((id) => (
                 <button

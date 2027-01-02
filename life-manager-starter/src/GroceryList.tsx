@@ -16,8 +16,9 @@ import {
   validateGrocery,
   type GroceryCategory,
 } from "./grocery";
-import { GroceryAisle } from "./KitchenCenters";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import { More } from "./calm";
+import "./kitchen-centers.css";
 export function GroceryList({ user }: { user: User }) {
   const [name, setName] = useState(""),
     [quantity, setQuantity] = useState("1"),
@@ -31,6 +32,7 @@ export function GroceryList({ user }: { user: User }) {
     [error, setError] = useState(""),
     [loadFailed, setLoadFailed] = useState(false);
   const editor = useRef<HTMLInputElement>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const repo = db ? createRecordsRepository(db, user.uid) : null;
   const reload = useCallback(async () => {
     setLoading(true);
@@ -151,6 +153,14 @@ export function GroceryList({ user }: { user: User }) {
       setBusy(false);
     }
   }
+  const lists = [
+    ...new Set(["Main", ...items.map((r) => r.values.listName || "Main")]),
+  ];
+  const shown = items.filter(
+    (r) => (r.values.listName || "Main") === activeList,
+  );
+  const done = shown.filter((r) => r.values.checked === "true").length;
+  const active = shown.find((r) => r.id === selected) ?? shown[0];
   return (
     <section aria-labelledby="grocery-heading">
       <h1 id="grocery-heading">Grocery Lists</h1>
@@ -168,15 +178,99 @@ export function GroceryList({ user }: { user: User }) {
         </div>
       )}
       {!loadFailed && (
-        <GroceryAisle
-          items={items}
-          list={activeList}
-          onList={setActiveList}
-          onToggle={(r, v) => void toggle(r, v)}
-          onEdit={edit}
-          onRemove={(r) => void remove(r)}
-          busy={busy || loading}
-        />
+        <ThemedCenterpiece
+          kind="basket"
+          feature="Gather what you need"
+          hint="Move aisle by aisle. Check off what is already in your basket."
+          aboveStage={
+            <>
+              <p className="kitchen-eyebrow">Your shopping walk</p>
+              <div
+                className="kitchen-list-tabs"
+                role="group"
+                aria-label="Choose grocery list"
+              >
+                {lists.map((v) => (
+                  <button
+                    type="button"
+                    key={v}
+                    aria-pressed={activeList === v}
+                    onClick={() => setActiveList(v)}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+              <div className="kitchen-grocery-progress">
+                <strong>
+                  {done} of {shown.length}
+                </strong>
+                <span>items gathered</span>
+                <progress max={Math.max(shown.length, 1)} value={done}>
+                  {done} of {shown.length}
+                </progress>
+              </div>
+            </>
+          }
+          items={shown.map((r) => ({
+            id: r.id,
+            title: r.values.title,
+            meta: `${r.values.quantity} · ${r.values.category}`,
+            stage: r.values.checked === "true" ? "gathered" : "to gather",
+          }))}
+          activeId={active?.id}
+          onSelect={setSelected}
+          emptyText="Your basket is ready. Add an item to begin."
+        >
+          <div className="kitchen-aisles">
+            {groceryCategories.map((category) => {
+              const rows = shown.filter((r) => r.values.category === category);
+              return rows.length ? (
+                <section key={category}>
+                  <h3>{category}</h3>
+                  <ul>
+                    {rows.map((r) => (
+                      <li
+                        key={r.id}
+                        className={r.values.checked === "true" ? "gathered" : ""}
+                      >
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={r.values.checked === "true"}
+                            disabled={busy || loading}
+                            onChange={(e) => void toggle(r, e.target.checked)}
+                          />
+                          <span>{r.values.title}</span>
+                          <small>{r.values.quantity}</small>
+                        </label>
+                        <div>
+                          <button
+                            type="button"
+                            disabled={busy || loading}
+                            onClick={() => {
+                              setSelected(r.id);
+                              edit(r);
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy || loading}
+                            onClick={() => void remove(r)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null;
+            })}
+          </div>
+        </ThemedCenterpiece>
       )}
       <More
         title={editing ? "Edit grocery item" : "Add to your basket"}

@@ -5,7 +5,8 @@ import {
   createRecordsRepository,
   type StoredRecord,
 } from "./recordsRepository";
-import { Medallion, More } from "./calm";
+import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import "./habit-checkins.css";
 export function readCheckins(value: string | undefined): string[] {
   try {
@@ -46,7 +47,8 @@ export function HabitCheckins({ user }: { user: User }) {
     [frequency, setFrequency] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [loading, setLoading] = useState(true);
+    [loading, setLoading] = useState(true),
+    [selected, setSelected] = useState("");
   const repo = db ? createRecordsRepository(db, user.uid) : null;
   const reload = useCallback(async () => {
     if (!db) {
@@ -141,6 +143,7 @@ export function HabitCheckins({ user }: { user: User }) {
       readCheckins(row.values.checkins).filter((d) => week.includes(d)).length,
     0,
   );
+  const activeHabit = rows.find((r) => r.id === selected) ?? rows[0];
   return (
     <section className="habit-workspace">
       <header>
@@ -148,18 +151,38 @@ export function HabitCheckins({ user }: { user: User }) {
         <h1>Habit Garden</h1>
       </header>
       {error && <p role="alert">{error}</p>}
-      <Medallion
+      <ThemedCenterpiece
+        kind="garden"
         feature="This week's growth"
-        count={weekCheckins}
-        label="check-ins in the last 7 days"
         hint="A simple record of days you showed up. Missed days are just missed days, not a broken streak."
-      />
+        items={rows.map((row) => ({
+          id: row.id,
+          title: row.values.title,
+          meta: `${week.filter((d) => readCheckins(row.values.checkins).includes(d)).length} of the last 7 days checked in`,
+          stage: row.values.stage,
+          body: row.values.extra || undefined,
+        }))}
+        activeId={activeHabit?.id}
+        onSelect={setSelected}
+        emptyText="Your garden is ready for the first practice."
+      >
+        <p className="habit-summary">
+          <strong>{weekCheckins}</strong> check-ins in the last 7 days.
+        </p>
+      </ThemedCenterpiece>
       <div className="habit-list">
         {rows.map((row) => {
           const days = readCheckins(row.values.checkins),
             thisWeek = week.filter((d) => days.includes(d)).length;
           return (
-            <article key={row.id} className="habit-card">
+            <article
+              key={row.id}
+              className={
+                activeHabit?.id === row.id
+                  ? "habit-card habit-card--active"
+                  : "habit-card"
+              }
+            >
               <div>
                 <h2>{row.values.title}</h2>
                 <p>{row.values.extra || "Whenever it fits"}</p>

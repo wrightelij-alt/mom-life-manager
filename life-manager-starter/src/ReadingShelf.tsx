@@ -6,6 +6,7 @@ import {
   type StoredRecord,
 } from "./recordsRepository";
 import { More } from "./calm";
+import { ThemedCenterpiece } from "./themed-centerpiece";
 import "./reading-shelf.css";
 const moduleId = "personal-reading-tracker";
 export function readingPercent(current: string, total: string) {
@@ -31,8 +32,9 @@ export function readingShelf(
 export function ReadingShelf({ user }: { user: User }) {
   const [rows, setRows] = useState<StoredRecord[]>([]),
     [view, setView] = useState<"reading" | "to read" | "finished" | "all">(
-      "reading",
+      "all",
     ),
+    [selected, setSelected] = useState<string | null>(null),
     [title, setTitle] = useState(""),
     [author, setAuthor] = useState(""),
     [current, setCurrent] = useState("0"),
@@ -157,6 +159,7 @@ export function ReadingShelf({ user }: { user: User }) {
     }
   }
   const visible = readingShelf(rows, view);
+  const activeBook = visible.find((r) => r.id === selected) ?? visible[0];
   return (
     <section className="reading-shelf">
       <header>
@@ -168,79 +171,102 @@ export function ReadingShelf({ user }: { user: User }) {
         </p>
       </header>
       <section className="reading-shelf-center" aria-label="Reading Bookshelf">
-        <h2>Reading Bookshelf</h2>
-        <div className="reading-shelf-tabs">
-          {(["reading", "to read", "finished", "all"] as const).map((v) => (
-            <button
-              type="button"
-              key={v}
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-            >
-              {v === "all" ? "All books" : v} ({readingShelf(rows, v).length})
-            </button>
-          ))}
-        </div>
-        <ul>
-          {visible.map((r) => (
-            <li key={r.id}>
-              <strong>{r.values.title}</strong>
-              {r.values.extra && <small>{r.values.extra}</small>}
-              <p>
-                {r.values.totalPages
-                  ? `${r.values.currentPage || "0"} of ${r.values.totalPages} pages · ${readingPercent(r.values.currentPage || "0", r.values.totalPages)}%`
-                  : `${r.values.stage} · No page total recorded`}
-              </p>
-              {r.values.totalPages && (
-                <progress
-                  max="100"
-                  value={readingPercent(
-                    r.values.currentPage || "0",
-                    r.values.totalPages,
-                  )}
-                  aria-label={`${r.values.title} reading progress`}
-                />
+        <ThemedCenterpiece
+          kind="bookshelf"
+          feature="Reading Bookshelf"
+          hint="Each book sits on the shelf as a spine. Pick one to see its progress."
+          aboveStage={
+            <div className="reading-shelf-tabs">
+              {(["reading", "to read", "finished", "all"] as const).map(
+                (v) => (
+                  <button
+                    type="button"
+                    key={v}
+                    aria-pressed={view === v}
+                    onClick={() => setView(v)}
+                  >
+                    {v === "all" ? "All books" : v} (
+                    {readingShelf(rows, v).length})
+                  </button>
+                ),
               )}
-              <div>
-                <button type="button" disabled={busy} onClick={() => edit(r)}>
-                  Edit progress
-                </button>
-                {r.values.stage !== "finished" ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      void change(
-                        r,
-                        r.values.stage === "to read" ? "reading" : "finished",
-                      )
-                    }
-                  >
-                    {r.values.stage === "to read"
-                      ? "Start reading"
-                      : "Mark finished"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void change(r, "reading")}
-                  >
-                    Read again
-                  </button>
+            </div>
+          }
+          activeId={activeBook?.id}
+          onSelect={setSelected}
+          emptyText="No books in this view yet. Add a book to fill the first shelf."
+          items={visible.map((r) => ({
+            id: r.id,
+            title: r.values.title,
+            meta: r.values.extra || r.values.stage,
+            stage: r.values.stage,
+          }))}
+        />
+        {activeBook && (
+          <article className="reading-shelf-detail" aria-live="polite">
+            <p className="eyebrow">Selected book</p>
+            <h3>{activeBook.values.title}</h3>
+            {activeBook.values.extra && <small>{activeBook.values.extra}</small>}
+            <p>
+              {activeBook.values.totalPages
+                ? `${activeBook.values.currentPage || "0"} of ${activeBook.values.totalPages} pages · ${readingPercent(activeBook.values.currentPage || "0", activeBook.values.totalPages)}%`
+                : `${activeBook.values.stage} · No page total recorded`}
+            </p>
+            {activeBook.values.totalPages && (
+              <progress
+                max="100"
+                value={readingPercent(
+                  activeBook.values.currentPage || "0",
+                  activeBook.values.totalPages,
                 )}
+                aria-label={`${activeBook.values.title} reading progress`}
+              />
+            )}
+            {activeBook.values.notes && <p>{activeBook.values.notes}</p>}
+            <div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => edit(activeBook)}
+              >
+                Edit progress
+              </button>
+              {activeBook.values.stage !== "finished" ? (
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => void remove(r)}
+                  onClick={() =>
+                    void change(
+                      activeBook,
+                      activeBook.values.stage === "to read"
+                        ? "reading"
+                        : "finished",
+                    )
+                  }
                 >
-                  Remove
+                  {activeBook.values.stage === "to read"
+                    ? "Start reading"
+                    : "Mark finished"}
                 </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-        {!visible.length && <p>No books in this view yet.</p>}
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void change(activeBook, "reading")}
+                >
+                  Read again
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void remove(activeBook)}
+              >
+                Remove
+              </button>
+            </div>
+          </article>
+        )}
         <More
           title={editing ? "Edit book" : "Add book"}
           hint={editing ? title : "A title, author, page progress and notes"}
