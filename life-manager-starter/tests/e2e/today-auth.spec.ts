@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test('authenticated Today captures a thought, creates a task and keeps quick wins and focus steps',async({page,request})=>{
+test('authenticated Today captures, focuses and completes a task without leaving stale quick wins',async({page,request})=>{
  const email='today-test-'+Date.now()+'-'+Math.floor(Math.random()*100000)+'@example.test';
  const password='TodayTestOnly123!';
  const authOrigin=['http:','','127.0.0.1:9099'].join('/');
@@ -32,5 +32,17 @@ test('authenticated Today captures a thought, creates a task and keeps quick win
  await expect(page.getByRole('heading',{name:'Today',exact:true})).toBeVisible({timeout:15000});
  const after=page.locator('details.today-quick-wins');await after.locator('summary').click();
  await expect(after.getByText(title,{exact:true})).toBeVisible({timeout:15000});
- await expect(page.locator('.focus-companion').getByText('Put form in backpack',{exact:true}).first()).toBeVisible({timeout:15000});
+ const resumed=page.locator('.focus-companion');
+ await expect(resumed.getByText('Put form in backpack',{exact:true}).first()).toBeVisible({timeout:15000});
+ await resumed.getByRole('checkbox',{name:'Put form in backpack'}).check();
+ await expect(resumed.getByText('All small steps checked off. You can review the full task whenever you\'re ready.')).toBeVisible({timeout:15000});
+ await resumed.getByRole('button',{name:'Mark task complete'}).click();
+ await expect(resumed.getByRole('status')).toContainText('Task completed',{timeout:15000});
+ await expect(resumed.getByLabel('Choose a focus task')).not.toContainText(title);
+ await expect(after.getByText(title,{exact:true})).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'Today',exact:true})).toBeVisible({timeout:15000});
+ const finalQuick=page.locator('details.today-quick-wins');await finalQuick.locator('summary').click();
+ await expect(finalQuick.getByText(title,{exact:true})).toHaveCount(0);
+ await expect(page.locator('.focus-companion').getByLabel('Choose a focus task')).not.toContainText(title);
 });
