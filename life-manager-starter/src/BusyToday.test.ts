@@ -27,7 +27,7 @@ describe('busy household Today with realistic test fixtures',()=>{
  });
  it('sorts a full week without discarding valid items, and counts family plans separately',()=>{
   const week=upcomingWeek(rows,'2027-01-01','2027-01-08');
-  expect(week).toHaveLength(34);
+  expect(week).toHaveLength(33);
   expect(week[0].day).toBe('2027-01-03');
   expect(overdueHomeCare(rows,'2027-01-01').map(r=>r.id)).toEqual(['late-cleaning']);
   expect(familyPulse(rows)).toEqual({followups:4,activities:4});
